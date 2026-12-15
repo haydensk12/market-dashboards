@@ -158,7 +158,6 @@ a.dash-card:hover { border-color: var(--accent); }
 .about blockquote { margin: 0; max-width: 760px; }
 .about blockquote p { font-size: 18px; line-height: 1.6; margin: 0 0 10px; }
 .about blockquote footer { color: var(--text-secondary); font-weight: 600; }
-.about blockquote footer::before { content: "\2014\00a0"; }
 
 /* ---------- tooltip ---------- */
 .viz-tooltip {
