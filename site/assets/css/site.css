@@ -144,6 +144,21 @@ a.dash-card:hover { border-color: var(--accent); }
 .dash-card .preview .num { font-size: 40px; font-weight: 650; line-height: 1; }
 .dash-card.soon { opacity: 0.7; }
 .skills { display: flex; flex-wrap: wrap; gap: 8px; }
+.home-dashboards { margin-top: 40px; }
+.home-dashboards h1 { margin-bottom: 20px; }
+.dash-card { gap: 10px; min-height: 190px; }
+.dash-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dash-date { font-size: 12.5px; }
+.dash-card h3 { font-size: 18px; }
+.dash-card .preview .preview-rating { font-weight: 600; }
+.dash-line { margin: 0; font-size: 14px; }
+.open-link { margin-top: auto; font-size: 14px; color: var(--accent); font-weight: 600; }
+.live-chip { display: inline-flex; align-items: center; gap: 6px; color: var(--text-primary); }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-good); }
+.about blockquote { margin: 0; max-width: 760px; }
+.about blockquote p { font-size: 18px; line-height: 1.6; margin: 0 0 10px; }
+.about blockquote footer { color: var(--text-secondary); font-weight: 600; }
+.about blockquote footer::before { content: "\2014\00a0"; }
 
 /* ---------- tooltip ---------- */
 .viz-tooltip {

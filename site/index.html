@@ -3,79 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Market Dashboards</title>
-  <meta name="description" content="Live financial dashboards: fixed-income sentiment, company fundamentals, and quantitative stock scoring.">
+  <title>Hayden Kuhn</title>
+  <meta name="description" content="Hayden Kuhn: automated market dashboards built with Python and public data.">
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="index.html">Market Dashboards</a>
+      <a class="brand" href="index.html">Hayden Kuhn</a>
       <nav class="nav" aria-label="Main">
-        <a href="index.html" aria-current="page">Dashboards</a>
-        <a href="#about" class="hide-sm">About</a>
+        <a href="#dashboards" aria-current="page">Dashboards</a>
+        <a href="#about">About</a>
         <button class="theme-toggle" type="button">Dark mode</button>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="hero-intro">
-      <p class="eyebrow">Quantitative finance portfolio</p>
-      <h1>Live financial dashboards, rebuilt every trading day</h1>
-      <p>Market sentiment, company fundamentals from SEC filings, and factor-based stock scoring.
-         Every dashboard runs on public data through an automated pipeline that updates after the U.S. market close.</p>
-    </section>
-
-    <section class="section" aria-labelledby="dash-h">
-      <h2 id="dash-h">Dashboards</h2>
+    <section class="section home-dashboards" id="dashboards" aria-labelledby="dash-h">
+      <h1 id="dash-h">Market Dashboards</h1>
       <div class="gallery">
         <a class="card dash-card" href="dashboards/fixed-income-sentiment.html">
-          <p class="eyebrow">Market sentiment &middot; Live</p>
-          <h3>Fixed-Income Market Sentiment Index</h3>
-          <div class="preview" id="fi-preview"><span class="num">--</span><span class="muted">loading</span></div>
-          <p class="muted" style="margin:0">11 bond-market indicators across rates and credit, scored 0 (fear) to 100 (confidence)
-             against their own history.</p>
-          <div class="skills"><span class="chip">Rates</span><span class="chip">Credit spreads</span><span class="chip">Z-scores</span><span class="chip">Python pipeline</span></div>
+          <div class="dash-top"><span class="chip live-chip"><span class="live-dot" aria-hidden="true"></span>Live</span><span class="muted dash-date" id="fi-date"></span></div>
+          <h3>Fixed-Income Sentiment</h3>
+          <div class="preview" id="fi-preview"><span class="num">--</span></div>
+          <span class="open-link">Open dashboard &rarr;</span>
         </a>
         <div class="card dash-card soon" aria-disabled="true">
-          <p class="eyebrow">Fundamentals &middot; Coming soon</p>
+          <div class="dash-top"><span class="chip">Coming soon</span></div>
           <h3>Company Overview</h3>
-          <p class="muted" style="margin:0">Financial statements, ratios and filing highlights pulled from SEC EDGAR for any public company.</p>
-          <div class="skills"><span class="chip">SEC EDGAR</span><span class="chip">XBRL</span><span class="chip">Ratio analysis</span></div>
+          <p class="muted dash-line">Financials and SEC filings for any public company.</p>
         </div>
         <div class="card dash-card soon" aria-disabled="true">
-          <p class="eyebrow">Stock selection &middot; Coming soon</p>
+          <div class="dash-top"><span class="chip">Coming soon</span></div>
           <h3>Most &amp; Least Attractive Stocks</h3>
-          <p class="muted" style="margin:0">Top and bottom 5 by a composite of CAPM, Fama-French factors, DCF valuation and sector research.</p>
-          <div class="skills"><span class="chip">CAPM</span><span class="chip">Fama-French</span><span class="chip">DCF</span><span class="chip">Sector research</span></div>
+          <p class="muted dash-line">Top and bottom 5 by CAPM, Fama-French, DCF and sector scoring.</p>
         </div>
       </div>
     </section>
 
-    <section class="section card" id="about" aria-labelledby="about-h">
+    <section class="section card about" id="about" aria-labelledby="about-h">
       <h2 id="about-h">About</h2>
-      <p class="muted" style="margin:0">
-        <!-- EDIT ME: replace this paragraph with your own bio. -->
-        This site is where I build and showcase financial dashboards. Each one is backed by a reproducible Python
-        data pipeline, with a documented methodology and free public data sources.
-      </p>
+      <blockquote>
+        <p>I received great advice that the last train car out of this AI era for entry-level financial analysts is the ability to automate and use AI to optimize processes. This is my playground.</p>
+        <footer>Hayden</footer>
+      </blockquote>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">Data: FRED, ICE BofA (via FRED), NY Fed, U.S. Treasury, Yahoo Finance, ICI. For education and illustration, not investment advice.</div>
+    <div class="wrap">&copy; <span id="yr"></span> Hayden Kuhn &middot; Dashboards update every weekday after the U.S. market close &middot; Not investment advice.</div>
   </footer>
 
   <script src="assets/js/charts.js"></script>
   <script src="data/fixed_income_sentiment.js"></script>
   <script>
     MD.initThemeToggle();
+    document.getElementById("yr").textContent = new Date().getFullYear();
     (function () {
       const d = window.FI_SENTIMENT, el = document.getElementById("fi-preview");
       if (!d || !d.composite || d.composite.score === null) { el.innerHTML = '<span class="muted">Data unavailable</span>'; return; }
-      el.innerHTML = `<span class="num">${MD.fmtNum(d.composite.score, 0)}</span>
-        <span><strong>${MD.esc(d.composite.rating)}</strong><br><span class="muted">as of ${MD.fmtDate(d.as_of, "long")}</span></span>`;
+      document.getElementById("fi-date").textContent = MD.fmtDate(d.as_of, "long");
+      el.innerHTML = `<span class="num">${MD.fmtNum(d.composite.score, 0)}</span><span class="preview-rating">${MD.esc(d.composite.rating)}</span>`;
+      el.insertAdjacentHTML("afterend", MD.meterHTML(d.composite.score, "Composite score"));
     })();
   </script>
 </body>
