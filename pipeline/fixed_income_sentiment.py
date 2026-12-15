@@ -304,14 +304,14 @@ def write_json(as_of, indicators, dims, comp, hist):
         },
     }
     text = json.dumps(payload, indent=1)
-    JSON_OUT.write_text(text, encoding="utf-8")
+    JSON_OUT.write_text(text, encoding="utf-8", newline="\n")
     # Same data as a script, so the pages also work when opened straight from disk (file://).
-    JSON_OUT.with_suffix(".js").write_text(f"window.FI_SENTIMENT = {text};\n", encoding="utf-8")
+    JSON_OUT.with_suffix(".js").write_text(f"window.FI_SENTIMENT = {text};\n", encoding="utf-8", newline="\n")
 
 
 def write_csv(hist):
     CSV_OUT.parent.mkdir(parents=True, exist_ok=True)
-    hist.round(3).to_csv(CSV_OUT, index_label="date")
+    hist.round(3).to_csv(CSV_OUT, index_label="date", lineterminator="\n")
 
 
 # ----------------------------------------------------------------------------- main

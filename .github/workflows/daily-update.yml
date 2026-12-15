@@ -36,6 +36,8 @@ jobs:
 
       - name: Run Fixed-Income Sentiment pipeline
         timeout-minutes: 15
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # free key; FRED's CSV link times out from GitHub's servers
         run: python -u pipeline/fixed_income_sentiment.py --no-excel
 
       - name: Commit refreshed data

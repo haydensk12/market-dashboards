@@ -8,6 +8,7 @@ history keeps growing over time even when a source only serves a rolling window
 from __future__ import annotations
 
 import io
+import os
 import warnings
 from pathlib import Path
 
@@ -38,7 +39,7 @@ def _cache_merge(name: str, fresh: pd.Series) -> pd.Series:
     else:
         merged = fresh
     merged = merged[~merged.index.duplicated(keep="last")]
-    merged.rename("value").to_frame().to_csv(path, index_label="date")
+    merged.rename("value").to_frame().to_csv(path, index_label="date", lineterminator="\n")
     _log(f"  {name}: downloaded {len(fresh)} rows, latest {merged.index.max():%Y-%m-%d}")
     return merged.rename(name)
 
@@ -52,23 +53,52 @@ def _cache_only(name: str, err: Exception | None = None) -> pd.Series:
 
 
 # --------------------------------------------------------------------------- FRED
+_FRED_DOWN = False  # set after a timeout so the remaining FRED series fail fast to cache
+
+
 def fred(series_id: str, start: str = "2000-01-01") -> pd.Series:
-    """Daily FRED series via the public CSV endpoint (no API key needed)."""
-    _log(f"Fetching FRED {series_id} ...")
+    """Daily FRED series.
+
+    With a FRED_API_KEY environment variable (free key from fred.stlouisfed.org), uses the
+    official API, which works from cloud servers such as GitHub Actions. Without one, falls back
+    to the public CSV download link, which works from a home connection but times out from cloud IPs.
+    """
+    global _FRED_DOWN
+    name = f"fred_{series_id}"
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    _log(f"Fetching FRED {series_id} ({'API' if key else 'CSV link'}) ...")
+    if _FRED_DOWN:
+        return _cache_only(name, RuntimeError("skipped: FRED timed out earlier in this run"))
     try:
-        r = requests.get(
-            "https://fred.stlouisfed.org/graph/fredgraph.csv",
-            params={"id": series_id, "cosd": start},
-            headers=HEADERS,
-            timeout=TIMEOUT,
-        )
-        r.raise_for_status()
-        df = pd.read_csv(io.StringIO(r.text))
-        s = pd.Series(pd.to_numeric(df.iloc[:, 1], errors="coerce").values,
-                      index=pd.to_datetime(df.iloc[:, 0]))
-        return _cache_merge(f"fred_{series_id}", s)
+        if key:
+            r = requests.get(
+                "https://api.stlouisfed.org/fred/series/observations",
+                params={"series_id": series_id, "api_key": key, "file_type": "json", "observation_start": start},
+                headers=HEADERS,
+                timeout=TIMEOUT,
+            )
+            r.raise_for_status()
+            obs = r.json()["observations"]
+            s = pd.Series(pd.to_numeric([o["value"] for o in obs], errors="coerce"),
+                          index=pd.to_datetime([o["date"] for o in obs]))
+        else:
+            r = requests.get(
+                "https://fred.stlouisfed.org/graph/fredgraph.csv",
+                params={"id": series_id, "cosd": start},
+                headers=HEADERS,
+                timeout=TIMEOUT,
+            )
+            r.raise_for_status()
+            df = pd.read_csv(io.StringIO(r.text))
+            s = pd.Series(pd.to_numeric(df.iloc[:, 1], errors="coerce").values,
+                          index=pd.to_datetime(df.iloc[:, 0]))
+        return _cache_merge(name, s)
     except Exception as e:
-        return _cache_only(f"fred_{series_id}", e)
+        if isinstance(e, (requests.Timeout, requests.ConnectionError)):
+            _FRED_DOWN = True
+        # Never let the key leak into logs via the request URL.
+        msg = str(e).replace(key, "***") if key else str(e)
+        return _cache_only(name, RuntimeError(msg))
 
 
 # --------------------------------------------------------------------------- Yahoo
