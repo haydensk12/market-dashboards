@@ -29,16 +29,18 @@
   const W = Object.fromEntries(B.window_sensitivity.map((r) => [r.id, r]));
   const allCaught = Object.values(V).every((v) => v.composite.hit_fear === v.composite.episodes);
   const noFalse = Object.values(V).every((v) => v.composite.false_extreme_calm === 0);
-  const R1 = V.V3, gap = O.composite.auc_vs_calm - A.composite.auc_vs_calm;
+  const R2 = V.R2, NF = B.benchmark, gap = O.composite.auc_vs_calm - A.composite.auc_vs_calm;
+  const yrs = B.holdout_split.slice(0, 4);
   const findings = [
-    `${allCaught ? "Every method tested" : "Most methods"} pushed the Composite into Fear (below 45) during ${allCaught ? "all" : "most"} ${B.episodes.length} stress episodes${noFalse ? ", and none put a single calm-period day in Extreme Fear" : ""}. In practice the index works under any of them.`,
-    `The live method separates stress from calm about as well as the original: AUC ${f3(A.composite.auc_vs_calm)} vs ${f3(O.composite.auc_vs_calm)}${gap > 0 ? `, a gap of ${f3(gap)}` : ""}. Their leave-one-episode-out ranges overlap (${f3(A.composite.auc_loo_min)}&ndash;${f3(A.composite.auc_loo_max)} vs ${f3(O.composite.auc_loo_min)}&ndash;${f3(O.composite.auc_loo_max)}), so the difference is within what a single episode can swing.`,
-    `What the live method adds: indicator scores sit at 0 or 100 far less often (${A.saturation_pct}% of indicator-days vs ${O.saturation_pct}%), so the index keeps telling "bad" from "very bad". It reaches Extreme Fear in ${A.composite.hit_extreme} of ${A.composite.episodes} episodes (original: ${O.composite.hit_extreme}) and gets to Fear in ${f1(A.composite.avg_days_to_fear)} business days on average (original: ${f1(O.composite.avg_days_to_fear)}).`,
-    `How it got here: revision 1 (safe-haven and funding at 125 days, 5s30s kept) scored ${f3(R1.composite.auc_vs_calm)}. Moving those two windows back to 365 days lifted it to ${f3(V.V4.composite.auc_vs_calm)}; dropping 5s30s alone lifted it to ${f3(V.V5.composite.auc_vs_calm)}; doing both gives the live ${f3(A.composite.auc_vs_calm)}.`,
-    `Removed: the 5s30s curve indicator worked against the index. At its 1000-day window its AUC was ${f3(W.X1.auc["1000"])}, meaning it read more confident during stress than in calm periods, and no window got it meaningfully above 0.5.`,
-    `Credit / Risk Appetite is the strong side under every method (AUC ${f3(A.credit.auc_vs_calm)} live). Duration / Rates is weaker (${f3(A.duration.auc_vs_calm)} live, ${f3(O.duration.auc_vs_calm)} original).`,
+    `${allCaught ? "Every method tested" : "Most methods"} pushed the Composite into Fear (below 45) during ${allCaught ? "all" : "most"} ${B.episodes.length} stress episodes${noFalse ? ", and none put a single calm-period day in Extreme Fear" : ""}.${NF ? ` The outside benchmark, the Chicago Fed NFCI, reached Fear in only ${NF.composite.hit_fear} of ${NF.composite.episodes}.` : ""}`,
+    `The live method separates stress from calm about as well as the original: AUC ${f3(A.composite.auc_vs_calm)} vs ${f3(O.composite.auc_vs_calm)}${gap > 0 ? `, a gap of ${f3(gap)}` : ""}. Their leave-one-episode-out ranges overlap (${f3(A.composite.auc_loo_min)}&ndash;${f3(A.composite.auc_loo_max)} vs ${f3(O.composite.auc_loo_min)}&ndash;${f3(O.composite.auc_loo_max)}), and the live method pins far fewer scores at 0 or 100 (${A.saturation_pct}% vs ${O.saturation_pct}%).`,
+    `The newest changes strengthened the weak side. Against revision 2 (AUC ${f3(R2.composite.auc_vs_calm)}), Duration / Rates rose from ${f3(R2.duration.auc_vs_calm)} to ${f3(A.duration.auc_vs_calm)} and Credit from ${f3(R2.credit.auc_vs_calm)} to ${f3(A.credit.auc_vs_calm)}. The Composite barely moved (${f3(A.composite.auc_vs_calm)}), but it held up better after ${yrs}: ${f3(A.composite.auc_late)} vs ${f3(R2.composite.auc_late)}.`,
+    `One at a time: swapping bid-to-cover for dealer takedown lifted the Composite to ${f3(V.A1.composite.auc_vs_calm)}, and adding foreign official holdings lifted it to ${f3(V.A2.composite.auc_vs_calm)}. Leveraged loans raised Credit to ${f3(V.A3.credit.auc_vs_calm)} but lowered the Composite to ${f3(V.A3.composite.auc_vs_calm)}, mostly because loans held up in the 2023 term-premium selloff (a rate-only episode, where calm credit is the right reading) and in the brief 2024 yen carry-trade unwind (where loans simply missed it).`,
+    `Caution: on their own, dealer takedown (AUC ${f3(W.D4.auc["365"])}) and foreign holdings (${f3(W.D5.auc["365"])}) are weak signals. They help in combination with the other Duration indicators, and with only about 6 rate episodes that evidence is thin. Leveraged loans is strong on its own (${f3(W.C6.auc["365"])}).`,
+    NF ? `Against the NFCI: its AUC is ${f3(NF.composite.auc_vs_calm)} (${f3(NF.composite.auc_early)} before ${yrs}, ${f3(NF.composite.auc_late)} after), and our Composite correlates ${fmtNum(A.corr_nfci, 2)} with it. The two should not match closely: the NFCI tracks broad financial conditions, while this index reacts to bond-market stress, including rate shocks the NFCI barely registers.` : "",
+    `Removed so far: the 5s30s curve indicator (AUC ${f3(W.X1.auc["1000"])} at its 1000-day window, reading confident during stress) and auction bid-to-cover (${f3(W.X2.auc["365"])}). Revision 1's 125-day windows for safe-haven and funding were reverted to 365.`,
     `Not adopted: a version with MOVE and term premium at 504 days scores ${f3(V.S2.composite.auc_vs_calm)}, but those windows were picked from the sensitivity table below, so that number fits the past rather than tests it.`,
-  ];
+  ].filter(Boolean);
   document.getElementById("findings").innerHTML = findings.map((t) => `<li>${t}</li>`).join("");
 
   // ---------------------------------------------------------------- charts
@@ -47,42 +49,49 @@
   const series = (col) => [
     { key: "LIVE", name: "Live", values: C[`LIVE|${col}`], color: "var(--series-1)" },
     { key: "V0", name: "Original", values: C[`V0|${col}`], color: "var(--series-2)" },
+    ...(col === "Composite" && C.NFCI ? [{ key: "NFCI", name: "NFCI", values: C.NFCI, color: "var(--text-secondary)" }] : []),
   ];
   document.getElementById("legend-main").innerHTML =
     `<span class="key"><span class="line-key" style="background:var(--series-1)"></span>Live method</span>
      <span class="key"><span class="line-key" style="background:var(--series-2)"></span>Original method</span>
+     ${C.NFCI ? '<span class="key"><span class="line-key" style="background:var(--text-secondary)"></span>NFCI benchmark (0&ndash;100)</span>' : ""}
      <span class="key"><span class="key-swatch"></span>Stress episode</span>`;
   const base = { dates: C.dates, y: [0, 100], yTicks: [0, 25, 50, 75, 100], bands, refLines: [{ y: 45, label: "Fear below 45" }], fmt: (v) => f1(v) };
   charts.push(lineChart(document.getElementById("chart-main"), { ...base, series: series("Composite"), height: 320, endLabels: false,
-    ariaLabel: "Composite index 2013 to 2026, live vs original method, with stress episodes shaded" }));
+    ariaLabel: "Composite index 2013 to 2026, live vs original method and the NFCI benchmark, with stress episodes shaded" }));
   charts.push(lineChart(document.getElementById("chart-dur"), { ...base, series: series(DUR), height: 220, endLabels: false,
     ariaLabel: "Duration / Rates dimension, live vs original" }));
   charts.push(lineChart(document.getElementById("chart-cred"), { ...base, series: series(CRED), height: 220, endLabels: false,
     ariaLabel: "Credit / Risk Appetite dimension, live vs original" }));
 
   // ---------------------------------------------------------------- variants table
-  const order = ["V0", "V1", "V2", "V3", "V4", "V5", "LIVE", "S1", "S2"].filter((k) => V[k]);
+  const order = ["V0", "V1", "V2", "V3", "V4", "V5", "R2", "A1", "A2", "A3", "LIVE", "S1", "S2"].filter((k) => V[k]);
   document.getElementById("variants").innerHTML = `<table class="data"><thead><tr>
       <th>Method</th><th class="num">AUC</th><th class="num">Leave-one-out range</th><th class="num">Episodes &lt;45</th><th class="num">Episodes &lt;25</th>
       <th class="num">Calm days &lt;25</th><th class="num">Pinned scores</th><th class="num">Duration AUC</th><th class="num">Credit AUC</th>
-      <th class="num">Avg days to Fear</th><th class="num">Corr. w/ VIX</th><th class="num">Today</th></tr></thead><tbody>
+      <th class="num">Avg days to Fear</th><th class="num">AUC before / after ${B.holdout_split.slice(0, 4)}</th><th class="num">Corr. w/ NFCI</th><th class="num">Today</th></tr></thead><tbody>
     ${order.map((k) => { const v = V[k], c = v.composite; return `<tr class="${k === "LIVE" ? "hl" : ""}">
       <td>${esc(v.label)}<br><span class="muted" style="font-weight:400">${esc(v.desc)}</span></td>
       <td class="num">${f3(c.auc_vs_calm)}</td><td class="num">${f3(c.auc_loo_min)}&ndash;${f3(c.auc_loo_max)}</td>
       <td class="num">${c.hit_fear}/${c.episodes}</td><td class="num">${c.hit_extreme}/${c.episodes}</td><td class="num">${c.false_extreme_calm}%</td>
       <td class="num">${v.saturation_pct}%</td><td class="num">${f3(v.duration.auc_vs_calm)}</td><td class="num">${f3(v.credit.auc_vs_calm)}</td>
-      <td class="num">${f1(c.avg_days_to_fear)}</td><td class="num">${fmtNum(v.corr_vix, 2)}</td><td class="num">${f1(v.latest.Composite)}</td></tr>`; }).join("")}
+      <td class="num">${f1(c.avg_days_to_fear)}</td><td class="num">${f3(c.auc_early)} / ${f3(c.auc_late)}</td><td class="num">${fmtNum(v.corr_nfci, 2)}</td><td class="num">${f1(v.latest.Composite)}</td></tr>`; }).join("")}
+    ${B.benchmark ? (() => { const c = B.benchmark.composite; return `<tr class="muted"><td><em>${esc(B.benchmark.label)}</em><br><span style="font-weight:400">${esc(B.benchmark.desc)}</span></td>
+      <td class="num">${f3(c.auc_vs_calm)}</td><td class="num">${f3(c.auc_loo_min)}&ndash;${f3(c.auc_loo_max)}</td><td class="num">${c.hit_fear}/${c.episodes}</td><td class="num">${c.hit_extreme}/${c.episodes}</td>
+      <td class="num">${c.false_extreme_calm}%</td><td class="num">&ndash;</td><td class="num">&ndash;</td><td class="num">&ndash;</td><td class="num">${f1(c.avg_days_to_fear)}</td>
+      <td class="num">${f3(c.auc_early)} / ${f3(c.auc_late)}</td><td class="num">&ndash;</td><td class="num">&ndash;</td></tr>`; })() : ""}
     </tbody></table>`;
 
   // ---------------------------------------------------------------- episodes table
   const o = Object.fromEntries(O.composite.episode_rows.map((e) => [e.episode, e]));
+  const nb = B.benchmark ? Object.fromEntries(B.benchmark.composite.episode_rows.map((e) => [e.episode, e])) : {};
   document.getElementById("episodes").innerHTML = `<table class="data"><thead><tr>
       <th>Episode</th><th>Dates</th><th>Type</th><th class="num">Original low</th><th class="num">Original avg</th>
-      <th class="num">Live low</th><th class="num">Live avg</th><th>Live low on</th><th class="num">Business days to Fear</th></tr></thead><tbody>
+      <th class="num">Live low</th><th class="num">Live avg</th><th>Live low on</th><th class="num">Business days to Fear</th><th class="num">NFCI low</th></tr></thead><tbody>
     ${A.composite.episode_rows.map((e) => `<tr><td>${esc(e.episode)}</td><td>${fmtDate(e.start)} &ndash; ${fmtDate(e.end, "long")}</td><td>${esc(e.kind)}</td>
       <td class="num">${f1(o[e.episode].min)}</td><td class="num">${f1(o[e.episode].mean)}</td>
       <td class="num">${f1(e.min)}</td><td class="num">${f1(e.mean)}</td><td>${e.min_date ? fmtDate(e.min_date, "long") : "n/a"}</td>
-      <td class="num">${e.days_to_fear ?? "never"}</td></tr>`).join("")}
+      <td class="num">${e.days_to_fear ?? "never"}</td><td class="num">${nb[e.episode] ? f1(nb[e.episode].min) : "n/a"}</td></tr>`).join("")}
     </tbody></table>`;
 
   // ---------------------------------------------------------------- window sensitivity
@@ -95,12 +104,15 @@
   // ---------------------------------------------------------------- how + proxy
   const pc = B.production_vs_backtest_credit;
   const how = [
-    "Nine versions of the scoring method are run on identical data. Each produces daily indicator, dimension and Composite scores for 2004&ndash;2026, and they are compared from 2013, when every method has enough history.",
+    `${({9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve", 13: "Thirteen", 14: "Fourteen"})[Object.keys(V).length] || Object.keys(V).length} versions of the scoring method are run on identical data. Each produces daily indicator, dimension and Composite scores for 2004&ndash;2026, and they are compared from 2013, when every method has enough history. Each version uses the indicators that were live at the time (for example, the original includes 5s30s and bid-to-cover).`,
     "Stress episodes are labeled from well-known events (taper tantrum, energy selloff, COVID, the 2022 rate shocks, SVB, the 2023 term-premium selloff, the 2024 carry unwind, the 2025 tariff shock, and others). Calm periods: H1 2014, 2017, late 2019, mid-2021. Results depend on these labels.",
     "Duration episodes test the Duration dimension, credit episodes test the Credit dimension, and the Composite is tested on all of them.",
     "FRED serves only about 3 years of ICE BofA spread data, so the three credit-spread indicators use long-history stand-ins: Moody's Baa minus 10Y (investment grade), Moody's Baa minus Aaa (quality spread), and the 63-day return of HYG minus IEF (high yield). The table below shows how closely they track the ICE series.",
     pc ? `Over the ${pc.n} days where both exist, the backtest's Credit dimension correlates ${fmtNum(pc.corr, 2)} with the live (ICE-based) one, but averages ${fmtNum(pc.mean_gap, 1)} points higher, so the live index reads more fearful on credit than the stand-ins do.` : "",
+    "The leveraged-loan ETF (BKLN) starts in 2011, so it joins in 2013 and uses the normal curve until mid-2014. Foreign custody holdings are dated by publication (Thursday) and the NFCI by its Wednesday release, so neither peeks ahead.",
     "SOFR begins in April 2018, so the funding-stress indicator joins the backtest in 2019. Before then a dimension averages the indicators that exist (at least 3 required).",
+    `Stability check: AUC is also computed separately for episodes before and after ${B.holdout_split.slice(0, 4)}. A method that only works in one era would show it there.`,
+    "The NFCI benchmark is converted to the same 0&ndash;100 scale (historical percentile since 1971, flipped) and scored on the same episodes. It is not part of the index.",
     "Windows and labels were not tuned to make any method win. The window-sensitivity table shows what tuning would suggest, but picking from it would fit the past rather than test it.",
   ].filter(Boolean);
   document.getElementById("how").innerHTML = how.map((t) => `<li>${t}</li>`).join("");

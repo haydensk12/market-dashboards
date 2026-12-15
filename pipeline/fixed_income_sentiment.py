@@ -10,7 +10,7 @@ What it does
      assumptions (std window, percentile minimum, z-cap, dimension weights) from the Scoring sheet
      of Project Work.xlsx, so editing the workbook changes the model.
   2. Downloads every source series (cached under data/raw/ so history keeps growing).
-  3. For each of the 9 indicators: moving average, deviation, 3-year std of deviation, z-score,
+  3. For each of the 11 indicators: moving average, deviation, 3-year std of deviation, z-score,
      then a 0-100 score from the historical percentile of z (see common/scoring.py).
   4. Writes the outputs:
        - Project Work.xlsx: Scoring inputs, Z History and Score History sheets
@@ -33,7 +33,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import sources as src  # noqa: E402
-from common.scoring import percentile_scores, rating, rolling_stats  # noqa: E402
+from common.scoring import expanding_percentile, percentile_scores, rating, rolling_stats  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKBOOK = ROOT / "Project Work.xlsx"
@@ -47,12 +47,12 @@ ZHIST_SHEET = "Z History"
 
 # Scoring sheet layout (kept in step with the workbook)
 ASSUMPTION_CELLS = {"std_window": "B5", "std_min": "B6", "pct_min": "B7", "cap": "B8", "w_dur": "B9", "w_cred": "B10"}
-FIRST_ROW, LAST_ROW = 13, 21
+FIRST_ROW, LAST_ROW = 13, 23
 COL = {"id": 1, "value": 6, "ma": 7, "std": 8, "status": 17}
 
-UNITS = {"D1": "index", "D2": "%", "D3": "%", "D4": "x",
-         "C1": "bp", "C2": "bp", "C3": "bp", "C4": "pct pts", "C5": "bp"}
-STALE_AFTER_BDAYS = {"D4": 45}   # auctions are monthly
+UNITS = {"D1": "index", "D2": "%", "D3": "%", "D4": "%", "D5": "$bn",
+         "C1": "bp", "C2": "bp", "C3": "bp", "C4": "pct pts", "C5": "bp", "C6": "$"}
+STALE_AFTER_BDAYS = {"D4": 45, "D5": 10}   # auctions are monthly; custody data weekly
 DEFAULT_STALE_BDAYS = 5
 
 HEADER_FONT = Font(name="Arial", size=10, bold=True, color="FFFFFF")
@@ -94,10 +94,14 @@ def build_series(as_of: pd.Timestamp) -> dict[str, pd.Series]:
     sofr = src.fred("SOFR", start="2018-01-01")
     policy = pd.concat([src.fred("IOER")[: "2021-07-28"], src.fred("IORB")["2021-07-29":]]).sort_index()
 
-    btc10 = src.treasury_auction_bid_to_cover("10-Year")
-    btc30 = src.treasury_auction_bid_to_cover("30-Year")
-    btc = pd.concat([btc10.reindex(bdays, method="ffill"), btc30.reindex(bdays, method="ffill")], axis=1)
-    btc = btc.dropna().mean(axis=1)
+    pd10 = src.treasury_auction_dealer_share("10-Year")
+    pd30 = src.treasury_auction_dealer_share("30-Year")
+    takedown = pd.concat([pd10.reindex(bdays, method="ffill"), pd30.reindex(bdays, method="ffill")], axis=1)
+    takedown = takedown.dropna().mean(axis=1)
+    custody = src.fred("WMTSECL1") / 1000          # $ millions -> $ billions
+    custody.index = custody.index + pd.offsets.BDay(1)  # Wednesday level is published Thursday
+    custody = custody.reindex(bdays, method="ffill").dropna()
+    custody = custody[custody.index <= as_of]
 
     rets = pd.concat([ief.pct_change(20), spy.pct_change(20)], axis=1, join="inner").dropna()
 
@@ -105,21 +109,24 @@ def build_series(as_of: pd.Timestamp) -> dict[str, pd.Series]:
         "D1": move,
         "D2": src.fred("DFII10"),
         "D3": src.acm_term_premium("ACMTP10"),
-        "D4": btc,
+        "D4": takedown,
+        "D5": custody,
         "C1": hy * 100,
         "C2": ig * 100,
         "C3": ((ccc - bb) * 100).dropna(),
         "C4": (rets.iloc[:, 0] - rets.iloc[:, 1]) * 100,
         "C5": ((sofr - policy) * 100).dropna(),
+        "C6": src.yahoo_close("BKLN"),
     }
 
 
 def last_obs_dates(raw: dict[str, pd.Series]) -> dict[str, pd.Timestamp | None]:
     """Date of the latest real observation (before any carry-forward)."""
     out = {k: (s.dropna().index.max() if len(s.dropna()) else None) for k, s in raw.items()}
-    b10 = pd.read_csv(src.RAW_DIR / "treasury_btc_10year.csv", index_col=0, parse_dates=True).index.max()
-    b30 = pd.read_csv(src.RAW_DIR / "treasury_btc_30year.csv", index_col=0, parse_dates=True).index.max()
+    b10 = pd.read_csv(src.RAW_DIR / "treasury_pdshare_10year.csv", index_col=0, parse_dates=True).index.max()
+    b30 = pd.read_csv(src.RAW_DIR / "treasury_pdshare_30year.csv", index_col=0, parse_dates=True).index.max()
     out["D4"] = max(b10, b30)
+    out["D5"] = pd.read_csv(src.RAW_DIR / "fred_WMTSECL1.csv", index_col=0, parse_dates=True).index.max()
     return out
 
 
@@ -207,6 +214,54 @@ def score_all(spec, params, series, as_of):
     return indicators, dims, comp, hist, z_hist
 
 
+# ----------------------------------------------------------------------------- benchmark
+BACKTEST_JSON = ROOT / "data" / "processed" / "fixed_income_backtest.json"
+
+
+def nfci_benchmark(as_of: pd.Timestamp) -> tuple[pd.Series, pd.Series, pd.Timestamp]:
+    """Chicago Fed NFCI (positive = tighter than average) and a 0-100 score on the index's scale.
+
+    Score = 100 x (1 - historical percentile of NFCI since 1971), no look-ahead, so 0 = tightest
+    conditions on record so far (fear) and 100 = loosest (confidence). Values are dated by when they
+    are published (the Wednesday after the week they cover), not the week-ending Friday.
+    Returns (NFCI by publication date, score, latest week-ending date).
+    """
+    raw = src.fred("NFCI", start="1971-01-01").dropna()
+    week_end = raw.index.max()
+    pub = raw.copy()
+    pub.index = pub.index + pd.offsets.BDay(3)
+    pub = pub[pub.index <= as_of]
+    F, _ = expanding_percentile(pub)
+    return pub, 100 * (1 - F), week_end
+
+
+def benchmark_block(hist: pd.DataFrame, nfci: pd.Series, score: pd.Series, week_end) -> dict:
+    tail = score[score.index >= score.index.max() - pd.DateOffset(years=10)]
+    block = {
+        "name": "Chicago Fed National Financial Conditions Index (NFCI)",
+        "source": "FRED: NFCI (weekly)",
+        "latest_value": _num(nfci.iloc[-1], 3), "week_ending": week_end.strftime("%Y-%m-%d"),
+        "latest_score": _num(score.iloc[-1], 1), "rating": rating(float(score.iloc[-1])),
+        "history_10y": {"dates": [d.strftime("%Y-%m-%d") for d in tail.index],
+                        "score": [_num(v, 1) for v in tail.values],
+                        "value": [_num(v, 3) for v in nfci.reindex(tail.index).values]},
+        "corr_live": None, "corr_backtest": None,
+    }
+    if "NFCI score" in hist and hist["NFCI score"].notna().sum() > 20:
+        block["corr_live"] = _num(hist["Composite"].corr(hist["NFCI score"]), 2)
+        block["corr_live_days"] = int(hist["NFCI score"].notna().sum())
+    if BACKTEST_JSON.exists():
+        bt = json.loads(BACKTEST_JSON.read_text(encoding="utf-8"))
+        live = bt.get("variants", {}).get("LIVE", {})
+        if live.get("corr_nfci") is not None:
+            block["corr_backtest"] = live["corr_nfci"]
+            block["backtest_span"] = f"{bt['eval_start'][:4]}-{bt['eval_end'][:4]}"
+        if bt.get("benchmark"):
+            block["auc_backtest"] = bt["benchmark"]["composite"]["auc_vs_calm"]
+            block["auc_index_backtest"] = live.get("composite", {}).get("auc_vs_calm")
+    return block
+
+
 # ----------------------------------------------------------------------------- outputs
 def _header(ws, row, labels):
     for j, h in enumerate(labels, start=1):
@@ -235,7 +290,7 @@ def write_excel(wb, as_of, indicators, hist, z_hist):
     zs = wb.create_sheet(ZHIST_SHEET)
     zs["A1"] = "Z-Score History (written by the pipeline; values, not formulas)"
     zs["A1"].font = Font(name="Arial", size=14, bold=True)
-    zs["A2"] = ("Each indicator's full history of z = deviation / std. Scoring!L13:L21 ranks today's z against its column "
+    zs["A2"] = ("Each indicator's full history of z = deviation / std. Scoring!L13:L23 ranks today's z against its column "
                 "(historical percentile, no look-ahead).")
     zs["A2"].font = Font(name="Arial", size=10, italic=True)
     ids = [r for r in by_id]
@@ -256,16 +311,18 @@ def write_excel(wb, as_of, indicators, hist, z_hist):
     ws = wb.create_sheet(HISTORY_SHEET)
     ws["A1"] = "Score History (written by the pipeline; values, not formulas)"
     ws["A1"].font = Font(name="Arial", size=14, bold=True)
-    ws["A2"] = "Business days on which every reporting indicator had a score. Newest first."
+    ws["A2"] = ("Business days on which every reporting indicator had a score. Newest first. NFCI columns are the "
+                "benchmark (not part of the score): NFCI score = 100 x (1 - historical percentile of NFCI since 1971).")
     ws["A2"].font = Font(name="Arial", size=10, italic=True)
-    cols = ["Composite", DUR, CRED] + [c for c in ids if c in hist.columns]
+    cols = ["Composite", DUR, CRED] + [c for c in ids if c in hist.columns] + [c for c in ("NFCI score", "NFCI") if c in hist.columns]
     _header(ws, 4, ["Date"] + cols)
     for i, (d, row) in enumerate(hist.iloc[::-1].iterrows(), start=5):
         c = ws.cell(row=i, column=1, value=d.to_pydatetime())
         c.number_format, c.font = "yyyy-mm-dd", BODY_FONT
         for j, col in enumerate(cols, start=2):
-            c = ws.cell(row=i, column=j, value=round(float(row[col]), 2))
-            c.number_format, c.font = "0.0", BODY_FONT
+            v = row[col]
+            c = ws.cell(row=i, column=j, value=None if pd.isna(v) else round(float(v), 3 if col == "NFCI" else 2))
+            c.number_format, c.font = ("0.000" if col == "NFCI" else "0.0"), BODY_FONT
     ws.freeze_panes = "B5"
     for j in range(1, len(cols) + 2):
         ws.column_dimensions[ws.cell(row=4, column=j).column_letter].width = 12
@@ -279,7 +336,7 @@ def write_excel(wb, as_of, indicators, hist, z_hist):
         return False
 
 
-def write_json(as_of, params, indicators, dims, comp, hist):
+def write_json(as_of, params, indicators, dims, comp, hist, bench=None):
     JSON_OUT.parent.mkdir(parents=True, exist_ok=True)
     tail = hist.iloc[-750:]
     payload = {
@@ -294,8 +351,9 @@ def write_json(as_of, params, indicators, dims, comp, hist):
         "indicators": [{k: v for k, v in i.items() if k != "_raw"} for i in indicators],
         "history": {
             "dates": [d.strftime("%Y-%m-%d") for d in tail.index],
-            **{k: [_num(v, 2) for v in tail[k]] for k in tail.columns},
+            **{k: [_num(v, 3 if k == "NFCI" else 2) for v in tail[k]] for k in tail.columns},
         },
+        "benchmark": bench,
     }
     text = json.dumps(payload, indent=1)
     JSON_OUT.write_text(text, encoding="utf-8", newline="\n")
@@ -330,9 +388,14 @@ def main(argv=None):
 
     series = build_series(as_of)
     indicators, dims, comp, hist, z_hist = score_all(spec, params, series, as_of)
+    nfci, nfci_score, week_end = nfci_benchmark(as_of)
+    if len(hist):
+        hist["NFCI score"] = nfci_score.reindex(hist.index, method="ffill")
+        hist["NFCI"] = nfci.reindex(hist.index, method="ffill")
+    bench = benchmark_block(hist, nfci, nfci_score, week_end)
 
     saved = "skipped (--no-excel)" if args.no_excel else write_excel(wb, as_of, indicators, hist, z_hist)
-    write_json(as_of, params, indicators, dims, comp, hist)
+    write_json(as_of, params, indicators, dims, comp, hist, bench)
     write_csv(hist)
 
     print(f"Fixed-Income Sentiment as of {as_of:%Y-%m-%d}")
@@ -343,6 +406,8 @@ def main(argv=None):
     for k, d in dims.items():
         print(f"  {k:<24} {d['score']}  {d['rating']}  ({d['reporting']} of {d['total']} reporting)")
     print(f"  COMPOSITE  {_num(comp, 2)}  {rating(comp) if comp is not None else ''}")
+    print(f"  Benchmark NFCI {bench['latest_value']} (week ending {bench['week_ending']}) -> score {bench['latest_score']}; "
+          f"corr with Composite: live {bench['corr_live']}, backtest {bench['corr_backtest']}")
     print(f"  History rows: {len(hist)} | Excel saved: {saved} | JSON: {JSON_OUT.relative_to(ROOT)}")
     return 0
 

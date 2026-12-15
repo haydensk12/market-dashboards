@@ -146,14 +146,42 @@ def acm_term_premium(column: str = "ACMTP10") -> pd.Series:
         return _cache_only(name, e)
 
 
-# --------------------------------------------------------------------------- TreasuryDirect
-def _fiscal_data_auctions(original_term: str) -> pd.Series:
+# --------------------------------------------------------------------------- Treasury auctions
+def _f(x) -> float | None:
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v
+
+
+def _fd_metric(a: dict, metric: str) -> float | None:
+    """One auction's metric from a Fiscal Data row."""
+    if metric == "btc":
+        return _f(a.get("bid_to_cover_ratio"))
+    pd_acc, comp = _f(a.get("primary_dealer_accepted")), _f(a.get("comp_accepted"))
+    return 100 * pd_acc / comp if pd_acc is not None and comp else None
+
+
+def _td_metric(a: dict, metric: str) -> float | None:
+    """One auction's metric from a TreasuryDirect row."""
+    if metric == "btc":
+        return _f(a.get("bidToCoverRatio"))
+    parts = [_f(a.get(k)) for k in ("primaryDealersCompetitiveParAwarded", "directBiddersCompetitiveParAwarded",
+                                     "indirectBiddersCompetitiveParAwarded")]
+    if any(v is None for v in parts) or not sum(parts):
+        return None
+    return 100 * parts[0] / sum(parts)
+
+
+def _fiscal_data_auctions(original_term: str, metric: str) -> pd.Series:
     """Full auction history (back to 2000) from Treasury's Fiscal Data API. Lags ~2 months."""
     r = requests.get(
         "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query",
         params={
             "filter": f"original_security_term:eq:{original_term},auction_date:gte:2000-01-01",
-            "fields": "auction_date,security_type,bid_to_cover_ratio,inflation_index_security,floating_rate",
+            "fields": "auction_date,security_type,bid_to_cover_ratio,primary_dealer_accepted,comp_accepted,"
+                      "inflation_index_security,floating_rate",
             "page[size]": 10000,
         },
         headers=HEADERS,
@@ -161,32 +189,30 @@ def _fiscal_data_auctions(original_term: str) -> pd.Series:
     )
     r.raise_for_status()
     rows = [
-        (a["auction_date"], float(a["bid_to_cover_ratio"]))
+        (a["auction_date"], _fd_metric(a, metric))
         for a in r.json()["data"]
         if a.get("security_type") in ("Note", "Bond")
         and a.get("inflation_index_security") != "Yes"
         and a.get("floating_rate") != "Yes"
-        and a.get("bid_to_cover_ratio") not in (None, "", "null")
     ]
+    rows = [(d, v) for d, v in rows if v is not None]
     s = pd.Series([v for _, v in rows], index=pd.to_datetime([d for d, _ in rows]))
     return s[~s.index.duplicated(keep="last")].sort_index()
 
 
-def treasury_auction_bid_to_cover(original_term: str, days: int = 3000) -> pd.Series:
-    """Bid-to-cover ratio for every auction (new issue + reopenings) of a nominal term.
+def _treasury_auction_metric(original_term: str, metric: str, name: str, label: str, days: int = 3000) -> pd.Series:
+    """One value per auction (new issue + reopenings) of a nominal term, indexed by auction date.
 
-    original_term: "10-Year" or "30-Year". Indexed by competitive close (auction) date.
     History comes from Fiscal Data (back to 2000); the latest auctions from TreasuryDirect,
     which is current but only returns recent results.
     """
-    name = "treasury_btc_" + original_term.lower().replace("-", "")
     sec_type = "Bond" if original_term.startswith("30") else "Note"
-    _log(f"Fetching Treasury {original_term} auction history (Fiscal Data) ...")
+    _log(f"Fetching Treasury {original_term} auction {label} history (Fiscal Data) ...")
     try:
-        _cache_merge(name, _fiscal_data_auctions(original_term))
+        _cache_merge(name, _fiscal_data_auctions(original_term, metric))
     except Exception as e:
         _log(f"  Fiscal Data history unavailable ({type(e).__name__}); keeping cached history")
-    _log(f"Fetching TreasuryDirect {original_term} auctions ...")
+    _log(f"Fetching TreasuryDirect {original_term} auctions ({label}) ...")
     try:
         r = requests.get(
             "https://www.treasurydirect.gov/TA_WS/securities/auctioned",
@@ -196,17 +222,29 @@ def treasury_auction_bid_to_cover(original_term: str, days: int = 3000) -> pd.Se
         )
         r.raise_for_status()
         rows = [
-            (a["competitiveAuctionCloseDate"][:10], float(a["bidToCoverRatio"]))
+            (a["competitiveAuctionCloseDate"][:10], _td_metric(a, metric))
             for a in r.json()
             if a.get("originalSecurityTerm") == original_term
             and a.get("type") == sec_type
             and a.get("tips", "No") != "Yes"
             and a.get("floatingRate", "No") != "Yes"
-            and a.get("bidToCoverRatio")
             and a.get("competitiveAuctionCloseDate")
         ]
+        rows = [(d, v) for d, v in rows if v is not None]
         s = pd.Series([v for _, v in rows], index=pd.to_datetime([d for d, _ in rows]))
         s = s[~s.index.duplicated(keep="last")]
         return _cache_merge(name, s)
     except Exception as e:
         return _cache_only(name, e)
+
+
+def treasury_auction_bid_to_cover(original_term: str) -> pd.Series:
+    """Bid-to-cover ratio per auction. original_term: "10-Year" or "30-Year"."""
+    return _treasury_auction_metric(original_term, "btc", "treasury_btc_" + original_term.lower().replace("-", ""),
+                                    "bid-to-cover")
+
+
+def treasury_auction_dealer_share(original_term: str) -> pd.Series:
+    """Primary dealer takedown: % of competitive awards taken by primary dealers, per auction."""
+    return _treasury_auction_metric(original_term, "pd_share",
+                                    "treasury_pdshare_" + original_term.lower().replace("-", ""), "dealer takedown")

@@ -14,11 +14,11 @@
   }
 
   // ------------------------------------------------------------ formatting per unit
-  const UNIT_DIGITS = { bp: 0, "%": 2, x: 2, index: 1, "pct pts": 1, "$bn": 1 };
+  const UNIT_DIGITS = { bp: 0, "%": 2, x: 2, index: 1, "pct pts": 1, "$bn": 0, $: 2 };
   const fmtVal = (v, unit) => {
     if (v === null || v === undefined) return "n/a";
     const s = fmtNum(v, UNIT_DIGITS[unit] ?? 2);
-    return unit === "index" ? s : unit === "$bn" ? `$${s}bn` : unit === "%" ? `${s}%` : unit === "x" ? `${s}x` : `${s} ${unit}`;
+    return unit === "index" ? s : unit === "$bn" ? `$${s}bn` : unit === "$" ? `$${s}` : unit === "%" ? `${s}%` : unit === "x" ? `${s}x` : `${s} ${unit}`;
   };
   const fmtZ = (z) => (z === null || z === undefined ? "n/a" : (z > 0 ? "+" : "") + fmtNum(z, 2));
 
@@ -45,8 +45,8 @@
 
   // ------------------------------------------------------------ dimension tiles
   const DIM_BLURB = {
-    [DUR]: "Comfort holding interest-rate risk: rate vol, real yields, term premium, auction demand.",
-    [CRED]: "Comfort holding credit and liquidity risk: spreads, quality gap, safe-haven demand, funding stress.",
+    [DUR]: "Comfort holding interest-rate risk: rate vol, real yields, term premium, dealer takedown, foreign official demand.",
+    [CRED]: "Comfort holding credit and liquidity risk: spreads, quality gap, safe-haven demand, funding stress, leveraged loans.",
   };
   function tile(id, name) {
     const d = dims[name];
@@ -103,6 +103,42 @@
   document.getElementById("hist-note").textContent = n
     ? `History begins ${fmtDate(H.dates[0], "long")}, the first day every indicator had a score. FRED serves only ~3 years of ICE BofA spread data, which the 365-day average plus at least a year of deviations need to warm up; the pipeline stores each day's data, so this history grows with every update.`
     : "";
+
+  // ------------------------------------------------------------ benchmark (NFCI)
+  const BM = D.benchmark;
+  const benchEl = document.getElementById("benchmark");
+  if (!BM) {
+    benchEl.hidden = true;
+  } else {
+    const stat = (label, val, title) => `<span${title ? ` title="${esc(title)}"` : ""}>${esc(label)} <b>${val}</b></span>`;
+    const comp = D.composite.score;
+    document.getElementById("bench-stats").innerHTML = [
+      stat("NFCI", `${BM.latest_value > 0 ? "+" : ""}${fmtNum(BM.latest_value, 2)}`, `Week ending ${fmtDate(BM.week_ending, "long")}. Positive = tighter than average, negative = looser.`),
+      stat("As a score", `${fmtNum(BM.latest_score, 0)} (${esc(BM.rating)})`),
+      stat("Our Composite", comp === null ? "n/a" : `${fmtNum(comp, 0)} (${esc(D.composite.rating)})`),
+      BM.corr_backtest !== null && BM.corr_backtest !== undefined ? stat(`Correlation ${BM.backtest_span || "backtest"}`, fmtNum(BM.corr_backtest, 2), "Daily correlation of the backtested Composite with the NFCI score") : "",
+      BM.auc_backtest !== undefined ? stat("Stress/calm AUC", `NFCI ${fmtNum(BM.auc_backtest, 3)} vs index ${fmtNum(BM.auc_index_backtest, 3)}`, "Backtest: probability a stress-episode day scores lower than a calm day") : "",
+    ].filter(Boolean).join("");
+    const benchSeries = [
+      { key: "Composite", name: "Our Composite", color: "var(--series-1)" },
+      { key: "NFCI score", name: "NFCI (as 0-100 score)", color: "var(--text-secondary)" },
+    ];
+    document.getElementById("bench-legend").innerHTML = benchSeries
+      .map((s) => `<span class="key"><span class="line-key" style="background:${s.color}"></span>${esc(s.name)}</span>`).join("");
+    if (n > 1 && H["NFCI score"]) {
+      charts.push(lineChart(document.getElementById("bench-chart"), {
+        dates: H.dates, series: benchSeries.map((s) => ({ ...s, values: H[s.key] })),
+        y: [0, 100], yTicks: [0, 25, 50, 75, 100], height: 240, refLines: [{ y: 50, label: "Neutral 50" }],
+        fmt: (v) => fmtNum(v, 1), ariaLabel: "Composite index vs the NFCI converted to a 0 to 100 score",
+      }));
+    }
+    const gap = comp !== null ? comp - BM.latest_score : null;
+    document.getElementById("bench-note").textContent =
+      (gap !== null && Math.abs(gap) >= 15
+        ? `Today our index reads ${Math.abs(gap) >= 30 ? "much " : ""}${gap < 0 ? "more fearful" : "more confident"} than broad financial conditions. `
+        : "Today our index and broad financial conditions roughly agree. ") +
+      `The NFCI is weekly and is plotted from its publication date${BM.corr_live !== null && BM.corr_live !== undefined ? `; over the ${BM.corr_live_days} days shown, the two correlate ${fmtNum(BM.corr_live, 2)}` : ""}.`;
+  }
 
   // ------------------------------------------------------------ indicators
   const STATUS = {
