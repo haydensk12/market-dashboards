@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixed-Income Market Sentiment Index | Market Dashboards</title>
+  <meta name="description" content="A Fear & Greed-style gauge for the bond market: 11 rates and credit indicators scored 0 (fear) to 100 (confidence).">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .page-head { padding: 32px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .page-head p { margin: 0; }
+    .top-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .top-grid { grid-template-columns: 1fr 1fr; } .hero-card { grid-column: 1 / -1; } }
+    @media (max-width: 560px) { .top-grid { grid-template-columns: 1fr; } }
+    .hero-row { display: flex; align-items: baseline; gap: 14px; margin: 4px 0 14px; }
+    .hero-num { font-size: 64px; font-weight: 650; line-height: 1; }
+    .hero-rating { font-size: 20px; font-weight: 600; }
+    .tile-num { font-size: 40px; font-weight: 650; line-height: 1; margin: 6px 0 4px; }
+    .tile-rating { font-weight: 600; margin-bottom: 10px; }
+    .tile-foot { font-size: 13px; color: var(--text-secondary); margin-top: 10px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .card-head h2 { margin: 0; }
+    .note { font-size: 13px; color: var(--text-secondary); margin: 10px 0 0; }
+    .dim-head { display: flex; align-items: baseline; gap: 10px; margin: 24px 0 12px; }
+    .dim-head h3 { font-size: 17px; }
+    .ind-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .ind-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+    .ind-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .ind-name { font-weight: 600; line-height: 1.3; }
+    .ind-score { text-align: right; white-space: nowrap; }
+    .ind-score strong { font-size: 24px; line-height: 1; display: block; }
+    .ind-score span { font-size: 12px; color: var(--text-secondary); }
+    .ind-stats { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .ind-stats b { color: var(--text-primary); font-weight: 600; }
+    .ind-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+    .ind-empty { font-size: 13px; color: var(--text-secondary); background: var(--surface-2); border-radius: 8px; padding: 12px; }
+    .status-chip { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); }
+    .status-chip .ico { font-weight: 700; }
+    .status-chip.warn .ico { color: var(--status-warning); }
+    .status-chip.crit .ico { color: var(--status-critical); }
+    table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data th, table.data td { padding: 8px 10px; border-bottom: 1px solid var(--grid); text-align: left; }
+    table.data th { color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
+    table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .table-scroll { overflow-x: auto; }
+    details.method summary { cursor: pointer; font-weight: 620; font-size: 18px; }
+    .method ol { padding-left: 20px; }
+    .method code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">Market Dashboards</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html">Dashboards</a>
+        <a href="#methodology" class="hide-sm">Methodology</a>
+        <button class="theme-toggle" type="button">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <div>
+        <p class="eyebrow">Market sentiment</p>
+        <h1>Fixed-Income Market Sentiment Index</h1>
+        <p class="muted">Where the bond market sits between fear (0) and confidence (100). <span id="asof"></span></p>
+      </div>
+      <span class="chip" id="updated"></span>
+    </section>
+
+    <!-- headline -->
+    <section class="section top-grid" aria-label="Index summary">
+      <div class="card hero-card">
+        <p class="eyebrow">Composite index</p>
+        <div class="hero-row"><span class="hero-num" id="comp-num">--</span><span class="hero-rating" id="comp-rating"></span></div>
+        <div class="scale" id="comp-scale"></div>
+        <p class="note" id="comp-note"></p>
+      </div>
+      <div class="card" id="tile-dur"></div>
+      <div class="card" id="tile-cred"></div>
+    </section>
+
+    <!-- history -->
+    <section class="section card" aria-labelledby="hist-h">
+      <div class="card-head">
+        <h2 id="hist-h">Index history</h2>
+        <div class="btn-group" role="group" aria-label="Time range" id="ranges"></div>
+      </div>
+      <div class="legend" id="hist-legend" style="margin-bottom:8px"></div>
+      <div class="chart" id="hist-chart"></div>
+      <p class="note" id="hist-note"></p>
+    </section>
+
+    <!-- indicators -->
+    <section class="section" aria-labelledby="ind-h">
+      <div class="card-head">
+        <h2 id="ind-h">Indicators</h2>
+        <div class="btn-group" role="group" aria-label="View">
+          <button type="button" data-view="cards" aria-pressed="true">Cards</button>
+          <button type="button" data-view="table" aria-pressed="false">Table</button>
+        </div>
+      </div>
+      <div id="ind-cards"></div>
+      <div id="ind-table" class="card table-scroll" hidden></div>
+    </section>
+
+    <!-- methodology -->
+    <section class="section card" id="methodology">
+      <details class="method" open>
+        <summary>Methodology</summary>
+        <p>A Fear &amp; Greed-style gauge built for the fixed-income market. It tracks two distinct risk dimensions:
+          <strong>Duration / Rates</strong> (is the market comfortable holding interest-rate risk?) and
+          <strong>Credit / Risk Appetite</strong> (is it comfortable holding default and liquidity risk?).</p>
+        <ol>
+          <li><strong>Deviation</strong> = current value &minus; its moving average (window per indicator, below).</li>
+          <li><strong>Z-score</strong> = deviation &divide; the standard deviation of that deviation over the same window, so each indicator is judged
+            relative to how far it <em>normally</em> strays. Capped at &plusmn;<span id="zcap">3</span>.</li>
+          <li><strong>Score</strong> (0&ndash;100) from the normal distribution &Phi;:
+            High&nbsp;=&nbsp;Fear &rarr; <code>100&middot;&Phi;(&minus;z)</code>;
+            High&nbsp;=&nbsp;Confidence &rarr; <code>100&middot;&Phi;(z)</code>;
+            Two-sided (5s30s, where a break either way is fear) &rarr; <code>200&middot;(1&minus;&Phi;(|z|))</code>.</li>
+          <li><strong>Dimension score</strong> = average of its reporting indicators. <strong>Composite</strong> = 50/50 blend of the two dimensions,
+            so adding indicators to one side never tilts the index.</li>
+        </ol>
+        <p>Ratings: 0&ndash;25 Extreme Fear &middot; 25&ndash;45 Fear &middot; 45&ndash;55 Neutral &middot; 55&ndash;75 Confidence &middot; 75&ndash;100 Extreme Confidence.
+          Updated once per weekday after the U.S. market close; no weekend updates. Windows count trading days (weeks for fund flows).</p>
+        <div class="table-scroll" id="sources"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Sources: FRED (Federal Reserve Bank of St. Louis), ICE BofA indices via FRED, Federal Reserve Bank of New York (ACM term premium),
+      U.S. Treasury (TreasuryDirect), Yahoo Finance, Investment Company Institute. For education and illustration only, not investment advice.</div>
+  </footer>
+
+  <script src="../assets/js/charts.js"></script>
+  <script src="../data/fixed_income_sentiment.js"></script>
+  <script src="fixed-income-sentiment.js"></script>
+</body>
+</html>

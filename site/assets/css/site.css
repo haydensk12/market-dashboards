@@ -1,0 +1,205 @@
+/* ==========================================================================
+   Market Dashboards: shared site styles
+   Tokens follow the dataviz reference palette; light and dark are each selected,
+   not auto-flipped. The theme toggle (data-theme on <html>) wins over the OS.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface-1: #ffffff;
+  --surface-2: #f3f3f3;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --accent: #1b64be;
+
+  /* categorical (fixed order) */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+
+  /* diverging: fear (red) <-> neutral gray <-> confidence (blue) */
+  --fear-strong: #dc3c3d;
+  --fear-soft: #f3a7a4;
+  --neutral: #c9c9c9;
+  --conf-soft: #9dc8f7;
+  --conf-strong: #1b64be;
+  --fear-mark: #ec4647;
+  --conf-mark: #257de0;
+  --meter-track: #efefef;
+
+  /* status (reserved) */
+  --status-warning: #fbb315;
+  --status-critical: #dc3c3d;
+  --status-good: #0aac23;
+
+  --radius: 12px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #191919;
+    --surface-2: #222222;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --accent: #6aabf1;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --fear-strong: #eb6263;
+    --fear-soft: #7a3434;
+    --neutral: #4a4a4a;
+    --conf-soft: #1f4f8a;
+    --conf-strong: #519ced;
+    --fear-mark: #eb6263;
+    --conf-mark: #338ced;
+    --meter-track: #2c2c2c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface-1: #191919;
+  --surface-2: #222222;
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10);
+  --accent: #6aabf1;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --fear-strong: #eb6263;
+  --fear-soft: #7a3434;
+  --neutral: #4a4a4a;
+  --conf-soft: #1f4f8a;
+  --conf-strong: #519ced;
+  --fear-mark: #eb6263;
+  --conf-mark: #338ced;
+  --meter-track: #2c2c2c;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--page);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+}
+a { color: var(--accent); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- header ---------- */
+.site-header { border-bottom: 1px solid var(--border); background: var(--surface-1); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+.brand { font-weight: 650; color: var(--text-primary); text-decoration: none; font-size: 17px; }
+.nav { display: flex; gap: 20px; align-items: center; }
+.nav a { color: var(--text-secondary); text-decoration: none; font-size: 14px; }
+.nav a:hover, .nav a[aria-current="page"] { color: var(--text-primary); }
+.theme-toggle {
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary);
+  border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
+}
+.brand { white-space: nowrap; }
+
+/* ---------- generic ---------- */
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.eyebrow { color: var(--text-secondary); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 4px; }
+.muted { color: var(--text-secondary); }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; font-weight: 650; }
+h2 { font-size: 20px; margin: 0 0 12px; font-weight: 620; }
+h3 { font-size: 15px; margin: 0; font-weight: 620; }
+.section { margin: 28px 0; }
+.chip {
+  display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px;
+  background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.btn-group { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.btn-group button {
+  font: inherit; font-size: 13px; padding: 4px 12px; border: 0; background: var(--surface-1);
+  color: var(--text-secondary); cursor: pointer; border-right: 1px solid var(--border);
+}
+.btn-group button:last-child { border-right: 0; }
+.btn-group button[aria-pressed="true"] { background: var(--surface-2); color: var(--text-primary); font-weight: 600; }
+.site-footer { border-top: 1px solid var(--border); margin-top: 48px; padding: 24px 0 40px; color: var(--text-secondary); font-size: 13px; }
+
+/* ---------- home ---------- */
+.hero-intro { padding: 48px 0 16px; max-width: 760px; }
+.hero-intro p { font-size: 17px; color: var(--text-secondary); margin: 8px 0 0; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.dash-card { display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: inherit; transition: border-color .15s; }
+a.dash-card:hover { border-color: var(--accent); }
+.dash-card .preview { display: flex; align-items: baseline; gap: 10px; }
+.dash-card .preview .num { font-size: 40px; font-weight: 650; line-height: 1; }
+.dash-card.soon { opacity: 0.7; }
+.skills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- tooltip ---------- */
+.viz-tooltip {
+  position: fixed; pointer-events: none; z-index: 50; min-width: 140px;
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  opacity: 0; transition: opacity .08s;
+}
+.viz-tooltip.show { opacity: 1; }
+.viz-tooltip .tt-date { color: var(--text-secondary); margin-bottom: 4px; }
+.viz-tooltip .tt-row { display: flex; align-items: center; gap: 6px; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.viz-tooltip .tt-key { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+.viz-tooltip .tt-swatch { width: 10px; height: 2px; border-radius: 1px; }
+
+/* ---------- charts ---------- */
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart svg:focus { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.chart .tick text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
+.legend .key { display: inline-flex; align-items: center; gap: 6px; }
+.legend .line-key { width: 16px; height: 2px; border-radius: 1px; }
+
+/* ---------- diverging score meter (fills from the neutral 50 midpoint) ---------- */
+.meter { position: relative; height: 16px; }
+.meter-track { position: absolute; left: 0; right: 0; top: 5px; height: 6px; border-radius: 3px; background: var(--meter-track); }
+.meter-mid { position: absolute; left: 50%; top: 2px; width: 1px; height: 12px; background: var(--axis); }
+.meter-fill { position: absolute; top: 5px; height: 6px; border-radius: 3px; }
+.meter-fill.fear { background: var(--fear-soft); }
+.meter-fill.conf { background: var(--conf-soft); }
+.meter-dot { position: absolute; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid var(--surface-1); }
+.meter-dot.fear { background: var(--fear-mark); }
+.meter-dot.conf { background: var(--conf-mark); }
+
+/* ---------- 5-band scale (thin segmented bar + marker) ---------- */
+.scale { position: relative; padding-top: 14px; }
+.scale-bar { display: flex; gap: 2px; height: 8px; }
+.scale-bar span { border-radius: 4px; }
+.scale-bar .fear-strong { background: var(--fear-strong); }
+.scale-bar .fear-soft { background: var(--fear-soft); }
+.scale-bar .neutral { background: var(--neutral); }
+.scale-bar .conf-soft { background: var(--conf-soft); }
+.scale-bar .conf-strong { background: var(--conf-strong); }
+.scale-marker { position: absolute; top: 0; width: 0; height: 0; margin-left: -7px;
+  border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid var(--text-primary); }
+.scale-ticks { position: relative; height: 16px; margin-top: 4px; font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.scale-ticks span { position: absolute; transform: translateX(-50%); }
+.scale-ticks span:first-child { transform: none; }
+.scale-ticks span:last-child { transform: translateX(-100%); }
+.scale-names { display: flex; gap: 2px; font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+.scale-names span { text-align: center; line-height: 1.2; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .nav a.hide-sm { display: none; }
+  .nav { gap: 12px; }
+  h1 { font-size: 24px; }
+}

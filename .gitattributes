@@ -1,0 +1,4 @@
+# Same line endings on Windows and on the Linux job, so data files don't show phantom changes.
+* text=auto eol=lf
+*.xlsx binary
+*.xls binary

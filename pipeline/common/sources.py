@@ -1,0 +1,139 @@
+"""Data fetchers shared by every dashboard.
+
+Each fetcher returns a pandas Series indexed by date (DatetimeIndex, sorted) and
+merges what it downloads into a local CSV cache under data/raw/. The cache means
+history keeps growing over time even when a source only serves a rolling window
+(for example, FRED keeps just ~3 years of the ICE BofA spread series).
+"""
+from __future__ import annotations
+
+import io
+import warnings
+from pathlib import Path
+
+import pandas as pd
+import requests
+
+ROOT = Path(__file__).resolve().parents[2]
+RAW_DIR = ROOT / "data" / "raw"
+RAW_DIR.mkdir(parents=True, exist_ok=True)
+
+HEADERS = {"User-Agent": "Mozilla/5.0 (fixed-income-dashboard data pipeline)"}
+TIMEOUT = 60
+
+
+# --------------------------------------------------------------------------- cache
+def _cache_merge(name: str, fresh: pd.Series) -> pd.Series:
+    """Merge freshly downloaded data into data/raw/<name>.csv (fresh values win)."""
+    path = RAW_DIR / f"{name}.csv"
+    fresh = fresh.dropna().sort_index()
+    fresh.index = pd.to_datetime(fresh.index).tz_localize(None).normalize()
+    if path.exists():
+        old = pd.read_csv(path, index_col=0, parse_dates=True).iloc[:, 0]
+        merged = pd.concat([old[~old.index.isin(fresh.index)], fresh]).sort_index()
+    else:
+        merged = fresh
+    merged = merged[~merged.index.duplicated(keep="last")]
+    merged.rename("value").to_frame().to_csv(path, index_label="date")
+    return merged.rename(name)
+
+
+def _cache_only(name: str) -> pd.Series:
+    path = RAW_DIR / f"{name}.csv"
+    if not path.exists():
+        raise RuntimeError(f"{name}: download failed and no cached copy exists")
+    warnings.warn(f"{name}: download failed, using cached data")
+    return pd.read_csv(path, index_col=0, parse_dates=True).iloc[:, 0].rename(name)
+
+
+# --------------------------------------------------------------------------- FRED
+def fred(series_id: str, start: str = "2000-01-01") -> pd.Series:
+    """Daily FRED series via the public CSV endpoint (no API key needed)."""
+    try:
+        r = requests.get(
+            "https://fred.stlouisfed.org/graph/fredgraph.csv",
+            params={"id": series_id, "cosd": start},
+            headers=HEADERS,
+            timeout=TIMEOUT,
+        )
+        r.raise_for_status()
+        df = pd.read_csv(io.StringIO(r.text))
+        s = pd.Series(pd.to_numeric(df.iloc[:, 1], errors="coerce").values,
+                      index=pd.to_datetime(df.iloc[:, 0]))
+        return _cache_merge(f"fred_{series_id}", s)
+    except Exception:
+        return _cache_only(f"fred_{series_id}")
+
+
+# --------------------------------------------------------------------------- Yahoo
+def yahoo_close(ticker: str, start: str = "2000-01-01", drop_unfinished_today: bool = True) -> pd.Series:
+    """Adjusted daily close from Yahoo Finance.
+
+    If run before 4:30 PM New York time, today's (still-moving) bar is dropped so
+    the dashboard only ever uses completed closes.
+    """
+    import yfinance as yf
+
+    name = "yahoo_" + ticker.replace("^", "").lower()
+    try:
+        d = yf.download(ticker, start=start, auto_adjust=True, progress=False)
+        s = d["Close"].squeeze().astype(float)
+        if s.empty:
+            raise RuntimeError("empty")
+        if drop_unfinished_today:
+            now_ny = pd.Timestamp.now(tz="America/New_York")
+            if now_ny.hour * 60 + now_ny.minute < 16 * 60 + 30:
+                s = s[s.index.normalize() < now_ny.tz_localize(None).normalize()]
+        return _cache_merge(name, s)
+    except Exception:
+        return _cache_only(name)
+
+
+# --------------------------------------------------------------------------- NY Fed ACM
+ACM_URL = "https://www.newyorkfed.org/medialibrary/media/research/data_indicators/ACMTermPremium.xls"
+
+
+def acm_term_premium(column: str = "ACMTP10") -> pd.Series:
+    """Adrian-Crump-Moench term premium (daily sheet of the NY Fed workbook)."""
+    name = f"nyfed_{column}"
+    try:
+        r = requests.get(ACM_URL, headers=HEADERS, timeout=120)
+        r.raise_for_status()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            df = pd.read_excel(io.BytesIO(r.content), sheet_name="ACM Daily", usecols=["DATE", column])
+        s = pd.Series(df[column].astype(float).values, index=pd.to_datetime(df["DATE"], format="%d-%b-%Y"))
+        return _cache_merge(name, s)
+    except Exception:
+        return _cache_only(name)
+
+
+# --------------------------------------------------------------------------- TreasuryDirect
+def treasury_auction_bid_to_cover(original_term: str, days: int = 3000) -> pd.Series:
+    """Bid-to-cover ratio for every auction (new issue + reopenings) of a nominal term.
+
+    original_term: "10-Year" or "30-Year". Indexed by competitive close (auction) date.
+    """
+    name = "treasury_btc_" + original_term.lower().replace("-", "")
+    sec_type = "Bond" if original_term.startswith("30") else "Note"
+    try:
+        r = requests.get(
+            "https://www.treasurydirect.gov/TA_WS/securities/auctioned",
+            params={"format": "json", "type": sec_type, "days": days},
+            headers=HEADERS,
+            timeout=TIMEOUT,
+        )
+        r.raise_for_status()
+        rows = [
+            (a["competitiveAuctionCloseDate"][:10], float(a["bidToCoverRatio"]))
+            for a in r.json()
+            if a.get("originalSecurityTerm") == original_term
+            and a.get("type") == sec_type
+            and a.get("bidToCoverRatio")
+            and a.get("competitiveAuctionCloseDate")
+        ]
+        s = pd.Series([v for _, v in rows], index=pd.to_datetime([d for d, _ in rows]))
+        s = s[~s.index.duplicated(keep="last")]
+        return _cache_merge(name, s)
+    except Exception:
+        return _cache_only(name)

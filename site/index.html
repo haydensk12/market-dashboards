@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market Dashboards</title>
+  <meta name="description" content="Live financial dashboards: fixed-income sentiment, company fundamentals, and quantitative stock scoring.">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Market Dashboards</a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" aria-current="page">Dashboards</a>
+        <a href="#about" class="hide-sm">About</a>
+        <button class="theme-toggle" type="button">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-intro">
+      <p class="eyebrow">Quantitative finance portfolio</p>
+      <h1>Live financial dashboards, rebuilt every trading day</h1>
+      <p>Market sentiment, company fundamentals from SEC filings, and factor-based stock scoring.
+         Every dashboard runs on public data through an automated pipeline that updates after the U.S. market close.</p>
+    </section>
+
+    <section class="section" aria-labelledby="dash-h">
+      <h2 id="dash-h">Dashboards</h2>
+      <div class="gallery">
+        <a class="card dash-card" href="dashboards/fixed-income-sentiment.html">
+          <p class="eyebrow">Market sentiment &middot; Live</p>
+          <h3>Fixed-Income Market Sentiment Index</h3>
+          <div class="preview" id="fi-preview"><span class="num">--</span><span class="muted">loading</span></div>
+          <p class="muted" style="margin:0">11 bond-market indicators across rates and credit, scored 0 (fear) to 100 (confidence)
+             against their own history.</p>
+          <div class="skills"><span class="chip">Rates</span><span class="chip">Credit spreads</span><span class="chip">Z-scores</span><span class="chip">Python pipeline</span></div>
+        </a>
+        <div class="card dash-card soon" aria-disabled="true">
+          <p class="eyebrow">Fundamentals &middot; Coming soon</p>
+          <h3>Company Overview</h3>
+          <p class="muted" style="margin:0">Financial statements, ratios and filing highlights pulled from SEC EDGAR for any public company.</p>
+          <div class="skills"><span class="chip">SEC EDGAR</span><span class="chip">XBRL</span><span class="chip">Ratio analysis</span></div>
+        </div>
+        <div class="card dash-card soon" aria-disabled="true">
+          <p class="eyebrow">Stock selection &middot; Coming soon</p>
+          <h3>Most &amp; Least Attractive Stocks</h3>
+          <p class="muted" style="margin:0">Top and bottom 5 by a composite of CAPM, Fama-French factors, DCF valuation and sector research.</p>
+          <div class="skills"><span class="chip">CAPM</span><span class="chip">Fama-French</span><span class="chip">DCF</span><span class="chip">Sector research</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section card" id="about" aria-labelledby="about-h">
+      <h2 id="about-h">About</h2>
+      <p class="muted" style="margin:0">
+        <!-- EDIT ME: replace this paragraph with your own bio. -->
+        This site is where I build and showcase financial dashboards. Each one is backed by a reproducible Python
+        data pipeline, with a documented methodology and free public data sources.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Data: FRED, ICE BofA (via FRED), NY Fed, U.S. Treasury, Yahoo Finance, ICI. For education and illustration, not investment advice.</div>
+  </footer>
+
+  <script src="assets/js/charts.js"></script>
+  <script src="data/fixed_income_sentiment.js"></script>
+  <script>
+    MD.initThemeToggle();
+    (function () {
+      const d = window.FI_SENTIMENT, el = document.getElementById("fi-preview");
+      if (!d || !d.composite || d.composite.score === null) { el.innerHTML = '<span class="muted">Data unavailable</span>'; return; }
+      el.innerHTML = `<span class="num">${MD.fmtNum(d.composite.score, 0)}</span>
+        <span><strong>${MD.esc(d.composite.rating)}</strong><br><span class="muted">as of ${MD.fmtDate(d.as_of, "long")}</span></span>`;
+    })();
+  </script>
+</body>
+</html>
