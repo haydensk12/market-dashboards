@@ -29,6 +29,7 @@
   --fear-mark: #ec4647;
   --conf-mark: #257de0;
   --meter-track: #efefef;
+  --band: rgba(25, 25, 25, 0.07);
 
   /* status (reserved) */
   --status-warning: #fbb315;
@@ -61,6 +62,7 @@
     --fear-mark: #eb6263;
     --conf-mark: #338ced;
     --meter-track: #2c2c2c;
+    --band: rgba(255, 255, 255, 0.08);
   }
 }
 :root[data-theme="dark"] {
@@ -85,6 +87,7 @@
   --fear-mark: #eb6263;
   --conf-mark: #338ced;
   --meter-track: #2c2c2c;
+  --band: rgba(255, 255, 255, 0.08);
 }
 
 * { box-sizing: border-box; }

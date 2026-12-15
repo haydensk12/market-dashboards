@@ -162,6 +162,15 @@
         }
         svg += `<line x1="${m.l}" x2="${m.l + pw}" y1="${m.t + ph}" y2="${m.t + ph}" stroke="var(--axis)" stroke-width="1"/>`;
       }
+      // shaded bands (e.g. stress episodes), behind everything else in the plot
+      for (const b of o.bands || []) {
+        let i0 = o.dates.findIndex((d) => d >= b.start);
+        let i1 = -1;
+        for (let k = n - 1; k >= 0; k--) if (o.dates[k] <= b.end) { i1 = k; break; }
+        if (i0 < 0 || i1 < 0 || i1 < i0) continue;
+        const bx = x(i0), bw = Math.max(2, x(i1) - x(i0));
+        svg += `<rect x="${bx}" y="${m.t}" width="${bw}" height="${ph}" fill="var(--band)"><title>${esc(b.label)}</title></rect>`;
+      }
       // reference lines (full width, under data lines)
       for (const r of o.refLines) {
         if (r.y < lo || r.y > hi) continue;
@@ -228,6 +237,7 @@
           html += `<div class="tt-row"><span class="tt-key"><span class="tt-swatch" style="background:${s.color}"></span>${esc(s.name)}</span><strong>${esc(o.fmt(s.values[i]))}</strong></div>`;
         }
         for (const rl of o.refLines) if (rl.label) html += `<div class="tt-row"><span class="tt-key">${esc(rl.label)}</span><span>${esc(o.fmt(rl.y))}</span></div>`;
+        for (const b of o.bands || []) if (o.dates[i] >= b.start && o.dates[i] <= b.end) html += `<div class="tt-row" style="margin-top:4px"><strong>${esc(b.label)}</strong></div>`;
         if (cx === undefined) {
           const r = root.getBoundingClientRect();
           cx = r.left + (x(i) / W) * r.width; cy = r.top + r.height * 0.3;

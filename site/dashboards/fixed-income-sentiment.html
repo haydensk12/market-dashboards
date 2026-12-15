@@ -61,6 +61,7 @@
         <a href="../index.html#dashboards">Dashboards</a>
         <a href="../index.html#about" class="hide-sm">About</a>
         <a href="#methodology" class="hide-sm">Methodology</a>
+        <a href="fixed-income-backtest.html" class="hide-sm">Backtest</a>
         <button class="theme-toggle" type="button">Dark mode</button>
       </nav>
     </div>
@@ -121,17 +122,19 @@
           <strong>Credit / Risk Appetite</strong> (is it comfortable holding default and liquidity risk?).</p>
         <ol>
           <li><strong>Deviation</strong> = current value &minus; its moving average (window per indicator, below).</li>
-          <li><strong>Z-score</strong> = deviation &divide; the standard deviation of that deviation over the same window, so each indicator is judged
-            relative to how far it <em>normally</em> strays. Capped at &plusmn;<span id="zcap">3</span>.</li>
-          <li><strong>Score</strong> (0&ndash;100) from the normal distribution &Phi;:
-            High&nbsp;=&nbsp;Fear &rarr; <code>100&middot;&Phi;(&minus;z)</code>;
-            High&nbsp;=&nbsp;Confidence &rarr; <code>100&middot;&Phi;(z)</code>;
-            Two-sided (5s30s, where a break either way is fear) &rarr; <code>200&middot;(1&minus;&Phi;(|z|))</code>.</li>
+          <li><strong>Z-score</strong> = deviation &divide; the standard deviation of that deviation over the last <strong>3 years</strong>,
+            so each indicator is judged against how far it <em>normally</em> strays.</li>
+          <li><strong>Score</strong> (0&ndash;100) = the <strong>historical percentile</strong> of today&rsquo;s z among every z the indicator has produced
+            (no look-ahead). High&nbsp;=&nbsp;Fear &rarr; <code>100&times;(1&minus;percentile)</code>;
+            High&nbsp;=&nbsp;Confidence &rarr; <code>100&times;percentile</code>;
+            Two-sided (5s30s, where a break either way is fear) ranks <code>|z|</code>. A score of 5 means only 5% of past readings were more fearful.
+            Indicators with under a year of z history use the normal curve until the percentile has enough data.</li>
           <li><strong>Dimension score</strong> = average of its reporting indicators. <strong>Composite</strong> = 50/50 blend of the two dimensions,
             so adding indicators to one side never tilts the index.</li>
         </ol>
         <p>Ratings: 0&ndash;25 Extreme Fear &middot; 25&ndash;45 Fear &middot; 45&ndash;55 Neutral &middot; 55&ndash;75 Confidence &middot; 75&ndash;100 Extreme Confidence.
-          Updated once per weekday after the U.S. market close; no weekend updates. Windows count trading days (weeks for fund flows).</p>
+          Updated once per weekday after the U.S. market close; no weekend updates. Windows count trading days.</p>
+        <p><a href="fixed-income-backtest.html"><strong>See the backtest &rarr;</strong></a> How this method performed across 11 bond-market stress episodes since 2013.</p>
         <div class="table-scroll" id="sources"></div>
       </details>
     </section>

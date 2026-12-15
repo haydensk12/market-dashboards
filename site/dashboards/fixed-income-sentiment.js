@@ -46,7 +46,7 @@
   // ------------------------------------------------------------ dimension tiles
   const DIM_BLURB = {
     [DUR]: "Comfort holding interest-rate risk: rate vol, real yields, curve shape, term premium, auction demand.",
-    [CRED]: "Comfort holding credit and liquidity risk: spreads, quality gap, safe-haven flows, funding, fund flows.",
+    [CRED]: "Comfort holding credit and liquidity risk: spreads, quality gap, safe-haven demand, funding stress.",
   };
   function tile(id, name) {
     const d = dims[name];
@@ -101,7 +101,7 @@
     histEl.innerHTML = '<p class="muted">Not enough history yet.</p>';
   }
   document.getElementById("hist-note").textContent = n
-    ? `History begins ${fmtDate(H.dates[0], "long")}, the first day every reporting indicator had a full window. FRED serves only ~3 years of ICE BofA spread data and the 365-day windows need about 2 years to warm up; the pipeline stores each day's data, so this history grows with every update.`
+    ? `History begins ${fmtDate(H.dates[0], "long")}, the first day every indicator had a score. FRED serves only ~3 years of ICE BofA spread data, which the 365-day average plus at least a year of deviations need to warm up; the pipeline stores each day's data, so this history grows with every update.`
     : "";
 
   // ------------------------------------------------------------ indicators
@@ -115,12 +115,10 @@
   function indicatorCard(ind) {
     const empty = ind.score === null;
     const body = empty
-      ? `<div class="ind-empty">${ind.id === "C6"
-          ? "Bond fund flows come from ICI, which blocks automated downloads. Paste weekly ICI flows into the <em>Fund Flows Input</em> sheet of the workbook to activate this indicator."
-          : "Not enough history for a full window yet."}</div>`
+      ? `<div class="ind-empty">Not enough history for a full window yet.</div>`
       : `${meterHTML(ind.score, ind.name)}
          <div class="chart" data-mini="${ind.id}"></div>
-         <div class="ind-stats"><span>Now <b>${esc(fmtVal(ind.value, ind.unit))}</b></span><span>MA <b>${esc(fmtVal(ind.moving_average, ind.unit))}</b></span><span>z <b>${fmtZ(ind.z)}</b></span></div>`;
+         <div class="ind-stats"><span>Now <b>${esc(fmtVal(ind.value, ind.unit))}</b></span><span>MA <b>${esc(fmtVal(ind.moving_average, ind.unit))}</b></span><span>z <b>${fmtZ(ind.z)}</b></span><span title="Share of this indicator's past z-scores at or below today's">Pctile <b>${ind.percentile === null ? "n/a" : fmtNum(ind.percentile, 0) + "%"}</b></span></div>`;
     return `<article class="card ind-card" aria-labelledby="ind-${ind.id}">
       <div class="ind-top">
         <div><span class="chip">${ind.id}</span><div class="ind-name" id="ind-${ind.id}" style="margin-top:6px">${esc(ind.name)}</div></div>
@@ -128,7 +126,8 @@
       </div>
       ${body}
       <div class="ind-meta"><span class="chip" title="${esc(ind.why)}">${esc(ind.direction)}</span>
-        <span class="chip">${ind.window} ${ind.id === "C6" ? "wk" : "day"} MA</span>
+        <span class="chip">${ind.window}-day MA</span>
+        ${ind.method && ind.method !== "percentile" ? `<span class="status-chip warn" title="Fewer than ${D.method.pct_min} z-scores so far, so this score uses the normal curve until the percentile has enough history (${ind.history_obs} of ${D.method.pct_min})."><span class="ico" aria-hidden="true">!</span>Percentile warming up</span>` : ""}
         ${ind.last_observation ? `<span class="muted">Last obs ${fmtDate(ind.last_observation)}</span>` : ""}
         ${statusChip(ind.status)}</div>
     </article>`;
@@ -145,7 +144,7 @@
   // mini charts: last ~1 year of the raw indicator with its current moving average as a reference line
   cardsEl.querySelectorAll("[data-mini]").forEach((el) => {
     const ind = D.indicators.find((i) => i.id === el.dataset.mini);
-    const take = ind.id === "C6" ? 104 : 252;
+    const take = 252;
     const dates = ind.history.dates.slice(-take), vals = ind.history.values.slice(-take);
     charts.push(lineChart(el, {
       dates, series: [{ key: ind.id, name: ind.name, values: vals, color: "var(--series-1)" }],
@@ -161,12 +160,12 @@
       <td>${i.id}</td><td>${esc(i.name)}</td><td>${esc(i.dimension)}</td><td>${esc(i.direction)}</td>
       <td class="num">${esc(fmtVal(i.value, i.unit))}</td><td class="num">${esc(fmtVal(i.moving_average, i.unit))}</td>
       <td class="num">${i.std_of_deviation === null ? "n/a" : fmtNum(i.std_of_deviation, 2)}</td>
-      <td class="num">${fmtZ(i.z)}</td><td class="num">${i.score === null ? "n/a" : fmtNum(i.score, 1)}</td>
-      <td>${esc(i.rating || "n/a")}</td><td>${i.last_observation || "n/a"}</td><td>${esc(i.status)}</td></tr>`).join("");
+      <td class="num">${fmtZ(i.z)}</td><td class="num">${i.percentile === null ? "n/a" : fmtNum(i.percentile, 1) + "%"}</td><td class="num">${i.score === null ? "n/a" : fmtNum(i.score, 1)}</td>
+      <td>${esc(i.rating || "n/a")}</td><td>${i.last_observation || "n/a"}</td><td>${esc(i.status)}${i.method && i.method !== "percentile" ? " (percentile warming up)" : ""}</td></tr>`).join("");
   document.getElementById("ind-table").innerHTML = `<table class="data">
     <caption class="sr-only">All indicator values and scores</caption>
     <thead><tr><th>ID</th><th>Indicator</th><th>Dimension</th><th>Direction</th><th class="num">Value</th><th class="num">Moving avg</th>
-    <th class="num">Std dev of deviation</th><th class="num">z</th><th class="num">Score</th><th>Rating</th><th>Last obs</th><th>Status</th></tr></thead>
+    <th class="num">Std dev of deviation</th><th class="num">z</th><th class="num">Percentile</th><th class="num">Score</th><th>Rating</th><th>Last obs</th><th>Status</th></tr></thead>
     <tbody>${rows}</tbody></table>`;
 
   document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {

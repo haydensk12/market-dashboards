@@ -1,0 +1,454 @@
+"""Backtest of the Fixed-Income Market Sentiment Index scoring method, 2013-2026.
+
+    py pipeline/backtest_fixed_income.py              (writes JSON for the site + Backtest sheet in the workbook)
+    py pipeline/backtest_fixed_income.py --no-excel
+
+Questions it answers
+  1. Does the index fall into Fear during known bond-market stress episodes, and stay out of it in calm periods?
+  2. Which scoring method does that best: the original (normal curve, std window = MA window) or the adopted one
+     (3-year std window + historical percentile)? Window and percentile changes are also tested one at a time.
+  3. For each indicator, which moving-average window separates stress from calm best?
+
+Honest limits (also printed on the backtest page)
+  * FRED serves only ~3 years of ICE BofA spread data, so the three credit-spread indicators use long-history
+    stand-ins in the backtest: Moody's Baa - 10Y Treasury (IG), Moody's Baa - Aaa (quality spread), and the 63-day
+    return of HYG minus IEF (high yield). Their agreement with the ICE series over 2023-2026 is reported.
+  * SOFR starts in April 2018, so the funding indicator only enters the backtest from 2019.
+  * Episode dates are labeled by hand from well-known events; results depend on those labels.
+  * Every rolling statistic and percentile uses only data available on that day (no look-ahead).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from bisect import bisect_left, bisect_right, insort
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import sources as src  # noqa: E402
+from common.scoring import (HIGH_CONF, HIGH_FEAR, TIE_TOL, TWO_SIDED, normal_score,  # noqa: E402
+                            percentile_scores, rating, rolling_stats)
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKBOOK = ROOT / "Project Work.xlsx"
+OUT_JSON = ROOT / "data" / "processed" / "fixed_income_backtest.json"
+SITE_JS = ROOT / "site" / "data" / "fixed_income_backtest.js"
+
+DUR, CRED = "Duration / Rates", "Credit / Risk Appetite"
+EVAL_START = "2013-01-01"
+
+IND = {  # id: (name, dimension, direction)
+    "D1": ("MOVE Index", DUR, HIGH_FEAR),
+    "D2": ("10Y TIPS Real Yield", DUR, HIGH_FEAR),
+    "D3": ("5s30s Treasury Spread", DUR, TWO_SIDED),
+    "D4": ("10Y Treasury Term Premium", DUR, HIGH_FEAR),
+    "D5": ("Treasury Auction Demand", DUR, HIGH_CONF),
+    "C1": ("High Yield (proxy: HYG vs IEF 63d return)", CRED, HIGH_FEAR),
+    "C2": ("Investment Grade (proxy: Moody's Baa - 10Y)", CRED, HIGH_FEAR),
+    "C3": ("Quality spread (proxy: Moody's Baa - Aaa)", CRED, HIGH_FEAR),
+    "C4": ("Safe-Haven Demand", CRED, HIGH_FEAR),
+    "C5": ("Funding Stress (SOFR - IORB)", CRED, HIGH_FEAR),
+}
+ORIG_WINDOWS = {"D1": 125, "D2": 125, "D3": 1000, "D4": 365, "D5": 365,
+                "C1": 365, "C2": 365, "C3": 365, "C4": 365, "C5": 365}
+NEW_WINDOWS = {**ORIG_WINDOWS, "C4": 125, "C5": 125}
+
+VARIANTS = {
+    "V0": {"label": "Original method", "short": "Original",
+           "desc": "Original windows; std window = MA window; normal-curve scores",
+           "windows": ORIG_WINDOWS, "std": None, "scoring": "normal"},
+    "V1": {"label": "New windows + 3-year std (normal curve)", "short": "Windows + 3y std",
+           "desc": "C4, C5 at 125 days; 3-year std window; normal-curve scores",
+           "windows": NEW_WINDOWS, "std": 756, "scoring": "normal"},
+    "V2": {"label": "Original windows + percentile", "short": "Percentile only",
+           "desc": "Original windows; std window = MA window; historical-percentile scores",
+           "windows": ORIG_WINDOWS, "std": None, "scoring": "percentile"},
+    "V3": {"label": "Adopted method", "short": "Adopted",
+           "desc": "C4, C5 at 125 days; 3-year std window; historical-percentile scores",
+           "windows": NEW_WINDOWS, "std": 756, "scoring": "percentile"},
+    "V4": {"label": "Original windows + 3-year std + percentile", "short": "Adopted, old windows",
+           "desc": "As adopted, but safe-haven and funding stay at 365 days (isolates the window change)",
+           "windows": ORIG_WINDOWS, "std": 756, "scoring": "percentile"},
+    "V5": {"label": "Adopted without 5s30s", "short": "Adopted, no 5s30s",
+           "desc": "As adopted, with the 5s30s curve indicator removed (diagnostic)",
+           "windows": NEW_WINDOWS, "std": 756, "scoring": "percentile", "exclude": ["D3"]},
+    "S1": {"label": "Adopted, rolling 10-year percentile", "short": "Rolling 10y pctile",
+           "desc": "As adopted, but percentile ranks only the last 10 years of z",
+           "windows": NEW_WINDOWS, "std": 756, "scoring": "percentile_rolling"},
+    "S2": {"label": "Adopted, slower windows (C4 252, D4 504)", "short": "Slower windows",
+           "desc": "As adopted, with safe-haven at 252 days and term premium at 504 days",
+           "windows": {**NEW_WINDOWS, "C4": 252, "D4": 504}, "std": 756, "scoring": "percentile"},
+}
+
+# Hand-labeled episodes. kind: which dimension should show fear ("both" = composite and both dimensions).
+EPISODES = [
+    ("Taper Tantrum", "2013-05-22", "2013-09-05", "duration"),
+    ("China devaluation / commodity rout", "2015-08-11", "2015-09-30", "credit"),
+    ("Energy high-yield selloff", "2015-12-01", "2016-02-29", "credit"),
+    ("Q4 2018 selloff", "2018-10-03", "2018-12-31", "credit"),
+    ("COVID crash", "2020-02-21", "2020-04-30", "both"),
+    ("2022 rate shock I", "2022-04-01", "2022-06-30", "both"),
+    ("2022 rate shock II (gilt crisis)", "2022-09-01", "2022-10-31", "both"),
+    ("SVB / regional banks", "2023-03-08", "2023-04-14", "both"),
+    ("Term-premium selloff", "2023-08-01", "2023-10-31", "duration"),
+    ("Yen carry-trade unwind", "2024-07-31", "2024-08-15", "credit"),
+    ("Tariff shock", "2025-04-02", "2025-04-30", "both"),
+]
+CALM = [
+    ("Low-volatility 2014", "2014-01-01", "2014-06-30"),
+    ("Low-volatility 2017", "2017-01-01", "2017-12-31"),
+    ("Pre-COVID calm", "2019-10-01", "2020-01-31"),
+    ("Post-vaccine recovery", "2021-04-01", "2021-09-30"),
+]
+
+
+# ----------------------------------------------------------------------------- data
+def load_series() -> dict[str, pd.Series]:
+    as_of = src.yahoo_close("SPY").index.max()
+    bdays = pd.bdate_range("2000-01-03", as_of)
+    ief, spy, hyg = src.yahoo_close("IEF"), src.yahoo_close("SPY"), src.yahoo_close("HYG")
+    dgs5, dgs30 = src.fred("DGS5"), src.fred("DGS30")
+    sofr = src.fred("SOFR", start="2018-01-01")
+    policy = pd.concat([src.fred("IOER")[: "2021-07-28"], src.fred("IORB")["2021-07-29":]]).sort_index()
+    btc10 = src.treasury_auction_bid_to_cover("10-Year")
+    btc30 = src.treasury_auction_bid_to_cover("30-Year")
+    btc = pd.concat([btc10.reindex(bdays, method="ffill"), btc30.reindex(bdays, method="ffill")], axis=1).dropna().mean(axis=1)
+    r20 = pd.concat([ief.pct_change(20), spy.pct_change(20)], axis=1, join="inner").dropna()
+    r63 = pd.concat([hyg.pct_change(63), ief.pct_change(63)], axis=1, join="inner").dropna()
+    baa10y, dbaa, daaa = src.fred("BAA10Y", start="1990-01-01"), src.fred("DBAA", start="1990-01-01"), src.fred("DAAA", start="1990-01-01")
+    return {
+        "D1": src.yahoo_close("^MOVE"),
+        "D2": src.fred("DFII10"),
+        "D3": ((dgs30 - dgs5) * 100).dropna(),
+        "D4": src.acm_term_premium("ACMTP10"),
+        "D5": btc,
+        "C1": -(r63.iloc[:, 0] - r63.iloc[:, 1]) * 100,   # HY underperformance vs Treasuries (high = fear)
+        "C2": baa10y * 100,
+        "C3": ((dbaa - daaa) * 100).dropna(),
+        "C4": (r20.iloc[:, 0] - r20.iloc[:, 1]) * 100,
+        "C5": ((sofr - policy) * 100).dropna(),
+        "_VIX": src.fred("VIXCLS", start="1990-01-01"),
+        "_ICE_HY": src.fred("BAMLH0A0HYM2") * 100, "_ICE_IG": src.fred("BAMLC0A0CM") * 100,
+        "_ICE_CCC_BB": ((src.fred("BAMLH0A3HYC") - src.fred("BAMLH0A1HYBB")) * 100).dropna(),
+    }
+
+
+# ----------------------------------------------------------------------------- scoring variants
+def rolling_percentile(x: pd.Series, lookback: int) -> tuple[pd.Series, pd.Series]:
+    vals = x.dropna().values
+    window: list[float] = []
+    F, n = np.empty(len(vals)), np.empty(len(vals))
+    for i, v in enumerate(vals):
+        insort(window, v)
+        if len(window) > lookback:
+            old = vals[i - lookback]
+            del window[bisect_left(window, old)]
+        F[i] = bisect_right(window, v + TIE_TOL) / len(window)
+        n[i] = len(window)
+    idx = x.dropna().index
+    return pd.Series(F, index=idx), pd.Series(n, index=idx)
+
+
+def indicator_score(series, window, direction, std, scoring) -> pd.Series:
+    std_window, std_min = (window, window) if std is None else (std, 252)
+    z = rolling_stats(series, window, std_window, std_min)["z"].dropna()
+    if z.empty:
+        return z
+    if scoring == "normal":
+        return normal_score(z, direction, 3.0)
+    if scoring == "percentile":
+        return percentile_scores(z, direction, 3.0, 252)["score"]
+    basis = z.abs() if direction == TWO_SIDED else z
+    F, n = rolling_percentile(basis, 2520)
+    pct = 100 * F if direction == HIGH_CONF else 100 * (1 - F)
+    return pct.where(n >= 252, normal_score(z, direction, 3.0))
+
+
+def build_index(series, variant) -> pd.DataFrame:
+    v = VARIANTS[variant]
+    scores = {iid: indicator_score(series[iid], v["windows"][iid], IND[iid][2], v["std"], v["scoring"])
+              for iid in IND if iid not in v.get("exclude", [])}
+    end = max(s.index.max() for s in scores.values() if len(s))
+    bd = pd.bdate_range("2004-01-01", end)
+    df = pd.DataFrame({k: s.reindex(bd, method="ffill", limit=5) for k, s in scores.items()})
+    for dim in (DUR, CRED):
+        cols = [k for k in IND if IND[k][1] == dim and k in df.columns]
+        avail = df[cols].notna().sum(axis=1)
+        df[dim] = df[cols].mean(axis=1).where(avail >= 3)
+    df["Composite"] = (df[DUR] + df[CRED]) / 2
+    return df
+
+
+# ----------------------------------------------------------------------------- metrics
+def mask_for(index, periods):
+    m = pd.Series(False, index=index)
+    for p in periods:
+        m |= (index >= p[1]) & (index <= p[2])
+    return m
+
+
+def auc_lower(stress: pd.Series, other: pd.Series) -> float:
+    """P(score on a stress day < score on an other day); 0.5 = no skill, 1.0 = perfect."""
+    stress, other = stress.dropna(), other.dropna()
+    if not len(stress) or not len(other):
+        return float("nan")
+    allv = pd.concat([stress, other], ignore_index=True)
+    ranks = allv.rank(method="average")
+    r_other = ranks.iloc[len(stress):].sum()
+    n1, n0 = len(other), len(stress)
+    u_other = r_other - n1 * (n1 + 1) / 2   # # pairs where other > stress
+    return float(u_other / (n0 * n1))
+
+
+def episodes_for(column):
+    if column == "Composite":
+        return EPISODES
+    kind = "duration" if column == DUR else "credit"
+    return [e for e in EPISODES if e[3] in (kind, "both")]
+
+
+def evaluate(df: pd.DataFrame, column: str, common_idx) -> dict:
+    s = df[column].reindex(common_idx)
+    eps = episodes_for(column)
+    stress = mask_for(s.index, eps)
+    calm = mask_for(s.index, CALM)
+    rows = []
+    for name, a, b, kind in eps:
+        w = s[a:b].dropna()
+        if w.empty:
+            rows.append({"episode": name, "start": a, "end": b, "kind": kind, "covered": False})
+            continue
+        below45 = w[w < 45]
+        rows.append({
+            "episode": name, "start": a, "end": b, "kind": kind, "covered": True,
+            "min": round(float(w.min()), 1), "mean": round(float(w.mean()), 1),
+            "min_date": w.idxmin().strftime("%Y-%m-%d"),
+            "days_to_fear": int(len(pd.bdate_range(a, below45.index[0])) - 1) if len(below45) else None,
+            "hit_fear": bool(w.min() < 45), "hit_extreme": bool(w.min() < 25),
+        })
+    covered = [r for r in rows if r["covered"]]
+    daily = s.dropna()
+    # Robustness: AUC with each episode left out in turn.
+    loo = []
+    for i in range(len(eps)):
+        rest = [e for j, e in enumerate(eps) if j != i]
+        loo.append(auc_lower(s[mask_for(s.index, rest)], s[calm]))
+    d2f = [r["days_to_fear"] for r in covered if r.get("days_to_fear") is not None]
+    return {
+        "auc_vs_calm": round(auc_lower(s[stress], s[calm]), 3),
+        "auc_vs_rest": round(auc_lower(s[stress], s[~stress]), 3),
+        "stress_mean": round(float(s[stress].mean()), 1),
+        "calm_mean": round(float(s[calm].mean()), 1),
+        "hit_fear": sum(r["hit_fear"] for r in covered), "hit_extreme": sum(r["hit_extreme"] for r in covered),
+        "episodes": len(covered),
+        "false_extreme_calm": round(100 * float((s[calm] < 25).mean()), 1),
+        "false_fear_calm": round(100 * float((s[calm] < 45).mean()), 1),
+        "noise": round(float(daily.diff().abs().mean()), 2),
+        "auc_loo_min": round(float(np.nanmin(loo)), 3), "auc_loo_max": round(float(np.nanmax(loo)), 3),
+        "avg_days_to_fear": round(float(np.mean(d2f)), 1) if d2f else None,
+        "band_share": {lab: round(100 * float(((daily >= lo) & (daily < hi)).mean()), 1)
+                       for lab, lo, hi in [("Extreme Fear", 0, 25), ("Fear", 25, 45), ("Neutral", 45, 55),
+                                           ("Confidence", 55, 75), ("Extreme Confidence", 75, 100.01)]},
+        "episode_rows": rows,
+    }
+
+
+def saturation(df, common_idx) -> float:
+    ind = df[[k for k in IND if k in df.columns]].reindex(common_idx)
+    vals = ind.values[np.isfinite(ind.values)]
+    return round(100 * float(((vals < 1) | (vals > 99)).mean()), 1)
+
+
+# ----------------------------------------------------------------------------- run
+def run():
+    series = load_series()
+    print("Building indices for", len(VARIANTS), "variants ...", flush=True)
+    idx = {k: build_index(series, k) for k in VARIANTS}
+    common = None
+    for df in idx.values():
+        ok = df["Composite"].dropna().index
+        common = ok if common is None else common.intersection(ok)
+    common = common[common >= EVAL_START]
+    print(f"Evaluation window: {common.min():%Y-%m-%d} to {common.max():%Y-%m-%d} ({len(common)} days)", flush=True)
+
+    vix = series["_VIX"].reindex(common, method="ffill")
+    results = {}
+    for k, df in idx.items():
+        results[k] = {
+            "label": VARIANTS[k]["label"], "short": VARIANTS[k]["short"], "desc": VARIANTS[k]["desc"],
+            "composite": evaluate(df, "Composite", common),
+            "duration": evaluate(df, DUR, common),
+            "credit": evaluate(df, CRED, common),
+            "saturation_pct": saturation(df, common),
+            "corr_vix": round(float(df["Composite"].reindex(common).corr(vix)), 2),
+            "latest": {c: round(float(df[c].dropna().iloc[-1]), 1) for c in ("Composite", DUR, CRED)},
+        }
+        r = results[k]["composite"]
+        print(f"  {k} {VARIANTS[k]['short']:<20} AUC calm {r['auc_vs_calm']:.3f}  rest {r['auc_vs_rest']:.3f}  "
+              f"hits<45 {r['hit_fear']}/{r['episodes']}  <25 {r['hit_extreme']}/{r['episodes']}  "
+              f"calm<25 {r['false_extreme_calm']}%  sat {results[k]['saturation_pct']}%  noise {r['noise']}  "
+              f"LOO {r['auc_loo_min']:.3f}-{r['auc_loo_max']:.3f}  d2f {r['avg_days_to_fear']}  "
+              f"dur {results[k]['duration']['auc_vs_calm']:.3f} cred {results[k]['credit']['auc_vs_calm']:.3f}", flush=True)
+
+    # Per-indicator window sensitivity (adopted scoring), AUC vs calm on that indicator's dimension episodes.
+    print("Window sensitivity ...", flush=True)
+    windows = [63, 125, 252, 365, 504, 1000]
+    sens = []
+    for iid, (name, dim, direction) in IND.items():
+        eps = episodes_for(dim)
+        row = {"id": iid, "name": name, "dimension": dim, "current": NEW_WINDOWS[iid], "auc": {}}
+        for w in windows:
+            s = indicator_score(series[iid], w, direction, 756, "percentile")
+            s = s.reindex(pd.bdate_range(s.index.min(), s.index.max()), method="ffill", limit=5).reindex(common)
+            row["auc"][str(w)] = round(auc_lower(s[mask_for(s.index, eps)], s[mask_for(s.index, CALM)]), 3)
+        best = max(row["auc"], key=lambda k: -1 if np.isnan(row["auc"][k]) else row["auc"][k])
+        row["best"] = int(best)
+        sens.append(row)
+        print(f"  {iid} " + "  ".join(f"{w}:{row['auc'][str(w)]:.2f}" for w in windows) + f"  best {best} (now {NEW_WINDOWS[iid]})", flush=True)
+
+    # Proxy validation over the ICE overlap.
+    def corr(a, b, how="level"):
+        x = pd.concat([a, b], axis=1, join="inner").dropna()
+        if how == "chg20":
+            x = x.diff(20).dropna()
+        return round(float(x.iloc[:, 0].corr(x.iloc[:, 1])), 2), int(len(x))
+    hy_c, hy_n = corr(series["_ICE_HY"].diff(63), series["C1"])
+    ig_c, ig_n = corr(series["_ICE_IG"], series["C2"])
+    ig_c20, _ = corr(series["_ICE_IG"], series["C2"], "chg20")
+    q_c, q_n = corr(series["_ICE_CCC_BB"], series["C3"])
+    q_c20, _ = corr(series["_ICE_CCC_BB"], series["C3"], "chg20")
+    proxy = [
+        {"ice": "High Yield OAS (63-day change)", "proxy": "HYG minus IEF 63-day return (sign flipped)", "corr": hy_c, "n": hy_n, "corr20": None},
+        {"ice": "Investment Grade OAS", "proxy": "Moody's Baa minus 10Y Treasury", "corr": ig_c, "n": ig_n, "corr20": ig_c20},
+        {"ice": "CCC minus BB OAS", "proxy": "Moody's Baa minus Aaa", "corr": q_c, "n": q_n, "corr20": q_c20},
+    ]
+    prod_path = ROOT / "data" / "processed" / "fixed_income_sentiment_history.csv"
+    prod_corr = None
+    if prod_path.exists():
+        prod = pd.read_csv(prod_path, index_col=0, parse_dates=True)
+        x = pd.concat([prod[CRED], idx["V3"][CRED]], axis=1, join="inner").dropna()
+        prod_corr = {"corr": round(float(x.iloc[:, 0].corr(x.iloc[:, 1])), 2), "n": int(len(x)),
+                     "mean_gap": round(float((x.iloc[:, 1] - x.iloc[:, 0]).mean()), 1)}
+    print("Proxy check:", proxy, "production credit vs backtest credit:", prod_corr, flush=True)
+
+    # Chart series (daily, evaluation window)
+    chart = {"dates": [d.strftime("%Y-%m-%d") for d in common]}
+    for k in ("V0", "V3"):
+        for c in ("Composite", DUR, CRED):
+            chart[f"{k}|{c}"] = [None if pd.isna(v) else round(float(v), 1) for v in idx[k][c].reindex(common)]
+
+    payload = {
+        "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "eval_start": common.min().strftime("%Y-%m-%d"), "eval_end": common.max().strftime("%Y-%m-%d"),
+        "eval_days": len(common),
+        "episodes": [{"name": e[0], "start": e[1], "end": e[2], "kind": e[3]} for e in EPISODES],
+        "calm": [{"name": c[0], "start": c[1], "end": c[2]} for c in CALM],
+        "variants": results, "window_sensitivity": sens, "windows": windows,
+        "proxy_check": proxy, "production_vs_backtest_credit": prod_corr, "chart": chart,
+    }
+    return payload
+
+
+def write_outputs(payload, write_excel=True):
+    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(payload, indent=1)
+    OUT_JSON.write_text(text, encoding="utf-8", newline="\n")
+    SITE_JS.write_text(f"window.FI_BACKTEST = {text};\n", encoding="utf-8", newline="\n")
+    if not write_excel:
+        return
+    from openpyxl import load_workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    wb = load_workbook(WORKBOOK)
+    if "Backtest" in wb.sheetnames:
+        del wb["Backtest"]
+    ws = wb.create_sheet("Backtest")
+    F = lambda **k: Font(name="Arial", size=k.pop("size", 10), **k)  # noqa: E731
+    NAVY = PatternFill("solid", fgColor="1F3864")
+    GREENF = PatternFill("solid", fgColor="E2EFDA")
+    r = 1
+    ws.cell(row=r, column=1, value="Backtest: scoring method comparison (values written by pipeline/backtest_fixed_income.py)").font = F(size=14, bold=True)
+    r += 1
+    ws.cell(row=r, column=1, value=(f"Evaluation {payload['eval_start']} to {payload['eval_end']} ({payload['eval_days']} trading days). "
+                                    "AUC = probability a stress-episode day scores lower than a calm day (0.5 = no skill, 1.0 = perfect). "
+                                    "Credit spreads use long-history proxies; see Proxy Check below.")).font = F(italic=True)
+
+    def header(row, labels):
+        for j, h in enumerate(labels, start=1):
+            c = ws.cell(row=row, column=j, value=h)
+            c.font, c.fill, c.alignment = F(bold=True, color="FFFFFF"), NAVY, Alignment(wrap_text=True, vertical="center")
+
+    r += 2
+    ws.cell(row=r, column=1, value="Method comparison (Composite)").font = F(bold=True)
+    r += 1
+    header(r, ["Variant", "Description", "AUC vs calm", "AUC vs all other days", "Episodes hitting Fear (<45)",
+               "Episodes hitting Extreme Fear (<25)", "Calm days in Extreme Fear %", "Stress mean", "Calm mean",
+               "Saturated indicator-days %", "Daily noise (avg |chg|)", "Corr. with VIX", "Duration AUC", "Credit AUC", "Composite today"])
+    for k, v in payload["variants"].items():
+        r += 1
+        c = v["composite"]
+        vals = [f"{k} {v['label']}", v["desc"], c["auc_vs_calm"], c["auc_vs_rest"], f"{c['hit_fear']} of {c['episodes']}",
+                f"{c['hit_extreme']} of {c['episodes']}", c["false_extreme_calm"], c["stress_mean"], c["calm_mean"],
+                v["saturation_pct"], c["noise"], v["corr_vix"], v["duration"]["auc_vs_calm"], v["credit"]["auc_vs_calm"],
+                v["latest"]["Composite"]]
+        for j, val in enumerate(vals, start=1):
+            cell = ws.cell(row=r, column=j, value=val)
+            cell.font = F(bold=(k == "V3"))
+            if k == "V3":
+                cell.fill = GREENF
+    r += 2
+    ws.cell(row=r, column=1, value="Episodes (Composite, adopted vs original)").font = F(bold=True)
+    r += 1
+    header(r, ["Episode", "Start", "End", "Type", "Original min", "Original mean", "Adopted min", "Adopted mean",
+               "Adopted min date", "Adopted business days to Fear"])
+    v0 = {e["episode"]: e for e in payload["variants"]["V0"]["composite"]["episode_rows"]}
+    for e in payload["variants"]["V3"]["composite"]["episode_rows"]:
+        r += 1
+        o = v0[e["episode"]]
+        vals = [e["episode"], e["start"], e["end"], e["kind"], o.get("min"), o.get("mean"), e.get("min"), e.get("mean"),
+                e.get("min_date"), e.get("days_to_fear")]
+        for j, val in enumerate(vals, start=1):
+            ws.cell(row=r, column=j, value=val).font = F()
+    r += 2
+    ws.cell(row=r, column=1, value="Moving-average window sensitivity (adopted scoring; AUC vs calm on the indicator's dimension episodes)").font = F(bold=True)
+    r += 1
+    header(r, ["ID", "Indicator", "Current window"] + [f"{w} days" for w in payload["windows"]] + ["Best window"])
+    for row in payload["window_sensitivity"]:
+        r += 1
+        vals = [row["id"], row["name"], row["current"]] + [row["auc"][str(w)] for w in payload["windows"]] + [row["best"]]
+        for j, val in enumerate(vals, start=1):
+            cell = ws.cell(row=r, column=j, value=val)
+            cell.font = F()
+            if 4 <= j < 4 + len(payload["windows"]) and payload["windows"][j - 4] == row["best"]:
+                cell.font = F(bold=True)
+    r += 2
+    ws.cell(row=r, column=1, value="Proxy check (ICE series vs backtest stand-ins, overlapping years)").font = F(bold=True)
+    r += 1
+    header(r, ["ICE series", "Backtest proxy", "Correlation (levels)", "Correlation (20-day changes)", "Days"])
+    for p in payload["proxy_check"]:
+        r += 1
+        for j, val in enumerate([p["ice"], p["proxy"], p["corr"], p["corr20"], p["n"]], start=1):
+            ws.cell(row=r, column=j, value=val).font = F()
+    if payload["production_vs_backtest_credit"]:
+        r += 1
+        pc = payload["production_vs_backtest_credit"]
+        ws.cell(row=r, column=1, value=(f"Credit dimension, production (ICE) vs backtest (proxies): correlation {pc['corr']} over {pc['n']} days; "
+                                        f"backtest averages {pc['mean_gap']:+} points vs production.")).font = F(italic=True)
+    for col, w in zip("ABCDEFGHIJKLMNO", (34, 46, 12, 12, 13, 13, 13, 11, 11, 12, 12, 11, 11, 11, 11)):
+        ws.column_dimensions[col].width = w
+    try:
+        wb.save(WORKBOOK)
+        print("Backtest sheet written to", WORKBOOK.name)
+    except PermissionError:
+        print("WARNING: workbook is open; Backtest sheet not written.")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-excel", action="store_true")
+    a = ap.parse_args()
+    write_outputs(run(), write_excel=not a.no_excel)

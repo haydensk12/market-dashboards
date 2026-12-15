@@ -147,13 +147,45 @@ def acm_term_premium(column: str = "ACMTP10") -> pd.Series:
 
 
 # --------------------------------------------------------------------------- TreasuryDirect
+def _fiscal_data_auctions(original_term: str) -> pd.Series:
+    """Full auction history (back to 2000) from Treasury's Fiscal Data API. Lags ~2 months."""
+    r = requests.get(
+        "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query",
+        params={
+            "filter": f"original_security_term:eq:{original_term},auction_date:gte:2000-01-01",
+            "fields": "auction_date,security_type,bid_to_cover_ratio,inflation_index_security,floating_rate",
+            "page[size]": 10000,
+        },
+        headers=HEADERS,
+        timeout=(10, 90),
+    )
+    r.raise_for_status()
+    rows = [
+        (a["auction_date"], float(a["bid_to_cover_ratio"]))
+        for a in r.json()["data"]
+        if a.get("security_type") in ("Note", "Bond")
+        and a.get("inflation_index_security") != "Yes"
+        and a.get("floating_rate") != "Yes"
+        and a.get("bid_to_cover_ratio") not in (None, "", "null")
+    ]
+    s = pd.Series([v for _, v in rows], index=pd.to_datetime([d for d, _ in rows]))
+    return s[~s.index.duplicated(keep="last")].sort_index()
+
+
 def treasury_auction_bid_to_cover(original_term: str, days: int = 3000) -> pd.Series:
     """Bid-to-cover ratio for every auction (new issue + reopenings) of a nominal term.
 
     original_term: "10-Year" or "30-Year". Indexed by competitive close (auction) date.
+    History comes from Fiscal Data (back to 2000); the latest auctions from TreasuryDirect,
+    which is current but only returns recent results.
     """
     name = "treasury_btc_" + original_term.lower().replace("-", "")
     sec_type = "Bond" if original_term.startswith("30") else "Note"
+    _log(f"Fetching Treasury {original_term} auction history (Fiscal Data) ...")
+    try:
+        _cache_merge(name, _fiscal_data_auctions(original_term))
+    except Exception as e:
+        _log(f"  Fiscal Data history unavailable ({type(e).__name__}); keeping cached history")
     _log(f"Fetching TreasuryDirect {original_term} auctions ...")
     try:
         r = requests.get(
@@ -168,6 +200,8 @@ def treasury_auction_bid_to_cover(original_term: str, days: int = 3000) -> pd.Se
             for a in r.json()
             if a.get("originalSecurityTerm") == original_term
             and a.get("type") == sec_type
+            and a.get("tips", "No") != "Yes"
+            and a.get("floatingRate", "No") != "Yes"
             and a.get("bidToCoverRatio")
             and a.get("competitiveAuctionCloseDate")
         ]

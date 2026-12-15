@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backtest: Fixed-Income Sentiment Index | Hayden Kuhn</title>
+  <meta name="description" content="How the Fixed-Income Market Sentiment Index scoring methods performed across 11 bond-market stress episodes, 2013-2026.">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#000000">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .page-head { padding: 32px 0 8px; }
+    .page-head p { margin: 0; }
+    .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+    .tile .v { font-size: 32px; font-weight: 650; line-height: 1.1; margin: 4px 0; }
+    .tile .s { font-size: 13px; color: var(--text-secondary); }
+    .findings { margin: 0; padding-left: 20px; }
+    .findings li { margin: 8px 0; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+    .card-head h2 { margin: 0; }
+    .two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 800px) { .two-up { grid-template-columns: 1fr; } }
+    .note { font-size: 13px; color: var(--text-secondary); margin: 10px 0 0; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data th, table.data td { padding: 7px 9px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+    table.data th { color: var(--text-secondary); font-weight: 600; }
+    table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.data tr.hl td { background: var(--surface-2); font-weight: 600; }
+    .table-scroll { overflow-x: auto; }
+    #variants td:first-child, #variants th:first-child { min-width: 260px; }
+    #episodes td:first-child { min-width: 180px; }
+    #windows td:nth-child(2) { min-width: 220px; }
+    td.best { font-weight: 700; }
+    td.cur { box-shadow: inset 0 0 0 1.5px var(--axis); border-radius: 4px; }
+    .key-swatch { display: inline-block; width: 14px; height: 10px; border-radius: 2px; background: var(--band); border: 1px solid var(--border); vertical-align: -1px; margin-right: 4px; }
+    .method ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">Hayden Kuhn</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html#dashboards">Dashboards</a>
+        <a href="fixed-income-sentiment.html" class="hide-sm">Index</a>
+        <button class="theme-toggle" type="button">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow"><a href="../index.html#dashboards" style="color:inherit">Market Dashboards</a> / <a href="fixed-income-sentiment.html" style="color:inherit">Fixed-Income Sentiment</a> / Backtest</p>
+      <h1>Backtest: does the index see bond-market stress?</h1>
+      <p class="muted" id="sub"></p>
+    </section>
+
+    <section class="section tiles" id="tiles" aria-label="Headline results"></section>
+
+    <section class="section card" aria-labelledby="find-h">
+      <h2 id="find-h">Key findings</h2>
+      <ol class="findings" id="findings"></ol>
+    </section>
+
+    <section class="section card" aria-labelledby="comp-h">
+      <div class="card-head"><h2 id="comp-h">Composite index, 2013&ndash;2026</h2></div>
+      <div class="legend" id="legend-main" style="margin-bottom:8px"></div>
+      <div class="chart" id="chart-main"></div>
+      <p class="note">Shaded bands are the labeled stress episodes. Hover the chart for values and the episode name, or focus it and use the arrow keys.</p>
+    </section>
+
+    <section class="section two-up">
+      <div class="card"><h2>Duration / Rates</h2><div class="chart" id="chart-dur"></div></div>
+      <div class="card"><h2>Credit / Risk Appetite</h2><div class="chart" id="chart-cred"></div></div>
+    </section>
+
+    <section class="section card" aria-labelledby="var-h">
+      <h2 id="var-h">Method comparison</h2>
+      <p class="muted" style="margin-top:0">AUC = the probability that a day inside a stress episode scores lower (more fearful) than a day in a calm period.
+        0.5 is a coin flip; 1.0 separates them perfectly. The leave-one-out range recomputes AUC with each episode dropped in turn.</p>
+      <div class="table-scroll" id="variants"></div>
+    </section>
+
+    <section class="section card" aria-labelledby="ep-h">
+      <h2 id="ep-h">Episode by episode (Composite)</h2>
+      <div class="table-scroll" id="episodes"></div>
+    </section>
+
+    <section class="section card" aria-labelledby="win-h">
+      <h2 id="win-h">Moving-average window sensitivity</h2>
+      <p class="muted" style="margin-top:0">Each indicator scored on its own with the adopted method at six moving-average windows. The number is its AUC on its own dimension&rsquo;s episodes.
+        <strong>Bold</strong> = best window; outlined = window used today. Choosing windows from this table would fit them to the same history being tested, so treat it as a guide, not proof.</p>
+      <div class="table-scroll" id="windows"></div>
+    </section>
+
+    <section class="section card method" aria-labelledby="how-h">
+      <h2 id="how-h">How the backtest works, and its limits</h2>
+      <ul id="how"></ul>
+      <h3 style="margin:16px 0 8px">Proxy check: ICE series vs backtest stand-ins (overlapping years)</h3>
+      <div class="table-scroll" id="proxy"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Backtest code: <code>pipeline/backtest_fixed_income.py</code>. Data: FRED, ICE BofA and Moody's via FRED, NY Fed, U.S. Treasury, Yahoo Finance. Not investment advice.</div>
+  </footer>
+
+  <script src="../assets/js/charts.js"></script>
+  <script src="../data/fixed_income_backtest.js"></script>
+  <script src="fixed-income-backtest.js"></script>
+</body>
+</html>

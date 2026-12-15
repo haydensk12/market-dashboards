@@ -32,6 +32,7 @@ commits the refreshed data, and redeploys the site. There are no weekend updates
 ```powershell
 py -m pip install -r pipeline/requirements.txt
 py pipeline/fixed_income_sentiment.py --force    # also updates Project Work.xlsx (close it first)
+py pipeline/backtest_fixed_income.py              # re-run the 2013-2026 backtest (site page + workbook sheet)
 py -m http.server 8765 --directory site          # then open http://127.0.0.1:8765
 ```
 
