@@ -19,7 +19,11 @@ RAW_DIR = ROOT / "data" / "raw"
 RAW_DIR.mkdir(parents=True, exist_ok=True)
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (fixed-income-dashboard data pipeline)"}
-TIMEOUT = 60
+TIMEOUT = (10, 45)  # (connect, read) seconds
+
+
+def _log(msg: str) -> None:
+    print(msg, flush=True)
 
 
 # --------------------------------------------------------------------------- cache
@@ -35,20 +39,22 @@ def _cache_merge(name: str, fresh: pd.Series) -> pd.Series:
         merged = fresh
     merged = merged[~merged.index.duplicated(keep="last")]
     merged.rename("value").to_frame().to_csv(path, index_label="date")
+    _log(f"  {name}: downloaded {len(fresh)} rows, latest {merged.index.max():%Y-%m-%d}")
     return merged.rename(name)
 
 
-def _cache_only(name: str) -> pd.Series:
+def _cache_only(name: str, err: Exception | None = None) -> pd.Series:
     path = RAW_DIR / f"{name}.csv"
     if not path.exists():
-        raise RuntimeError(f"{name}: download failed and no cached copy exists")
-    warnings.warn(f"{name}: download failed, using cached data")
+        raise RuntimeError(f"{name}: download failed ({err}) and no cached copy exists")
+    _log(f"  {name}: DOWNLOAD FAILED ({type(err).__name__ if err else 'error'}: {err}); using cached data")
     return pd.read_csv(path, index_col=0, parse_dates=True).iloc[:, 0].rename(name)
 
 
 # --------------------------------------------------------------------------- FRED
 def fred(series_id: str, start: str = "2000-01-01") -> pd.Series:
     """Daily FRED series via the public CSV endpoint (no API key needed)."""
+    _log(f"Fetching FRED {series_id} ...")
     try:
         r = requests.get(
             "https://fred.stlouisfed.org/graph/fredgraph.csv",
@@ -61,8 +67,8 @@ def fred(series_id: str, start: str = "2000-01-01") -> pd.Series:
         s = pd.Series(pd.to_numeric(df.iloc[:, 1], errors="coerce").values,
                       index=pd.to_datetime(df.iloc[:, 0]))
         return _cache_merge(f"fred_{series_id}", s)
-    except Exception:
-        return _cache_only(f"fred_{series_id}")
+    except Exception as e:
+        return _cache_only(f"fred_{series_id}", e)
 
 
 # --------------------------------------------------------------------------- Yahoo
@@ -75,8 +81,9 @@ def yahoo_close(ticker: str, start: str = "2000-01-01", drop_unfinished_today: b
     import yfinance as yf
 
     name = "yahoo_" + ticker.replace("^", "").lower()
+    _log(f"Fetching Yahoo {ticker} ...")
     try:
-        d = yf.download(ticker, start=start, auto_adjust=True, progress=False)
+        d = yf.download(ticker, start=start, auto_adjust=True, progress=False, timeout=30, threads=False)
         s = d["Close"].squeeze().astype(float)
         if s.empty:
             raise RuntimeError("empty")
@@ -85,8 +92,8 @@ def yahoo_close(ticker: str, start: str = "2000-01-01", drop_unfinished_today: b
             if now_ny.hour * 60 + now_ny.minute < 16 * 60 + 30:
                 s = s[s.index.normalize() < now_ny.tz_localize(None).normalize()]
         return _cache_merge(name, s)
-    except Exception:
-        return _cache_only(name)
+    except Exception as e:
+        return _cache_only(name, e)
 
 
 # --------------------------------------------------------------------------- NY Fed ACM
@@ -96,16 +103,17 @@ ACM_URL = "https://www.newyorkfed.org/medialibrary/media/research/data_indicator
 def acm_term_premium(column: str = "ACMTP10") -> pd.Series:
     """Adrian-Crump-Moench term premium (daily sheet of the NY Fed workbook)."""
     name = f"nyfed_{column}"
+    _log("Fetching NY Fed ACM term premium ...")
     try:
-        r = requests.get(ACM_URL, headers=HEADERS, timeout=120)
+        r = requests.get(ACM_URL, headers=HEADERS, timeout=(10, 90))
         r.raise_for_status()
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             df = pd.read_excel(io.BytesIO(r.content), sheet_name="ACM Daily", usecols=["DATE", column])
         s = pd.Series(df[column].astype(float).values, index=pd.to_datetime(df["DATE"], format="%d-%b-%Y"))
         return _cache_merge(name, s)
-    except Exception:
-        return _cache_only(name)
+    except Exception as e:
+        return _cache_only(name, e)
 
 
 # --------------------------------------------------------------------------- TreasuryDirect
@@ -116,6 +124,7 @@ def treasury_auction_bid_to_cover(original_term: str, days: int = 3000) -> pd.Se
     """
     name = "treasury_btc_" + original_term.lower().replace("-", "")
     sec_type = "Bond" if original_term.startswith("30") else "Note"
+    _log(f"Fetching TreasuryDirect {original_term} auctions ...")
     try:
         r = requests.get(
             "https://www.treasurydirect.gov/TA_WS/securities/auctioned",
@@ -135,5 +144,5 @@ def treasury_auction_bid_to_cover(original_term: str, days: int = 3000) -> pd.Se
         s = pd.Series([v for _, v in rows], index=pd.to_datetime([d for d, _ in rows]))
         s = s[~s.index.duplicated(keep="last")]
         return _cache_merge(name, s)
-    except Exception:
-        return _cache_only(name)
+    except Exception as e:
+        return _cache_only(name, e)

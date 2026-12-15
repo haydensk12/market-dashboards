@@ -35,7 +35,8 @@ jobs:
         run: pip install -r pipeline/requirements.txt
 
       - name: Run Fixed-Income Sentiment pipeline
-        run: python pipeline/fixed_income_sentiment.py --no-excel
+        timeout-minutes: 15
+        run: python -u pipeline/fixed_income_sentiment.py --no-excel
 
       - name: Commit refreshed data
         run: |
