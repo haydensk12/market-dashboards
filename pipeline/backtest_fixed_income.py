@@ -57,10 +57,11 @@ IND = {  # id: (name, dimension, direction). IDs match the live dashboard; X* we
     "C3": ("Quality spread (proxy: Moody's Baa - Aaa)", CRED, HIGH_FEAR),
     "C4": ("Safe-Haven Demand", CRED, HIGH_FEAR),
     "C5": ("Funding Stress (SOFR - IORB)", CRED, HIGH_FEAR),
-    "C6": ("Leveraged Loans (BKLN)", CRED, HIGH_CONF),
+    "C6": ("Leveraged Loans (BKLN price)", CRED, HIGH_CONF),
+    "X3": ("Leveraged Loans, total return (replaced)", CRED, HIGH_CONF),
 }
 ORIG_WINDOWS = {"D1": 125, "D2": 125, "D3": 365, "D4": 365, "D5": 365, "X1": 1000, "X2": 365,
-                "C1": 365, "C2": 365, "C3": 365, "C4": 365, "C5": 365, "C6": 365}
+                "C1": 365, "C2": 365, "C3": 365, "C4": 365, "C5": 365, "C6": 365, "X3": 365}
 REV1_WINDOWS = {**ORIG_WINDOWS, "C4": 125, "C5": 125}
 LIVE_WINDOWS = ORIG_WINDOWS
 LIVE = "LIVE"
@@ -99,10 +100,13 @@ VARIANTS = {
            "desc": "Revision 2 with foreign official Treasury holdings at the Fed added",
            "ids": SET_R2 + ["D5"], "windows": ORIG_WINDOWS, "std": 756, "scoring": "percentile"},
     "A3": {"label": "Revision 2 + leveraged loans", "short": "+ Leveraged loans",
-           "desc": "Revision 2 with leveraged loans (BKLN) added",
+           "desc": "Revision 2 with leveraged loans (BKLN price) added",
            "ids": SET_R2 + ["C6"], "windows": ORIG_WINDOWS, "std": 756, "scoring": "percentile"},
+    "P3": {"label": "Revision 3 (leveraged loans as total return)", "short": "Revision 3",
+           "desc": "As live, but leveraged loans measured by BKLN total return, which drifts up with coupon income",
+           "ids": [i for i in SET_LIVE if i != "C6"] + ["X3"], "windows": LIVE_WINDOWS, "std": 756, "scoring": "percentile"},
     LIVE: {"label": "Live method", "short": "Live",
-           "desc": "Revision 2 with all three changes: dealer takedown replaces bid-to-cover, foreign holdings and leveraged loans added (11 indicators)",
+           "desc": "Revision 2 with dealer takedown replacing bid-to-cover, foreign holdings added, and leveraged loans (BKLN price) added (11 indicators)",
            "ids": SET_LIVE, "windows": LIVE_WINDOWS, "std": 756, "scoring": "percentile"},
     "S1": {"label": "Live, rolling 10-year percentile", "short": "Rolling 10y pctile",
            "desc": "As live, but the percentile ranks only the last 10 years of z",
@@ -169,7 +173,8 @@ def load_series() -> dict[str, pd.Series]:
         "C3": ((dbaa - daaa) * 100).dropna(),
         "C4": (r20.iloc[:, 0] - r20.iloc[:, 1]) * 100,
         "C5": ((sofr - policy) * 100).dropna(),
-        "C6": src.yahoo_close("BKLN"),
+        "C6": src.yahoo_close("BKLN", adjusted=False),
+        "X3": src.yahoo_close("BKLN"),
         "_NFCI": nfci,
         "_VIX": src.fred("VIXCLS", start="1990-01-01"),
         "_ICE_HY": src.fred("BAMLH0A0HYM2") * 100, "_ICE_IG": src.fred("BAMLC0A0CM") * 100,

@@ -102,18 +102,21 @@ def fred(series_id: str, start: str = "2000-01-01") -> pd.Series:
 
 
 # --------------------------------------------------------------------------- Yahoo
-def yahoo_close(ticker: str, start: str = "2000-01-01", drop_unfinished_today: bool = True) -> pd.Series:
-    """Adjusted daily close from Yahoo Finance.
+def yahoo_close(ticker: str, start: str = "2000-01-01", drop_unfinished_today: bool = True,
+                adjusted: bool = True) -> pd.Series:
+    """Daily close from Yahoo Finance.
 
+    adjusted=True (default): total-return close (dividends and splits folded in).
+    adjusted=False: the traded price only, so income paid out does not show up as a rising line.
     If run before 4:30 PM New York time, today's (still-moving) bar is dropped so
     the dashboard only ever uses completed closes.
     """
     import yfinance as yf
 
-    name = "yahoo_" + ticker.replace("^", "").lower()
-    _log(f"Fetching Yahoo {ticker} ...")
+    name = "yahoo_" + ticker.replace("^", "").lower() + ("" if adjusted else "_price")
+    _log(f"Fetching Yahoo {ticker}{'' if adjusted else ' (price only)'} ...")
     try:
-        d = yf.download(ticker, start=start, auto_adjust=True, progress=False, timeout=30, threads=False)
+        d = yf.download(ticker, start=start, auto_adjust=adjusted, progress=False, timeout=30, threads=False)
         s = d["Close"].squeeze().astype(float)
         if s.empty:
             raise RuntimeError("empty")

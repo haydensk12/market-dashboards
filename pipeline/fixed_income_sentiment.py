@@ -116,7 +116,7 @@ def build_series(as_of: pd.Timestamp) -> dict[str, pd.Series]:
         "C3": ((ccc - bb) * 100).dropna(),
         "C4": (rets.iloc[:, 0] - rets.iloc[:, 1]) * 100,
         "C5": ((sofr - policy) * 100).dropna(),
-        "C6": src.yahoo_close("BKLN"),
+        "C6": src.yahoo_close("BKLN", adjusted=False),   # price only: coupons would add a steady upward drift
     }
 
 
