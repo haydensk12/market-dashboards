@@ -5,8 +5,8 @@
 
 Questions it answers
   1. Does the index fall into Fear during known bond-market stress episodes, and stay out of it in calm periods?
-  2. Which scoring method does that best: the original (normal curve, std window = MA window) or the adopted one
-     (3-year std window + historical percentile)? Window and percentile changes are also tested one at a time.
+  2. Which scoring method does that best: the original (normal curve, std window = MA window), revision 1,
+     or the live method (3-year std window + historical percentile, 5s30s removed)? Each change is also tested on its own.
   3. For each indicator, which moving-average window separates stress from calm best?
 
 Honest limits (also printed on the backtest page)
@@ -42,47 +42,52 @@ SITE_JS = ROOT / "site" / "data" / "fixed_income_backtest.js"
 DUR, CRED = "Duration / Rates", "Credit / Risk Appetite"
 EVAL_START = "2013-01-01"
 
-IND = {  # id: (name, dimension, direction)
+IND = {  # id: (name, dimension, direction). IDs match the live dashboard; X1 was removed on 2026-12-15.
     "D1": ("MOVE Index", DUR, HIGH_FEAR),
     "D2": ("10Y TIPS Real Yield", DUR, HIGH_FEAR),
-    "D3": ("5s30s Treasury Spread", DUR, TWO_SIDED),
-    "D4": ("10Y Treasury Term Premium", DUR, HIGH_FEAR),
-    "D5": ("Treasury Auction Demand", DUR, HIGH_CONF),
+    "D3": ("10Y Treasury Term Premium", DUR, HIGH_FEAR),
+    "D4": ("Treasury Auction Demand", DUR, HIGH_CONF),
+    "X1": ("5s30s Treasury Spread (removed)", DUR, TWO_SIDED),
     "C1": ("High Yield (proxy: HYG vs IEF 63d return)", CRED, HIGH_FEAR),
     "C2": ("Investment Grade (proxy: Moody's Baa - 10Y)", CRED, HIGH_FEAR),
     "C3": ("Quality spread (proxy: Moody's Baa - Aaa)", CRED, HIGH_FEAR),
     "C4": ("Safe-Haven Demand", CRED, HIGH_FEAR),
     "C5": ("Funding Stress (SOFR - IORB)", CRED, HIGH_FEAR),
 }
-ORIG_WINDOWS = {"D1": 125, "D2": 125, "D3": 1000, "D4": 365, "D5": 365,
+ORIG_WINDOWS = {"D1": 125, "D2": 125, "D3": 365, "D4": 365, "X1": 1000,
                 "C1": 365, "C2": 365, "C3": 365, "C4": 365, "C5": 365}
-NEW_WINDOWS = {**ORIG_WINDOWS, "C4": 125, "C5": 125}
+REV1_WINDOWS = {**ORIG_WINDOWS, "C4": 125, "C5": 125}
+LIVE_WINDOWS = ORIG_WINDOWS            # live: original windows, 5s30s excluded
+LIVE = "LIVE"
 
 VARIANTS = {
     "V0": {"label": "Original method", "short": "Original",
-           "desc": "Original windows; std window = MA window; normal-curve scores",
+           "desc": "Original windows, 5s30s included; std window = MA window; normal-curve scores",
            "windows": ORIG_WINDOWS, "std": None, "scoring": "normal"},
-    "V1": {"label": "New windows + 3-year std (normal curve)", "short": "Windows + 3y std",
-           "desc": "C4, C5 at 125 days; 3-year std window; normal-curve scores",
-           "windows": NEW_WINDOWS, "std": 756, "scoring": "normal"},
+    "V1": {"label": "Revision 1 windows + 3-year std (normal curve)", "short": "Rev 1, normal",
+           "desc": "Safe-haven and funding at 125 days; 3-year std window; normal-curve scores",
+           "windows": REV1_WINDOWS, "std": 756, "scoring": "normal"},
     "V2": {"label": "Original windows + percentile", "short": "Percentile only",
            "desc": "Original windows; std window = MA window; historical-percentile scores",
            "windows": ORIG_WINDOWS, "std": None, "scoring": "percentile"},
-    "V3": {"label": "Adopted method", "short": "Adopted",
-           "desc": "C4, C5 at 125 days; 3-year std window; historical-percentile scores",
-           "windows": NEW_WINDOWS, "std": 756, "scoring": "percentile"},
-    "V4": {"label": "Original windows + 3-year std + percentile", "short": "Adopted, old windows",
-           "desc": "As adopted, but safe-haven and funding stay at 365 days (isolates the window change)",
+    "V3": {"label": "Revision 1 (live until 2026-12-15)", "short": "Revision 1",
+           "desc": "Safe-haven and funding at 125 days, 5s30s included; 3-year std; percentile scores",
+           "windows": REV1_WINDOWS, "std": 756, "scoring": "percentile"},
+    "V4": {"label": "Revision 1, safe-haven and funding back at 365 days", "short": "Rev 1, 365-day windows",
+           "desc": "As revision 1 with the original 365-day windows (5s30s still included)",
            "windows": ORIG_WINDOWS, "std": 756, "scoring": "percentile"},
-    "V5": {"label": "Adopted without 5s30s", "short": "Adopted, no 5s30s",
-           "desc": "As adopted, with the 5s30s curve indicator removed (diagnostic)",
-           "windows": NEW_WINDOWS, "std": 756, "scoring": "percentile", "exclude": ["D3"]},
-    "S1": {"label": "Adopted, rolling 10-year percentile", "short": "Rolling 10y pctile",
-           "desc": "As adopted, but percentile ranks only the last 10 years of z",
-           "windows": NEW_WINDOWS, "std": 756, "scoring": "percentile_rolling"},
-    "S2": {"label": "Adopted, slower windows (C4 252, D4 504)", "short": "Slower windows",
-           "desc": "As adopted, with safe-haven at 252 days and term premium at 504 days",
-           "windows": {**NEW_WINDOWS, "C4": 252, "D4": 504}, "std": 756, "scoring": "percentile"},
+    "V5": {"label": "Revision 1 without 5s30s", "short": "Rev 1, no 5s30s",
+           "desc": "As revision 1 with the 5s30s curve indicator removed (125-day windows kept)",
+           "windows": REV1_WINDOWS, "std": 756, "scoring": "percentile", "exclude": ["X1"]},
+    LIVE: {"label": "Live method", "short": "Live",
+           "desc": "Original windows (safe-haven and funding at 365 days), 5s30s removed; 3-year std; percentile scores",
+           "windows": LIVE_WINDOWS, "std": 756, "scoring": "percentile", "exclude": ["X1"]},
+    "S1": {"label": "Live, rolling 10-year percentile", "short": "Rolling 10y pctile",
+           "desc": "As live, but the percentile ranks only the last 10 years of z",
+           "windows": LIVE_WINDOWS, "std": 756, "scoring": "percentile_rolling", "exclude": ["X1"]},
+    "S2": {"label": "Live, slower Duration windows (diagnostic)", "short": "Slower windows",
+           "desc": "As live, with MOVE and term premium at 504 days (not adopted: picked from the sensitivity table, so it fits the past)",
+           "windows": {**LIVE_WINDOWS, "D1": 504, "D3": 504}, "std": 756, "scoring": "percentile", "exclude": ["X1"]},
 }
 
 # Hand-labeled episodes. kind: which dimension should show fear ("both" = composite and both dimensions).
@@ -124,9 +129,9 @@ def load_series() -> dict[str, pd.Series]:
     return {
         "D1": src.yahoo_close("^MOVE"),
         "D2": src.fred("DFII10"),
-        "D3": ((dgs30 - dgs5) * 100).dropna(),
-        "D4": src.acm_term_premium("ACMTP10"),
-        "D5": btc,
+        "D3": src.acm_term_premium("ACMTP10"),
+        "D4": btc,
+        "X1": ((dgs30 - dgs5) * 100).dropna(),
         "C1": -(r63.iloc[:, 0] - r63.iloc[:, 1]) * 100,   # HY underperformance vs Treasuries (high = fear)
         "C2": baa10y * 100,
         "C3": ((dbaa - daaa) * 100).dropna(),
@@ -295,13 +300,13 @@ def run():
               f"LOO {r['auc_loo_min']:.3f}-{r['auc_loo_max']:.3f}  d2f {r['avg_days_to_fear']}  "
               f"dur {results[k]['duration']['auc_vs_calm']:.3f} cred {results[k]['credit']['auc_vs_calm']:.3f}", flush=True)
 
-    # Per-indicator window sensitivity (adopted scoring), AUC vs calm on that indicator's dimension episodes.
+    # Per-indicator window sensitivity (live scoring), AUC vs calm on that indicator's dimension episodes.
     print("Window sensitivity ...", flush=True)
     windows = [63, 125, 252, 365, 504, 1000]
     sens = []
     for iid, (name, dim, direction) in IND.items():
         eps = episodes_for(dim)
-        row = {"id": iid, "name": name, "dimension": dim, "current": NEW_WINDOWS[iid], "auc": {}}
+        row = {"id": iid, "name": name, "dimension": dim, "current": None if iid == "X1" else LIVE_WINDOWS[iid], "auc": {}}
         for w in windows:
             s = indicator_score(series[iid], w, direction, 756, "percentile")
             s = s.reindex(pd.bdate_range(s.index.min(), s.index.max()), method="ffill", limit=5).reindex(common)
@@ -309,7 +314,7 @@ def run():
         best = max(row["auc"], key=lambda k: -1 if np.isnan(row["auc"][k]) else row["auc"][k])
         row["best"] = int(best)
         sens.append(row)
-        print(f"  {iid} " + "  ".join(f"{w}:{row['auc'][str(w)]:.2f}" for w in windows) + f"  best {best} (now {NEW_WINDOWS[iid]})", flush=True)
+        print(f"  {iid} " + "  ".join(f"{w}:{row['auc'][str(w)]:.2f}" for w in windows) + f"  best {best} (now {row['current']})", flush=True)
 
     # Proxy validation over the ICE overlap.
     def corr(a, b, how="level"):
@@ -331,14 +336,14 @@ def run():
     prod_corr = None
     if prod_path.exists():
         prod = pd.read_csv(prod_path, index_col=0, parse_dates=True)
-        x = pd.concat([prod[CRED], idx["V3"][CRED]], axis=1, join="inner").dropna()
+        x = pd.concat([prod[CRED], idx[LIVE][CRED]], axis=1, join="inner").dropna()
         prod_corr = {"corr": round(float(x.iloc[:, 0].corr(x.iloc[:, 1])), 2), "n": int(len(x)),
                      "mean_gap": round(float((x.iloc[:, 1] - x.iloc[:, 0]).mean()), 1)}
     print("Proxy check:", proxy, "production credit vs backtest credit:", prod_corr, flush=True)
 
     # Chart series (daily, evaluation window)
     chart = {"dates": [d.strftime("%Y-%m-%d") for d in common]}
-    for k in ("V0", "V3"):
+    for k in ("V0", LIVE):
         for c in ("Composite", DUR, CRED):
             chart[f"{k}|{c}"] = [None if pd.isna(v) else round(float(v), 1) for v in idx[k][c].reindex(common)]
 
@@ -397,16 +402,16 @@ def write_outputs(payload, write_excel=True):
                 v["latest"]["Composite"]]
         for j, val in enumerate(vals, start=1):
             cell = ws.cell(row=r, column=j, value=val)
-            cell.font = F(bold=(k == "V3"))
-            if k == "V3":
+            cell.font = F(bold=(k == LIVE))
+            if k == LIVE:
                 cell.fill = GREENF
     r += 2
-    ws.cell(row=r, column=1, value="Episodes (Composite, adopted vs original)").font = F(bold=True)
+    ws.cell(row=r, column=1, value="Episodes (Composite, live vs original)").font = F(bold=True)
     r += 1
-    header(r, ["Episode", "Start", "End", "Type", "Original min", "Original mean", "Adopted min", "Adopted mean",
-               "Adopted min date", "Adopted business days to Fear"])
+    header(r, ["Episode", "Start", "End", "Type", "Original min", "Original mean", "Live min", "Live mean",
+               "Live min date", "Live business days to Fear"])
     v0 = {e["episode"]: e for e in payload["variants"]["V0"]["composite"]["episode_rows"]}
-    for e in payload["variants"]["V3"]["composite"]["episode_rows"]:
+    for e in payload["variants"][LIVE]["composite"]["episode_rows"]:
         r += 1
         o = v0[e["episode"]]
         vals = [e["episode"], e["start"], e["end"], e["kind"], o.get("min"), o.get("mean"), e.get("min"), e.get("mean"),
@@ -414,7 +419,7 @@ def write_outputs(payload, write_excel=True):
         for j, val in enumerate(vals, start=1):
             ws.cell(row=r, column=j, value=val).font = F()
     r += 2
-    ws.cell(row=r, column=1, value="Moving-average window sensitivity (adopted scoring; AUC vs calm on the indicator's dimension episodes)").font = F(bold=True)
+    ws.cell(row=r, column=1, value="Moving-average window sensitivity (live scoring; AUC vs calm on the indicator's dimension episodes)").font = F(bold=True)
     r += 1
     header(r, ["ID", "Indicator", "Current window"] + [f"{w} days" for w in payload["windows"]] + ["Best window"])
     for row in payload["window_sensitivity"]:

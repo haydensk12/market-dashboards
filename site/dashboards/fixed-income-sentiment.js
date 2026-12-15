@@ -45,7 +45,7 @@
 
   // ------------------------------------------------------------ dimension tiles
   const DIM_BLURB = {
-    [DUR]: "Comfort holding interest-rate risk: rate vol, real yields, curve shape, term premium, auction demand.",
+    [DUR]: "Comfort holding interest-rate risk: rate vol, real yields, term premium, auction demand.",
     [CRED]: "Comfort holding credit and liquidity risk: spreads, quality gap, safe-haven demand, funding stress.",
   };
   function tile(id, name) {

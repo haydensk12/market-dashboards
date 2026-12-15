@@ -126,8 +126,7 @@
             so each indicator is judged against how far it <em>normally</em> strays.</li>
           <li><strong>Score</strong> (0&ndash;100) = the <strong>historical percentile</strong> of today&rsquo;s z among every z the indicator has produced
             (no look-ahead). High&nbsp;=&nbsp;Fear &rarr; <code>100&times;(1&minus;percentile)</code>;
-            High&nbsp;=&nbsp;Confidence &rarr; <code>100&times;percentile</code>;
-            Two-sided (5s30s, where a break either way is fear) ranks <code>|z|</code>. A score of 5 means only 5% of past readings were more fearful.
+            High&nbsp;=&nbsp;Confidence &rarr; <code>100&times;percentile</code>. A score of 5 means only 5% of past readings were more fearful.
             Indicators with under a year of z history use the normal curve until the percentile has enough data.</li>
           <li><strong>Dimension score</strong> = average of its reporting indicators. <strong>Composite</strong> = 50/50 blend of the two dimensions,
             so adding indicators to one side never tilts the index.</li>

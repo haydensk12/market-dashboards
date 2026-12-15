@@ -10,7 +10,7 @@ What it does
      assumptions (std window, percentile minimum, z-cap, dimension weights) from the Scoring sheet
      of Project Work.xlsx, so editing the workbook changes the model.
   2. Downloads every source series (cached under data/raw/ so history keeps growing).
-  3. For each of the 10 indicators: moving average, deviation, 3-year std of deviation, z-score,
+  3. For each of the 9 indicators: moving average, deviation, 3-year std of deviation, z-score,
      then a 0-100 score from the historical percentile of z (see common/scoring.py).
   4. Writes the outputs:
        - Project Work.xlsx: Scoring inputs, Z History and Score History sheets
@@ -47,12 +47,12 @@ ZHIST_SHEET = "Z History"
 
 # Scoring sheet layout (kept in step with the workbook)
 ASSUMPTION_CELLS = {"std_window": "B5", "std_min": "B6", "pct_min": "B7", "cap": "B8", "w_dur": "B9", "w_cred": "B10"}
-FIRST_ROW, LAST_ROW = 13, 22
+FIRST_ROW, LAST_ROW = 13, 21
 COL = {"id": 1, "value": 6, "ma": 7, "std": 8, "status": 17}
 
-UNITS = {"D1": "index", "D2": "%", "D3": "bp", "D4": "%", "D5": "x",
+UNITS = {"D1": "index", "D2": "%", "D3": "%", "D4": "x",
          "C1": "bp", "C2": "bp", "C3": "bp", "C4": "pct pts", "C5": "bp"}
-STALE_AFTER_BDAYS = {"D5": 45}   # auctions are monthly
+STALE_AFTER_BDAYS = {"D4": 45}   # auctions are monthly
 DEFAULT_STALE_BDAYS = 5
 
 HEADER_FONT = Font(name="Arial", size=10, bold=True, color="FFFFFF")
@@ -89,7 +89,6 @@ def build_series(as_of: pd.Timestamp) -> dict[str, pd.Series]:
     ief = src.yahoo_close("IEF")
     move = src.yahoo_close("^MOVE")
 
-    dgs5, dgs30 = src.fred("DGS5"), src.fred("DGS30")
     hy, ig = src.fred("BAMLH0A0HYM2"), src.fred("BAMLC0A0CM")
     ccc, bb = src.fred("BAMLH0A3HYC"), src.fred("BAMLH0A1HYBB")
     sofr = src.fred("SOFR", start="2018-01-01")
@@ -105,9 +104,8 @@ def build_series(as_of: pd.Timestamp) -> dict[str, pd.Series]:
     return {
         "D1": move,
         "D2": src.fred("DFII10"),
-        "D3": ((dgs30 - dgs5) * 100).dropna(),
-        "D4": src.acm_term_premium("ACMTP10"),
-        "D5": btc,
+        "D3": src.acm_term_premium("ACMTP10"),
+        "D4": btc,
         "C1": hy * 100,
         "C2": ig * 100,
         "C3": ((ccc - bb) * 100).dropna(),
@@ -121,7 +119,7 @@ def last_obs_dates(raw: dict[str, pd.Series]) -> dict[str, pd.Timestamp | None]:
     out = {k: (s.dropna().index.max() if len(s.dropna()) else None) for k, s in raw.items()}
     b10 = pd.read_csv(src.RAW_DIR / "treasury_btc_10year.csv", index_col=0, parse_dates=True).index.max()
     b30 = pd.read_csv(src.RAW_DIR / "treasury_btc_30year.csv", index_col=0, parse_dates=True).index.max()
-    out["D5"] = max(b10, b30)
+    out["D4"] = max(b10, b30)
     return out
 
 
@@ -237,7 +235,7 @@ def write_excel(wb, as_of, indicators, hist, z_hist):
     zs = wb.create_sheet(ZHIST_SHEET)
     zs["A1"] = "Z-Score History (written by the pipeline; values, not formulas)"
     zs["A1"].font = Font(name="Arial", size=14, bold=True)
-    zs["A2"] = ("Each indicator's full history of z = deviation / std. Scoring!L13:L22 ranks today's z against its column "
+    zs["A2"] = ("Each indicator's full history of z = deviation / std. Scoring!L13:L21 ranks today's z against its column "
                 "(historical percentile, no look-ahead).")
     zs["A2"].font = Font(name="Arial", size=10, italic=True)
     ids = [r for r in by_id]
