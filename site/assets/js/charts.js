@@ -204,7 +204,7 @@
         const sorted = [...ends].sort((a, b) => a.py - b.py);
         const clear = sorted.every((e, k) => k === 0 || e.py - sorted[k - 1].py >= 16);
         if (clear) for (const e of ends) {
-          svg += `<text x="${x(e.i) + 10}" y="${e.py + 4}" font-size="12" fill="var(--text-primary)"><tspan font-weight="600">${esc(o.fmt(e.v))}</tspan><tspan fill="var(--text-secondary)"> ${esc(e.s.name)}</tspan></text>`;
+          svg += `<text x="${x(e.i) + 10}" y="${e.py + 4}" font-size="12" fill="var(--text-primary)"><tspan font-weight="600">${esc(o.fmt(e.v))}</tspan><tspan fill="var(--text-secondary)"> ${esc(e.s.short || e.s.name)}</tspan></text>`;
         }
       } else if (o.compact && ends.length === 1) {
         const e = ends[0];

@@ -34,6 +34,12 @@
           <div class="preview" id="fi-preview"><span class="num">--</span></div>
           <span class="open-link">Open dashboard &rarr;</span>
         </a>
+        <a class="card dash-card" href="dashboards/ai-debt-health.html">
+          <div class="dash-top"><span class="chip live-chip"><span class="live-dot" aria-hidden="true"></span>Live</span><span class="muted dash-date" id="ai-date"></span></div>
+          <h3>AI Debt Health</h3>
+          <div class="preview" id="ai-preview"><span class="num">--</span></div>
+          <span class="open-link">Open dashboard &rarr;</span>
+        </a>
         <div class="card dash-card soon" aria-disabled="true">
           <div class="dash-top"><span class="chip">Coming soon</span></div>
           <h3>Company Overview</h3>
@@ -62,6 +68,7 @@
 
   <script src="assets/js/charts.js"></script>
   <script src="data/fixed_income_sentiment.js"></script>
+  <script src="data/ai_debt_health.js"></script>
   <script>
     MD.initThemeToggle();
     document.getElementById("yr").textContent = new Date().getFullYear();
@@ -71,6 +78,14 @@
       document.getElementById("fi-date").textContent = MD.fmtDate(d.as_of, "long");
       el.innerHTML = `<span class="num">${MD.fmtNum(d.composite.score, 0)}</span><span class="preview-rating">${MD.esc(d.composite.rating)}</span>`;
       el.insertAdjacentHTML("afterend", MD.meterHTML(d.composite.score, "Composite score"));
+    })();
+    (function () {
+      const d = window.AI_DEBT, el = document.getElementById("ai-preview");
+      const t = d && d.tiers && d.tiers["All AI"];
+      if (!t || t.composite === null || t.composite === undefined) { el.innerHTML = '<span class="muted">Data unavailable</span>'; return; }
+      document.getElementById("ai-date").textContent = MD.fmtDate(d.as_of, "long");
+      el.innerHTML = `<span class="num">${MD.fmtNum(t.composite, 0)}</span><span class="preview-rating">${MD.esc(t.rating)}</span>`;
+      el.insertAdjacentHTML("afterend", MD.meterHTML(t.composite, "All AI composite score"));
     })();
   </script>
 </body>

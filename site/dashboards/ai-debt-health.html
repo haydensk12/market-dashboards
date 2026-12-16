@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Debt Health | Hayden Kuhn</title>
+  <meta name="description" content="The credit health of AI companies through their debt: equity-implied spreads vs investment grade and high yield, leverage, capex funding and borrowing pace.">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#000000">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .page-head { padding: 32px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .page-head p { margin: 0; }
+    .tier-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 0; }
+    .top-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 20px; }
+    @media (max-width: 1000px) { .top-grid { grid-template-columns: 1fr 1fr; } .hero-card { grid-column: 1 / -1; } }
+    @media (max-width: 560px) { .top-grid { grid-template-columns: 1fr; } }
+    .hero-row { display: flex; align-items: baseline; gap: 14px; margin: 4px 0 14px; }
+    .hero-num { font-size: 64px; font-weight: 650; line-height: 1; }
+    .hero-rating { font-size: 20px; font-weight: 600; }
+    .tile-num { font-size: 40px; font-weight: 650; line-height: 1; margin: 6px 0 4px; }
+    .tile-rating { font-weight: 600; margin-bottom: 10px; }
+    .tile-foot { font-size: 13px; color: var(--text-secondary); margin-top: 10px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .card-head h2 { margin: 0; }
+    .note { font-size: 13px; color: var(--text-secondary); margin: 10px 0 0; }
+    .spread-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 14px; }
+    @media (max-width: 560px) { .spread-stats { grid-template-columns: 1fr; } }
+    .spread-stats .v { font-size: 30px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .spread-stats .s { font-size: 13px; color: var(--text-secondary); }
+    table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data th, table.data td { padding: 8px 10px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+    table.data th { color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
+    table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.data tr.off td { color: var(--text-secondary); }
+    table.data td.score b { font-size: 15px; }
+    .table-scroll { overflow-x: auto; }
+    .dim-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+    details.method summary { cursor: pointer; font-weight: 620; font-size: 18px; }
+    .method ol, .method ul { padding-left: 20px; }
+    .method li { margin: 6px 0; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">Hayden Kuhn</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html#dashboards">Dashboards</a>
+        <a href="../index.html#about" class="hide-sm">About</a>
+        <a href="#methodology" class="hide-sm">Methodology</a>
+        <button class="theme-toggle" type="button">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <div>
+        <p class="eyebrow"><a href="../index.html#dashboards" style="color:inherit">Market Dashboards</a> / Credit</p>
+        <h1>AI Debt Health</h1>
+        <p class="muted">How healthy AI companies look through their debt, from fear (0) to confidence (100). <span id="asof"></span></p>
+      </div>
+      <span class="chip" id="updated"></span>
+    </section>
+    <div class="tier-bar">
+      <div class="btn-group" role="group" aria-label="Company group" id="tiers"></div>
+      <span class="muted" id="tier-members" style="font-size:13px"></span>
+    </div>
+
+    <section class="section top-grid" aria-label="Summary">
+      <div class="card hero-card">
+        <p class="eyebrow">AI debt health</p>
+        <div class="hero-row"><span class="hero-num" id="comp-num">--</span><span class="hero-rating" id="comp-rating"></span></div>
+        <div class="scale" id="comp-scale"></div>
+        <p class="note" id="comp-note"></p>
+      </div>
+      <div class="card" id="tile-mkt"></div>
+      <div class="card" id="tile-bs"></div>
+      <div class="card" id="tile-pace"></div>
+    </section>
+
+    <section class="section card" aria-labelledby="spr-h">
+      <div class="card-head"><h2 id="spr-h">Implied spread vs investment grade and high yield</h2></div>
+      <div class="spread-stats" id="spread-stats"></div>
+      <div class="legend" id="spr-legend" style="margin-bottom:8px"></div>
+      <div class="chart" id="spr-chart"></div>
+      <p class="note" id="spr-note"></p>
+    </section>
+
+    <section class="section card" aria-labelledby="hist-h">
+      <div class="card-head">
+        <h2 id="hist-h">Score history</h2>
+        <div class="btn-group" role="group" aria-label="Time range" id="ranges"></div>
+      </div>
+      <div class="legend" id="hist-legend" style="margin-bottom:8px"></div>
+      <div class="chart" id="hist-chart"></div>
+      <p class="note" id="hist-note"></p>
+    </section>
+
+    <section class="section card" aria-labelledby="ind-h">
+      <div class="card-head"><h2 id="ind-h">Indicators</h2></div>
+      <div class="table-scroll" id="ind-table"></div>
+      <p class="note">Scores are debt-weighted across the companies in the selected group; the typical value is the median company.</p>
+    </section>
+
+    <section class="section card" aria-labelledby="co-h">
+      <div class="card-head"><h2 id="co-h">Companies</h2></div>
+      <div class="table-scroll" id="co-table"></div>
+      <p class="note" id="co-note"></p>
+    </section>
+
+    <section class="section card" id="methodology">
+      <details class="method">
+        <summary>Methodology and limits</summary>
+        <div class="two-col" style="margin-top:12px">
+          <div>
+            <h3>How it works</h3>
+            <ol>
+              <li><strong>Implied credit spread.</strong> Free bond prices for individual companies are not available, so each company&rsquo;s
+                credit spread is estimated from its stock with the <em>CreditGrades</em> structural model: stock price, one year of stock volatility,
+                and debt per share (including lease liabilities) give a default probability and the 5-year spread that risk implies.</li>
+              <li><strong>vs investment grade / high yield.</strong> The implied spread minus the ICE BofA US Corporate (IG) and High Yield option-adjusted spreads.</li>
+              <li><strong>Market score</strong> (daily) = average of five indicator scores per company: implied spread, vs IG, vs HY, distance to default and
+                stock drawdown. Each is scored like the fixed-income dashboard: deviation from a 365-day average, z-score against 3 years of deviations,
+                then its historical percentile.</li>
+              <li><strong>Balance-sheet score</strong> (quarterly, from SEC filings) = average of five ratios scored against fixed thresholds:
+                net debt / EBITDA, interest coverage, capex / operating cash flow, debt growth and near-term debt / cash.</li>
+              <li><strong>Company score</strong> = 50/50 market and balance sheet. <strong>Group score</strong> = average weighted by each company&rsquo;s debt including leases.</li>
+              <li><strong>Borrowing pace</strong> (not in the score) = new-debt filings (8-K item 2.03, 424B2 prospectuses) in the last 90 days, ranked against the group&rsquo;s own history. High = a borrowing boom, which is a vulnerability, not a comfort.</li>
+            </ol>
+          </div>
+          <div>
+            <h3>Limits</h3>
+            <ul>
+              <li>Implied spreads are <strong>modeled, not traded</strong>. They follow the direction of real spreads well, but levels can differ; very safe, low-debt companies read close to zero.</li>
+              <li>ICE spreads on FRED only go back about three years, so the vs IG and vs HY scores use the normal curve until their history fills in.</li>
+              <li>Anthropic, OpenAI, xAI and other private AI labs have no traded stock or public bonds. They appear only through partners and funders (Amazon and Alphabet for Anthropic; Microsoft and Oracle for OpenAI).</li>
+              <li>Companies tag debt differently in filings; the pipeline uses a ranked list of line items per company. Off-balance-sheet commitments (leases signed but not yet started, purchase obligations) are not included.</li>
+              <li>Neoclouds have short histories as AI businesses: several were bitcoin miners until recently, and CoreWeave listed in 2025.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note">Data: Yahoo Finance (prices), SEC EDGAR (financials and filings), FRED (5-year Treasury, ICE BofA spreads). The company list and thresholds live in the AI sheets of the project workbook.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">&copy; <span id="yr"></span> Hayden Kuhn &middot; Updates every weekday after the U.S. market close &middot; Not investment advice.</div>
+  </footer>
+
+  <script src="../assets/js/charts.js"></script>
+  <script src="../data/ai_debt_health.js"></script>
+  <script src="ai-debt-health.js"></script>
+</body>
+</html>
