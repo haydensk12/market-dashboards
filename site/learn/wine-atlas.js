@@ -386,6 +386,7 @@
     return `<p class="kicker">Start here</p><h2>Explore the world of wine</h2>
       <p>Wine is shaped by place: climate, soil and local tradition decide which grapes grow and how they are made. Pick a highlighted country on the map (or below), then a region and a wine.</p>
       <div class="stats"><div><b>${A.countries.length}</b><span>countries</span></div><div><b>${nRegions}</b><span>regions</span></div><div><b>${nWines}</b><span>wines</span></div></div>
+      <p style="margin:10px 0 0"><button type="button" class="gl-link" data-term="body" style="margin:0;font-size:14px">New to tasting? Read the glossary of body, acidity, tannin and sweetness &darr;</button></p>
       ${typeBlock}
       ${S.type ? "" : `<h3>The seven kinds of wine</h3><div class="types-101">${TYPE_ORDER.map((t) => `<button type="button" data-type="${t}">${tdot(t)}<b>${esc(A.types[t].label)}</b><span>${esc(A.types[t].desc)}</span></button>`).join("")}</div>`}
       <h3>Countries</h3>
@@ -430,8 +431,16 @@
   }
   const LEVEL = ["", "Low", "Medium-low", "Medium", "Medium-high", "High"];
   const SWEET = ["", "Dry", "Off-dry", "Medium-sweet", "Sweet", "Very sweet"];
+  const TERM_TIP = {
+    Body: "How heavy and full the wine feels in your mouth",
+    Acidity: "How tart, crisp and mouth-watering it is",
+    Tannin: "The drying, grippy feeling on your gums (mostly reds)",
+    Sweetness: "How much sugar is left in the wine",
+  };
+  const term = (label) => `<button type="button" class="gl-term" data-term="${label.toLowerCase()}" title="${TERM_TIP[label]}. Click for more.">${label}</button>`;
+  const glLink = `<button type="button" class="gl-link" data-term="body">What do these mean?</button>`;
   function meter(label, v, words) {
-    return `<span>${label}</span><span class="meter" role="img" aria-label="${label}: ${words[v]}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= v ? "on" : ""}"></i>`).join("")}</span><span class="lv">${words[v]}</span>`;
+    return `<span>${term(label)}</span><span class="meter" role="img" aria-label="${label}: ${words[v]}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= v ? "on" : ""}"></i>`).join("")}</span><span class="lv">${words[v]}</span>`;
   }
   function winePanel(w) {
     const r = w.region, prev = r.wines[w.i - 1], next = r.wines[w.i + 1];
@@ -440,7 +449,7 @@
       <div class="badges"><span class="badge">${tlabel(w.type)}</span><span class="badge">${esc(w.label)}</span></div>
       <p>${esc(w.tasting)}</p>
       <h3>Tasting notes</h3><div class="chips">${w.notes.map((n) => `<span class="aroma">${esc(n)}</span>`).join("")}</div>
-      <h3>Style</h3>
+      <h3>Style ${glLink}</h3>
       <div class="meters">${meter("Body", w.style[0], LEVEL)}${meter("Acidity", w.style[1], LEVEL)}${hasTannin ? meter("Tannin", w.style[2], LEVEL) : ""}${meter("Sweetness", w.style[3], SWEET)}</div>
       <h3>Grapes</h3>${grapeChips(w.grapes)}
       <h3>Serving</h3>
@@ -514,13 +523,14 @@
     const mix = counts.map(([t, k]) => `<span style="width:${(k / n) * 100}%;background:var(--t-${t})" title="${esc(A.types[t].label)}: ${k}"></span>`).join("");
     const legend = counts.map(([t, k]) => `<span class="tlabel">${tdot(t)}<b>${k}</b> ${esc(A.types[t].label.toLowerCase())}</span>`).join("");
     const aromas = [...new Set(ws.flatMap((w) => w.notes.slice(0, 2)))].slice(0, 9);
-    const mini = (label, v, words) => `<span>${label}</span><span class="meter" role="img" aria-label="${label}: ${words[v]}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= v ? "on" : ""}"></i>`).join("")}</span>`;
+    const mini = (label, v, words) => `<span>${term(label)}</span><span class="meter" role="img" aria-label="${label}: ${words[v]}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= v ? "on" : ""}"></i>`).join("")}</span>`;
     guideEl.innerHTML = `
       <div class="card-head"><div><p class="kicker">Tasting guide · ${esc(r.country.name)}</p><h2 id="guide-h">${esc(r.name)}</h2></div>
         <span class="muted" style="font-size:13px">${n} wine${n > 1 ? "s" : ""} · ${esc(r.climate)} climate</span></div>
       <div class="mix" aria-hidden="true">${mix}</div>
       <div class="mix-legend">${legend}</div>
       <p class="guide-sum"><strong>What to expect:</strong> ${esc(aromas.join(", "))}.</p>
+      <p class="kicker" style="text-transform:none;letter-spacing:0;margin:6px 0 0">Style bars run from 1 (low) to 5 (high).${glLink}</p>
       <div class="wine-grid">${ws.map((w) => {
         const tannin = ["red", "orange", "fortified"].includes(w.type) && w.style[2] > 1;
         return `<article class="wcard${S.wine === w ? " sel" : ""}${matches(w) ? "" : " off"}">
@@ -535,6 +545,27 @@
       }).join("")}</div>`;
     guideEl.hidden = false;
   }
+
+  // ---- glossary: term buttons jump to the definition; example links resolve to atlas wines
+  function showTerm(name) {
+    const el = document.getElementById("gl-" + name);
+    if (!el) return;
+    el.scrollIntoView({ block: "start" });   // instant: smooth scrolling can stall where animation frames are throttled
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 1600);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".gl-term, .gl-link");
+    if (b) { e.preventDefault(); showTerm(b.dataset.term); return; }
+    const ex = e.target.closest("a.gl-ex[href]");
+    if (ex) setTimeout(() => document.querySelector(".toolbar").scrollIntoView({ block: "start" }), 60);
+  });
+  document.querySelectorAll("a.gl-ex").forEach((a) => {
+    const [cs, rs, ws] = a.dataset.wine.split("/");
+    const c = countryBySlug[cs], r = c && c.regions.find((x) => x.slug === rs), w = r && r.wines.find((x) => x.slug === ws);
+    if (w) a.setAttribute("href", "#/" + a.dataset.wine);
+    else { a.removeAttribute("href"); console.warn("Glossary example not found:", a.dataset.wine); }
+  });
 
   // ---- render everything for the current state
   let first = true;
