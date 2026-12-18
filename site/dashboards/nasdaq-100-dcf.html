@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nasdaq-100 DCF Valuations | Hayden Kuhn</title>
+  <meta name="description" content="Discounted cash flow valuations for every Nasdaq-100 company from SEC filings and Damodaran industry data: the most undervalued and overvalued stocks, and a full model walkthrough for each company.">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#000000">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .page-head { padding: 32px 0 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .page-head p { margin: 0; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .card-head h2, .card-head h3 { margin: 0; }
+    .note { font-size: 13px; color: var(--text-secondary); margin: 10px 0 0; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 900px) { .three-col { grid-template-columns: 1fr; } }
+
+    /* top 3 */
+    .pick { display: grid; grid-template-columns: 28px 1fr auto; gap: 4px 12px; align-items: center; padding: 14px 0; border-top: 1px solid var(--grid); cursor: pointer; }
+    .pick:first-of-type { border-top: 0; }
+    .pick:hover .pick-name, .pick:focus-visible .pick-name { text-decoration: underline; }
+    .pick-rank { font-size: 22px; font-weight: 650; color: var(--text-secondary); }
+    .pick-name { font-weight: 620; }
+    .pick-sub { font-size: 13px; color: var(--text-secondary); grid-column: 2; }
+    .pick-up { font-size: 26px; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; grid-row: 1 / span 2; grid-column: 3; }
+    .pick-bar { grid-column: 2 / span 2; height: 6px; border-radius: 3px; background: var(--meter-track); overflow: hidden; }
+    .pick-bar span { display: block; height: 100%; border-radius: 3px; }
+    .up { color: var(--conf-strong); }
+    .down { color: var(--fear-strong); }
+
+    /* search */
+    .combo { position: relative; max-width: 560px; }
+    .combo input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); color: var(--text-primary); }
+    .combo input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .combo ul { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); max-height: 360px; overflow-y: auto; margin: 0; padding: 4px; list-style: none;
+                background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+    .combo li { padding: 8px 10px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+    .combo li[aria-selected="true"], .combo li:hover { background: var(--surface-2); }
+    .combo li .t { font-weight: 650; min-width: 54px; display: inline-block; }
+    .combo li .r { color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data th, table.data td { padding: 7px 10px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+    table.data th { color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
+    table.data th.sortable { cursor: pointer; user-select: none; }
+    table.data th.sortable:hover { color: var(--text-primary); }
+    table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.data tr.click { cursor: pointer; }
+    table.data tr.click:hover td { background: var(--surface-2); }
+    table.data tr.total td { font-weight: 650; border-top: 2px solid var(--axis); }
+    table.data tr.sub td { color: var(--text-secondary); }
+    .table-scroll { overflow-x: auto; }
+    .conf { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+    .conf.high { background: var(--surface-2); }
+    .conf.low, .conf.none { color: var(--text-secondary); border-style: dashed; }
+
+    /* company */
+    #company[hidden] { display: none; }
+    .co-head { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-end; }
+    .co-head h2 { margin: 0; font-size: 30px; }
+    .co-kpis { display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 18px; margin-top: 18px; }
+    @media (max-width: 700px) { .co-kpis { grid-template-columns: 1fr 1fr; } }
+    .kpi .k { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .v { font-size: 30px; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .kpi .s { font-size: 13px; color: var(--text-secondary); }
+    .flags { margin: 14px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-secondary); }
+    .flags li { margin: 3px 0; }
+
+    /* model map */
+    .map { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 30px; counter-reset: step; }
+    @media (max-width: 1000px) { .map { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .map { grid-template-columns: 1fr; } }
+    .step { position: relative; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--surface-1); counter-increment: step; }
+    .step::before { content: counter(step); position: absolute; top: -10px; left: 10px; background: var(--text-primary); color: var(--surface-1); font-size: 11px; font-weight: 700;
+                    width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; }
+    .step:not(:last-child)::after { content: "\2192"; position: absolute; right: -22px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 18px; }
+    .step:nth-child(4n)::after { display: none; }
+    @media (max-width: 1000px) { .step:nth-child(4n)::after { display: block; } .step:nth-child(2n)::after { display: none; } }
+    @media (max-width: 560px) { .step:not(:last-child)::after { display: block; content: "\2193"; right: 50%; top: auto; bottom: -24px; transform: none; } }
+    .step.result::before { background: var(--accent); }
+    .step h4 { margin: 4px 0 2px; font-size: 14px; }
+    .step .big { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .step p { margin: 4px 0 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+    .step.result { border: 2px solid var(--text-primary); }
+
+    .eq { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; background: var(--surface-2); padding: 8px 10px; border-radius: 8px; margin: 8px 0; overflow-x: auto; white-space: nowrap; }
+    .build td:first-child { color: var(--text-secondary); }
+    .proj td:first-child, .hist td:first-child { white-space: nowrap; }
+    .sens td.num { min-width: 70px; }
+    .sens td.base { outline: 2px solid var(--text-primary); outline-offset: -2px; font-weight: 700; }
+    .scen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 700px) { .scen { grid-template-columns: 1fr 1fr; } }
+    .scen .v { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .chart { width: 100%; }
+    .bars svg text { font-size: 11px; fill: var(--text-secondary); }
+    .about p { margin: 0 0 10px; }
+    .outlook li { margin: 8px 0; }
+    details.method summary { cursor: pointer; font-weight: 620; font-size: 18px; }
+    .method ol, .method ul { padding-left: 20px; }
+    .method li { margin: 6px 0; }
+    .tv-split { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; margin: 8px 0 4px; }
+    .tv-split span { display: block; height: 100%; }
+    .loading { color: var(--text-secondary); padding: 20px 0; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">Hayden Kuhn</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html#dashboards">Dashboards</a>
+        <a href="#search-h" class="hide-sm">Find a company</a>
+        <a href="#methodology" class="hide-sm">Methodology</a>
+        <button class="theme-toggle" type="button">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <div>
+        <p class="eyebrow"><a href="../index.html#dashboards" style="color:inherit">Market Dashboards</a> / Equity valuation</p>
+        <h1>Nasdaq-100 DCF Valuations</h1>
+        <p class="muted">What each company's cash flows are worth today, built from its SEC filings and industry data, compared with its share price. <span id="asof"></span></p>
+      </div>
+      <div class="chips" id="head-chips"></div>
+    </section>
+    <aside class="disclaimer" role="note" aria-label="Disclaimer"><span class="tag">Model</span><p>DCF values are very sensitive to growth, margin and discount-rate assumptions and are built mechanically from public data. Treat them as a starting point for research, not a recommendation. Not investment advice.</p></aside>
+
+    <section class="section two-col" aria-label="Most undervalued and overvalued">
+      <div class="card">
+        <div class="card-head"><h2>Most undervalued</h2><span class="muted" style="font-size:13px">DCF value above price</span></div>
+        <div id="under"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Most overvalued</h2><span class="muted" style="font-size:13px">DCF value below price</span></div>
+        <div id="over"></div>
+      </div>
+    </section>
+    <p class="note" id="rank-note"></p>
+
+    <section class="section card" aria-labelledby="search-h">
+      <div class="card-head"><h2 id="search-h">Look up a company</h2><span class="muted" style="font-size:13px" id="count-note"></span></div>
+      <div class="combo">
+        <input id="search" type="text" role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list"
+               placeholder="Search by ticker or name, e.g. NVDA or Costco" autocomplete="off">
+        <ul id="search-list" role="listbox" hidden></ul>
+      </div>
+      <details style="margin-top:16px">
+        <summary style="cursor:pointer;font-weight:600">All companies (sortable)</summary>
+        <div class="table-scroll" id="all-table" style="margin-top:10px"></div>
+      </details>
+    </section>
+
+    <section class="section" id="company" hidden aria-live="polite"></section>
+
+    <section class="section card" id="methodology" aria-labelledby="meth-h">
+      <details class="method" open>
+        <summary id="meth-h">Methodology</summary>
+        <p>Each company gets a two-stage discounted cash flow model of its <b>free cash flow to the firm</b> (cash left after taxes and reinvestment, before paying lenders or shareholders), in the style taught by NYU's Aswath Damodaran.</p>
+        <ol>
+          <li><b>Starting point.</b> Last-12-month revenue, operating income (EBIT), taxes and balance sheet from the company's XBRL financial statements on SEC EDGAR (10-K, 10-Q, 20-F, 40-F). Foreign filers are converted to dollars at the latest exchange rate (FRED). Amortisation of acquired intangibles is added back to operating income: it is a non-cash charge, and acquisitions are counted as reinvestment instead. Companies that report no operating-income line use pre-tax income + interest expense.</li>
+          <li><b>Revenue growth.</b> Years 1 to 5 grow at a blend of the last 12 months' growth (40%), the 3-year average (30%) and analysts' expected industry growth for the next 5 years (30%, Damodaran), capped between &minus;5% and 30%. Years 6 to 10 fade in a straight line to the terminal rate.</li>
+          <li><b>Operating margin.</b> Moves from today's margin to a target that is 75% the company's own (average of today's margin and the median of its last 3 fiscal years) and 25% its industry's. A loss-making company is assumed to reach the industry margin.</li>
+          <li><b>Taxes.</b> The 3-year effective tax rate, moving to a 25% marginal rate (21% federal + state) by year 10.</li>
+          <li><b>Reinvestment.</b> Growth needs capital: reinvestment = new revenue &divide; sales-to-capital ratio (half company history of capex &minus; depreciation + acquisitions + working capital, half industry).</li>
+          <li><b>Cost of equity (CAPM).</b> 10-year Treasury yield + levered beta &times; equity risk premium (+ a country risk premium for companies that operate mainly outside the U.S.). Beta is <i>bottom-up</i>: the industry's unlevered beta, re-levered for the company's debt-to-equity at market value: &beta;<sub>L</sub> = &beta;<sub>U</sub> &times; (1 + (1 &minus; t) &times; D/E). The equity risk premium is Damodaran's implied premium for the S&amp;P 500.</li>
+          <li><b>Cost of debt.</b> Interest coverage (EBIT &divide; interest expense) gives a synthetic credit rating and its default spread; pre-tax cost of debt = Treasury yield + spread, after tax &times; (1 &minus; 25%).</li>
+          <li><b>WACC.</b> Weighted by market value of equity and book value of debt (financial debt + finance leases; IFRS lease liabilities for IFRS filers). In years 6 to 10 beta drifts down to at most 1.0, as companies mature.</li>
+          <li><b>Terminal value.</b> After year 10 the company grows forever at the lower of the 10-year Treasury yield and 3%. Terminal cash flow = after-tax operating income &times; (1 &minus; growth &divide; return on capital), where return on capital is the industry's (between the stable WACC and 30%). Value = cash flow &divide; (WACC &minus; growth).</li>
+          <li><b>Equity value per share.</b> Enterprise value &minus; debt &minus; minority interests + cash and short-term investments, divided by diluted shares (converted to the traded share for ADRs).</li>
+        </ol>
+        <p><b>Confidence.</b> <span class="conf high">High</span> U.S. filer with full quarterly data. <span class="conf medium">Medium</span> foreign or annual-only filer, utility, ADR, gaps in cash-flow tags, or a starting margin normalised for a one-off charge or cyclical trough. <span class="conf low">Low</span> operating losses, under 3 years of history, a new listing (annualised partial year), a negative equity value, a business the model can't capture (e.g. bitcoin holdings), or a result more than 150% above or 75% below the price. Only high and medium confidence companies are ranked in the top 3s.</p>
+
+        <h3 id="weak">Known weaknesses, and how they could be filled</h3>
+        <ul>
+          <li><b>No company-specific analyst forecasts.</b> Free sources give consensus forecasts only by industry, so near-term growth leans on history. <i>Fix:</i> type Bloomberg or FactSet consensus revenue growth and margins into the override columns of the DCF Universe sheet in the project workbook.</li>
+          <li><b>Mechanical assumptions.</b> One formula sets growth, margins and reinvestment for every company, so a product cycle, a big acquisition or a one-off year can distort a result. Each company's flags say where to look; the overrides let a human take over.</li>
+          <li><b>Industry averages can be poor peers.</b> Damodaran groups U.S. firms into 94 industries; Amazon (retail and cloud) or a crypto-holding software firm don't fit one. Mappings are editable in the workbook.</li>
+          <li><b>High discount rates for tech.</b> Bottom-up betas for semiconductors and software are 1.3 to 1.6, which gives 10% to 12% costs of capital and makes most mega-caps look expensive. Some practitioners use regression betas closer to 1; the workbook has a switch for that.</li>
+          <li><b>Foreign filers.</b> 20-F and 40-F filers tag only annual numbers in XBRL, so their "last 12 months" can be up to a year old, and amounts are converted at today's exchange rate.</li>
+          <li><b>New listings and spin-offs</b> (e.g. SpaceX, Honeywell Aerospace) have less than a year of reports: a partial year is annualised and growth leans on the industry.</li>
+          <li><b>Accounting simplifications.</b> R&amp;D is expensed (not capitalised), operating leases are left out of debt, book debt stands in for market debt, and stock-based pay is treated as an expense inside operating income rather than as dilution.</li>
+          <li><b>Single scenario.</b> The base case is one path; the sensitivity grid, bear/bull cases and the reverse DCF show how much the answer moves.</li>
+          <li><b>Qualitative outlook</b> (strategy, competition, regulation) is not in structured data. The outlook section is generated from the numbers and links to the latest 10-K and 10-Q for management's own discussion.</li>
+        </ul>
+        <p class="note">Data: SEC EDGAR (XBRL financial statements and filings), Aswath Damodaran / NYU Stern (industry betas, margins, growth, reinvestment, implied equity risk premium, synthetic ratings, country risk), FRED (10-year Treasury, exchange rates), Yahoo Finance (prices), Wikipedia (index members, company summaries). Global assumptions and per-company overrides live in the DCF sheets of the project workbook.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">&copy; <span id="yr"></span> Hayden Kuhn &middot; Updates every weekday after the U.S. market close &middot; Not investment advice.</div>
+  </footer>
+
+  <script src="../assets/js/charts.js"></script>
+  <script src="../data/nasdaq_dcf.js?v=202612181630"></script>
+  <script src="nasdaq-100-dcf.js?v=202612181630"></script>
+</body>
+</html>

@@ -1,0 +1,709 @@
+{
+ "AEP": {
+  "title": "American_Electric_Power",
+  "extract": "American Electric Power Company, Inc. is an American domestic electric utility company in the United States. It is one of the largest electric utility companies in the country, with more than five million customers in 11 states.",
+  "description": "United States utility company",
+  "url": "https://en.wikipedia.org/wiki/American_Electric_Power",
+  "ts": 1797615834.0143871
+ },
+ "AAPL": {
+  "title": "Apple_Inc.",
+  "extract": "Apple Inc. is an American multinational technology company headquartered in Cupertino, California, known for consumer electronics, software, and online services. Founded in 1976 as Apple Computer Company by Steve Jobs, Steve Wozniak, and Ronald Wayne, the company was incorporated by Jobs and Wozniak as Apple Computer, Inc. the following year. Its current name was adopted in 2007 as the company expanded its focus from computers to consumer electronics. Apple is one of the Big Tech companies.",
+  "description": "American multinational technology company",
+  "url": "https://en.wikipedia.org/wiki/Apple_Inc.",
+  "ts": 1797615834.0143871
+ },
+ "ASML": {
+  "title": "ASML_Holding",
+  "extract": "ASML Holding N.V. is a Dutch multinational technology company that develops and manufactures photolithography machines used to produce integrated circuits. It is the largest supplier to the semiconductor industry and, as of 2026, the world's only commercial manufacturer of extreme ultraviolet (EUV) lithography machines, which are required to manufacture the most advanced semiconductor chips. As of November 2026, ASML had a market capitalization of approximately US$515 billion, making it Europe's largest technology company and one of its most valuable companies overall.",
+  "description": "Dutch photolithography company",
+  "url": "https://en.wikipedia.org/wiki/ASML",
+  "ts": 1797615834.0143871
+ },
+ "MSFT": {
+  "title": "Microsoft",
+  "extract": "Microsoft Corporation is an American multinational technology conglomerate headquartered in Redmond, Washington. The company became influential in the rise of personal computers through software like Windows and has since expanded into areas such as Internet services, cloud computing, artificial intelligence, and video gaming, among others. A Big Tech company, Microsoft is the largest software company by revenue, one of the most valuable public companies, and one of the most valuable brands globally.",
+  "description": "American multinational technology conglomerate",
+  "url": "https://en.wikipedia.org/wiki/Microsoft",
+  "ts": 1797615834.0143871
+ },
+ "MSTR": {
+  "title": "MicroStrategy",
+  "extract": "Strategy Inc., stylized as Strategy₿ and formerly known as MicroStrategy, is an American Bitcoin treasury company that also provides business intelligence (BI) and mobile software. Founded in 1989 by Michael J. Saylor, Sanju Bansal, and Thomas Spahr, the firm develops software to analyze internal and external data in order to make business decisions and to develop mobile apps. It is a public company headquartered in Tysons Corner, Virginia, in the Washington metropolitan area. Its primary business analytics competitors include SAP SE Business Objects, IBM Cognos, and Oracle Corporation's BI Platform. Saylor is the executive chairman and, from 1989 to 2022, was the CEO.",
+  "description": "American technology company",
+  "url": "https://en.wikipedia.org/wiki/MicroStrategy",
+  "ts": 1797615834.0143871
+ },
+ "NVDA": {
+  "title": "Nvidia",
+  "extract": "Nvidia Corporation is an American multinational technology company headquartered in Santa Clara, California. The company develops graphics processing units (GPUs), systems on chips (SoCs), and application programming interfaces (APIs) for gaming, data science, high-performance computing, artificial intelligence (AI) hardware, and mobile and automotive applications. Founded in 1993 by Jensen Huang, Chris Malachowsky, and Curtis Priem, Nvidia is among the largest companies by market capitalization.",
+  "description": "American multinational technology company",
+  "url": "https://en.wikipedia.org/wiki/Nvidia",
+  "ts": 1797615834.0143871
+ },
+ "PDD": {
+  "title": "Pinduoduo",
+  "extract": "Pinduoduo is a Chinese online retailer, with a focus on the traditional agriculture industry. The business is the largest asset of PDD Holdings, a company domiciled in the Cayman Islands and headquartered in Ireland that also owns the online marketplace Temu.",
+  "description": "Chinese e-commerce company",
+  "url": "https://en.wikipedia.org/wiki/Pinduoduo",
+  "ts": 1797615834.0143871
+ },
+ "SPCX": {
+  "title": "SpaceX",
+  "extract": "Space Exploration Technologies Corp., doing business as SpaceX, is an American conglomerate which is an aerospace manufacturer and provider of space transportation, telecommunications, infrastructure, and artificial intelligence (AI) services, headquartered at the Starbase development site in Starbase, Texas. The company operates three primary segments: Space, which develops and flies the Falcon 9, Falcon Heavy, and Starship launch vehicles, as well as the Dragon spacecraft, and conducts more orbital launches annually than any other launch provider ; Connectivity, which operates the Starlink satellite constellation and satellite-based high-speed broadband internet service; and AI, conducted through its wholly owned subsidiary SpaceXSI, which develops the Grok family of large language models (LLMs) and related products, operates the social network X, and builds and runs large-scale data centers.",
+  "description": "American aerospace and AI conglomerate",
+  "url": "https://en.wikipedia.org/wiki/SpaceX",
+  "ts": 1797615834.0143871
+ },
+ "GOOGL": {
+  "title": "Alphabet_Inc.",
+  "extract": "Alphabet Inc. is an American multinational technology conglomerate holding company headquartered in Mountain View, California. It was created through a restructuring of Google on October 2, 2015, and became the parent holding company of Google and several former Google subsidiaries. Alphabet is listed on the large-cap section of the Nasdaq under the ticker symbols GOOGL and GOOG; both classes of stock are components of major stock market indices such as the S&P 500 and Nasdaq-100. Alphabet has been described as a Big Tech company. As of July 2026, it is the third largest publicly traded company in the world by market capitalization.",
+  "description": "American international technology conglomerate",
+  "url": "https://en.wikipedia.org/wiki/Alphabet_Inc.",
+  "ts": 1797616057.4716446
+ },
+ "GOOG": {
+  "title": "Alphabet_Inc.",
+  "extract": "Alphabet Inc. is an American multinational technology conglomerate holding company headquartered in Mountain View, California. It was created through a restructuring of Google on October 2, 2015, and became the parent holding company of Google and several former Google subsidiaries. Alphabet is listed on the large-cap section of the Nasdaq under the ticker symbols GOOGL and GOOG; both classes of stock are components of major stock market indices such as the S&P 500 and Nasdaq-100. Alphabet has been described as a Big Tech company. As of July 2026, it is the third largest publicly traded company in the world by market capitalization.",
+  "description": "American international technology conglomerate",
+  "url": "https://en.wikipedia.org/wiki/Alphabet_Inc.",
+  "ts": 1797616057.4716446
+ },
+ "AMZN": {
+  "title": "Amazon_(company)",
+  "extract": "Amazon.com, Inc. is an American multinational conglomerate engaged in e-commerce, retail, cloud computing, online advertising, digital streaming, entertainment, supermarkets, and artificial intelligence. Founded in 1994 by Jeff Bezos in Bellevue, Washington, the company started as an online book marketplace that gradually expanded to include virtually all consumer products as well as many other categories, positioned as \"The Everything Store\".",
+  "description": "American multinational technology conglomerate",
+  "url": "https://en.wikipedia.org/wiki/Amazon_(company)",
+  "ts": 1797616057.4716446
+ },
+ "ARM": {
+  "title": "Arm_Holdings",
+  "extract": "Arm Holdings plc is a British semiconductor and software design company headquartered in Cambridge, whose primary business is the design of central processing unit (CPU) cores that implement the ARM architecture family of instruction sets. It also designs other chips, provides software development tools under the DS-5, RealView and Keil brands, and provides systems and platforms, system-on-chip (SoC) infrastructure and software. As a holding company, it also holds shares of other companies. Since 2016, it has been majority owned by Japanese conglomerate SoftBank Group.",
+  "description": "British semiconductor and software design company",
+  "url": "https://en.wikipedia.org/wiki/Arm_Holdings",
+  "ts": 1797616057.4716446
+ },
+ "CCEP": {
+  "title": "Coca-Cola_Europacific_Partners",
+  "extract": "Coca-Cola Europacific Partners plc, also known as CCEP, is a multinational bottling company headquartered in the United Kingdom. It is the world's largest independent Coca-Cola bottler by net revenue and operates in 31 markets globally.",
+  "description": "British multinational bottling company",
+  "url": "https://en.wikipedia.org/wiki/Coca-Cola_Europacific_Partners",
+  "ts": 1797616057.4716446
+ },
+ "HONA": {
+  "title": "Honeywell_Aerospace",
+  "extract": "Honeywell Aerospace Inc. is an independent American manufacturer of aircraft engines, avionics, auxiliary power units (APUs), navigation equipment, life-support and environmental control systems, hydraulics, flight data recorders, and other aviation and space systems. Headquartered in Phoenix, Arizona, it operates as one of the world's largest standalone tier-1 aerospace and defense suppliers. The company generates approximately $15 billion in annual revenue from a balanced portfolio of commercial and military defense contracts.",
+  "description": "American industrial company",
+  "url": "https://en.wikipedia.org/wiki/Honeywell_Aerospace",
+  "ts": 1797616057.4716446
+ },
+ "META": {
+  "title": "Meta_Platforms",
+  "extract": "Meta Platforms, Inc., headquartered in Menlo Park, California, is an American multinational technology company and is one of the Big Tech companies. Meta owns and operates several prominent social media platforms and communication services, including Facebook, Instagram, WhatsApp, Messenger, and Threads. The company also operates an advertising network for its own sites and third parties; as of 2023, advertising accounted for 97.8% of its total revenue.",
+  "description": "American multinational technology conglomerate",
+  "url": "https://en.wikipedia.org/wiki/Meta_Platforms",
+  "ts": 1797616057.4716446
+ },
+ "SHOP": {
+  "title": "Shopify",
+  "extract": "Shopify Inc. is a Canadian multinational e-commerce company headquartered in Ottawa, Ontario, that operates a cloud e-commerce management platform (CEMP) for retail point-of-sale systems. The company has over five million customers and processed US$292.3 billion in transactions in 2024, of which 57% was in the United States. Major customers include Tesla, LVMH, Nestlé, PepsiCo, AB InBev, Kraft Heinz, Lindt, Whole Foods Market, Red Bull, and Hyatt.",
+  "description": "Canadian e-commerce company",
+  "url": "https://en.wikipedia.org/wiki/Shopify",
+  "ts": 1797616057.4716446
+ },
+ "TSLA": {
+  "title": "Tesla,_Inc.",
+  "extract": "Tesla, Inc. is an American multinational automotive and clean energy company. Headquartered in Austin, Texas, it designs, manufactures, and sells battery electric vehicles (BEVs), stationary battery energy storage devices from home to grid-scale, solar panels, and related products and services.",
+  "description": "American electric vehicle and clean energy company",
+  "url": "https://en.wikipedia.org/wiki/Tesla%2C_Inc.",
+  "ts": 1797616057.4716446
+ },
+ "TRI": {
+  "title": "Thomson_Reuters",
+  "extract": "Thomson Reuters Corporation is a Canadian multinational content-driven technology conglomerate. The company was founded in Toronto, Ontario, and maintains its headquarters in the city at 19 Duncan Street.",
+  "description": "Canadian multinational information conglomerate",
+  "url": "https://en.wikipedia.org/wiki/Thomson_Reuters",
+  "ts": 1797616057.4716446
+ },
+ "ADBE": {
+  "title": "Adobe_Inc.",
+  "extract": "Adobe Inc., formerly Adobe Systems Incorporated, is an American multinational computer software company based in San Jose, California. It offers a wide range of programs from web design tools, photo manipulation, and vector creation to video and audio editing, mobile app development, print layout and animation software.",
+  "description": "American multinational software company",
+  "url": "https://en.wikipedia.org/wiki/Adobe_Inc.",
+  "ts": 1797616316.8034575
+ },
+ "AMD": {
+  "title": "AMD",
+  "extract": "Advanced Micro Devices, Inc. (AMD) is an American multinational semiconductor company headquartered in Santa Clara, California. It develops central processing units (CPUs), graphics processing units (GPUs), field-programmable gate arrays (FPGAs), system-on-chips (SoCs), and high-performance computer components. AMD serves a wide range of business and consumer markets, including personal computers (PCs), gaming, data centers, and embedded systems.",
+  "description": "American multinational semiconductor company",
+  "url": "https://en.wikipedia.org/wiki/AMD",
+  "ts": 1797616316.8034575
+ },
+ "ABNB": {
+  "title": "Airbnb",
+  "extract": "Airbnb, Inc. is an American company operating an online marketplace for short-and-long-term homestays, experiences and services in various countries and regions. It acts as a broker and charges a commission from each booking. Airbnb was founded in 2008 by Brian Chesky, Nathan Blecharczyk, and Joe Gebbia.",
+  "description": "Online platform for short-term housing rentals",
+  "url": "https://en.wikipedia.org/wiki/Airbnb",
+  "ts": 1797616316.8034575
+ },
+ "ALNY": {
+  "title": "Alnylam_Pharmaceuticals",
+  "extract": "Alnylam Pharmaceuticals, Inc. is an American biopharmaceutical company focused on the discovery, development and commercialization of RNA interference (RNAi) therapeutics for genetically defined diseases. The company was founded in 2002 and is headquartered in Cambridge, Massachusetts. In 2016, Forbes included the company on its \"100 Most Innovative Growth Companies\" list.",
+  "description": "American biopharmaceutical company",
+  "url": "https://en.wikipedia.org/wiki/Alnylam_Pharmaceuticals",
+  "ts": 1797616316.8034575
+ },
+ "AMGN": {
+  "title": "Amgen",
+  "extract": "Amgen Inc. is an American multinational biopharmaceutical company headquartered in Thousand Oaks, California. The company is ranked 18th on the list of largest biomedical companies by revenue. The name \"AMGen\" is a portmanteau of the company's original name, Applied Molecular Genetics.",
+  "description": "American multinational biopharmaceutical company",
+  "url": "https://en.wikipedia.org/wiki/Amgen",
+  "ts": 1797616316.8034575
+ },
+ "ADI": {
+  "title": "Analog_Devices",
+  "extract": "Analog Devices, Inc. (ADI), also known simply as Analog, is an American multinational semiconductor company specializing in data conversion, signal processing, and power management technology, headquartered in Wilmington, Massachusetts.",
+  "description": "American semiconductor manufacturer",
+  "url": "https://en.wikipedia.org/wiki/Analog_Devices",
+  "ts": 1797616316.8034575
+ },
+ "AMAT": {
+  "title": "Applied_Materials",
+  "extract": "Applied Materials, Inc. is an American corporation that supplies equipment, services and software for the manufacture of semiconductor chips for electronics, flat panel displays for computers, smartphones, televisions, and solar products. The company also supplies equipment to produce coatings for flexible electronics, packaging and other applications. The company is headquartered in Santa Clara, California, and is the second largest supplier of semiconductor equipment in the world based on revenue behind Dutch company ASML.",
+  "description": "American semiconductor equipment company",
+  "url": "https://en.wikipedia.org/wiki/Applied_Materials",
+  "ts": 1797616316.8034575
+ },
+ "APP": {
+  "title": "AppLovin",
+  "extract": "AppLovin Corporation is an American mobile technology advertising company headquartered in Palo Alto, California. Founded in 2012, the company provides end to end advertising solutions for businesses to reach, monetize and grow their audiences.",
+  "description": "American mobile technology company",
+  "url": "https://en.wikipedia.org/wiki/AppLovin",
+  "ts": 1797616316.8034575
+ },
+ "ALAB": {
+  "title": "Astera_Labs",
+  "extract": "Astera Labs, Inc., headquartered in San Jose, California, is a fabless manufacturing company that develops connectivity technologies and related software that are used in data centers serving the artificial intelligence and cloud-computing markets. Its products include the Aries PCIe/Compute Express Link (CXL) smart DSP retimers, which extend the physical reach and improve signal integrity for PCI Express connections in large server clusters; Scorpio smart fabric switches, which provide high-bandwidth GPU-to-GPU interconnects and manage traffic inside AI racks; Taurus ethernet smart cable modules, which advance high-speed ethernet networking infrastructure over copper links; and Leo CXL memory controllers, which facilitate high-speed memory expansion and memory pooling for memory-heavy workloads.",
+  "description": "American semiconductor company",
+  "url": "https://en.wikipedia.org/wiki/Astera_Labs",
+  "ts": 1797616316.8034575
+ },
+ "ADSK": {
+  "title": "Autodesk",
+  "extract": "Autodesk, Inc. is an American multinational software corporation that provides software products and services for the architecture, engineering, construction, manufacturing, media, education, and entertainment industries. Autodesk is headquartered in San Francisco, California, and has offices worldwide. Its U.S. offices are located in the states of California, Oregon, Colorado, Texas, Michigan, New Hampshire and Massachusetts. Its Canadian offices are located in the provinces of Ontario, Quebec, Alberta, and British Columbia.",
+  "description": "American software company",
+  "url": "https://en.wikipedia.org/wiki/Autodesk",
+  "ts": 1797616316.8034575
+ },
+ "ADP": {
+  "title": "ADP_(company)",
+  "extract": "Automatic Data Processing, Inc. (ADP) is an American multinational provider of human resources management, payroll processing, and professional employer organization (PEO) services, headquartered in Roseland, New Jersey.",
+  "description": "American software company",
+  "url": "https://en.wikipedia.org/wiki/ADP_(company)",
+  "ts": 1797616316.8034575
+ },
+ "AXON": {
+  "title": "Axon_Enterprise",
+  "extract": "Axon Enterprise, Inc. is an American company based in Scottsdale, Arizona, that develops weapons and technology products for military, law enforcement, and civilians, including AI surveillance camera networks that compile bulk data on people not suspected of wrongdoing using automatic number-plate recognition.",
+  "description": "American munitions and defense contractor",
+  "url": "https://en.wikipedia.org/wiki/Axon_Enterprise",
+  "ts": 1797616316.8034575
+ },
+ "BKR": {
+  "title": "Baker_Hughes",
+  "extract": "Baker Hughes Company is an American global energy technology company co-headquartered in Houston, Texas and London, UK. As one of the world's largest oil field services, industrial and energy technology companies, it provides products and services to the oil and gas industry for exploration and production, as well as other energy and industrial applications. It operates in over 120 countries, with facilities in Australia, Brazil, Singapore, Malaysia, India, UAE, Saudi Arabia, Italy, Germany, Norway, the United Kingdom, Namibia, Nigeria and the United States.",
+  "description": "American energy technology company",
+  "url": "https://en.wikipedia.org/wiki/Baker_Hughes",
+  "ts": 1797616316.8034575
+ },
+ "BKNG": {
+  "title": "Booking_Holdings",
+  "extract": "Booking Holdings Inc. is an American travel technology company based in Norwalk, Connecticut, that owns and operates several travel fare aggregators and travel fare metasearch engines including namesake and flagship Booking.com, Priceline.com, Agoda, Kayak, Cheapflights, Rentalcars.com, Momondo, and OpenTable. It operates websites in about 40 languages and 200 countries.",
+  "description": "American travel technology company",
+  "url": "https://en.wikipedia.org/wiki/Booking_Holdings",
+  "ts": 1797616316.8034575
+ },
+ "AVGO": {
+  "title": "Broadcom",
+  "extract": "Broadcom Inc. is an American multinational designer, developer, manufacturer, and global supplier of a wide range of semiconductor and infrastructure software products. Broadcom's product offerings serve the data center, networking, software, broadband, wireless, storage, and industrial markets. As of 2026, Broadcom is one of the largest companies globally.",
+  "description": "American semiconductor company",
+  "url": "https://en.wikipedia.org/wiki/Broadcom",
+  "ts": 1797616316.8034575
+ },
+ "CDNS": {
+  "title": "Cadence_Design_Systems",
+  "extract": "Cadence Design Systems, Inc. is an American multinational technology and computational software company headquartered in San Jose, California. Initially specialized in electronic design automation (EDA) software for the semiconductor industry, the company currently makes software and hardware for designing products such as integrated circuits, systems on chips (SoCs), printed circuit boards, as well as develops large-scale molecular modelling applications and toolkits for pharmaceutical drug developers. The company also licenses intellectual property for the electronics, aerospace, defense and automotive industries.",
+  "description": "American multinational computational software company",
+  "url": "https://en.wikipedia.org/wiki/Cadence_Design_Systems",
+  "ts": 1797616316.8034575
+ },
+ "CTAS": {
+  "title": "Cintas",
+  "extract": "Cintas Corporation is an American corporation headquartered in Mason, Ohio, which provides a range of products and services to businesses including uniforms, mats, mops, cleaning and restroom supplies, first aid and safety products, fire extinguishers and testing, and safety courses. Cintas is a publicly held company traded on the Nasdaq Global Select Market under the symbol CTAS and is a component of the S&P 500 Index.",
+  "description": "American business services company",
+  "url": "https://en.wikipedia.org/wiki/Cintas",
+  "ts": 1797616316.8034575
+ },
+ "CSCO": {
+  "title": "Cisco",
+  "extract": "Cisco Systems, Inc., doing business as Cisco, is an American multinational technology conglomerate corporation that develops, manufactures, and sells hardware, software, telecommunications equipment, and other high-technology services and products focused on networking, cybersecurity and AI. Cisco specializes in specific tech markets, such as the Internet of things (IoT), domain security, videoconferencing, and energy management, including products such as Webex, OpenDNS, Jabber, and Jasper. The company is headquartered in San Jose, California, and, as of June 29, 2026, has a market capitalization of $461 billion.",
+  "description": "American multinational technology company",
+  "url": "https://en.wikipedia.org/wiki/Cisco",
+  "ts": 1797616316.8034575
+ },
+ "CMCSA": {
+  "title": "Comcast",
+  "extract": "Comcast Corporation is an American multinational mass media, telecommunications, and entertainment conglomerate. Comcast's corporate headquarters is at the Comcast Center in Philadelphia, while NBCUniversal, Comcast's New York operations and other major Comcast assets are headquartered at 30 Rockefeller Plaza in Midtown Manhattan in New York City. The company was ranked 51st in the Forbes Global 2000 in 2023. It is the fifth-largest telecommunications company by worldwide revenue, after AT&T, Deutsche Telekom, Verizon, and China Mobile. Comcast is the third-largest pay-TV company, the second-largest cable TV company by subscribers, and the largest home Internet service provider in the United States.",
+  "description": "American multinational telecommunications and media conglomerate",
+  "url": "https://en.wikipedia.org/wiki/Comcast",
+  "ts": 1797616316.8034575
+ },
+ "CEG": {
+  "title": "Constellation_Energy",
+  "extract": "Constellation Energy Corporation is an American energy company headquartered in Baltimore, Maryland. The company provides electric power, natural gas, and energy management services. It has approximately two million customers across the continental United States.",
+  "description": "American energy company",
+  "url": "https://en.wikipedia.org/wiki/Constellation_Energy",
+  "ts": 1797616316.8034575
+ },
+ "CPRT": {
+  "title": "Copart",
+  "extract": "Copart, Inc. is a multinational provider of online vehicle auction and remarketing services to automotive resellers such as insurance, rental car, fleet, and finance companies in 11 countries: the US, Canada, the UK, Germany, Ireland, Brazil, Spain, UAE, Bahrain, Oman, and Finland. Headquartered in Dallas, Texas, Copart has more than 200 physical locations, where it houses more than 10,000 acres of vehicle inventory. Copart sells used, wholesale and repairable vehicles in weekly and bi-weekly online auctions to buyers ranging from consumers to automotive businesses. Copart provides vehicle sellers with a range of services to process and sell repairable and clean title vehicles over the internet, using its patented virtual auction technology, named VB3, as well as others of its auction-related brands.",
+  "description": "American automotive auction company",
+  "url": "https://en.wikipedia.org/wiki/Copart",
+  "ts": 1797616316.8034575
+ },
+ "CRWV": {
+  "title": "CoreWeave",
+  "extract": "CoreWeave, Inc. is an American neocloud company based in Livingston, New Jersey. As of 2026, the company operates 51 AI data centers, specialized data centers designed for higher parallel computing performance via heavy use of graphics processing units (GPUs).",
+  "description": "American technology company",
+  "url": "https://en.wikipedia.org/wiki/CoreWeave",
+  "ts": 1797616316.8034575
+ },
+ "COST": {
+  "title": "Costco",
+  "extract": "Costco Wholesale Corporation is an American multinational corporation that operates a chain of membership-only big-box warehouse club retail stores. As of 2026, Costco is the third-largest retailer in the world, as well as the world's largest retailer of beef, poultry, organic produce, and wine, with slightly over a third of American consumers regularly shopping at Costco warehouses. As of 2026, Costco is ranked 13th on the Fortune 500 rankings of the largest United States corporations by total revenue.",
+  "description": "American multinational warehouse club chain",
+  "url": "https://en.wikipedia.org/wiki/Costco",
+  "ts": 1797616316.8034575
+ },
+ "CRWD": {
+  "title": "CrowdStrike",
+  "extract": "CrowdStrike Holdings, Inc. is an American cybersecurity technology company based in Austin, Texas. It provides endpoint security, threat intelligence, and cyberattack response services.",
+  "description": "American cybersecurity technology company",
+  "url": "https://en.wikipedia.org/wiki/CrowdStrike",
+  "ts": 1797616316.8034575
+ },
+ "CSX": {
+  "title": "CSX_Corporation",
+  "extract": "CSX Corporation is an American holding company focused on rail transportation and real estate in North America, among other industries. The company was established in 1980 as part of the Chessie System and Seaboard Coast Line Industries merger. The various railroads of the former Chessie System and Seaboard Coast Line Industries that are now owned by CSX Corporation were eventually merged into a single line in 1986 and it became known as CSX Transportation. CSX Corporation currently has a number of subsidiaries beyond CSX Transportation. Previously based in Richmond, Virginia after the merger, the corporation moved its headquarters to Jacksonville, Florida, in 2003. CSX is a Fortune 500 company.",
+  "description": "American transportation company",
+  "url": "https://en.wikipedia.org/wiki/CSX_Corporation",
+  "ts": 1797616316.8034575
+ },
+ "DDOG": {
+  "title": "Datadog",
+  "extract": "Datadog, Inc. is an American company that provides an observability service for cloud-scale applications, providing monitoring of servers, databases, tools, and services, through a SaaS-based data analytics platform. Founded and headquartered in New York City, the company is a publicly traded entity on the Nasdaq stock exchange.",
+  "description": "American technology company",
+  "url": "https://en.wikipedia.org/wiki/Datadog",
+  "ts": 1797616316.8034575
+ },
+ "DXCM": {
+  "title": "DexCom",
+  "extract": "Dexcom, Inc. is an American multinational healthcare company that develops, manufactures, produces and distributes a line of continuous glucose monitoring (CGM) systems for diabetes management. It operates internationally with global headquarters and R&D center in San Diego, California, U.S., and manufacturing facilities in Mesa, Arizona, U.S.; Batu Kawan, Malaysia; and Athenry, County Galway, Ireland.",
+  "description": "American healthcare company",
+  "url": "https://en.wikipedia.org/wiki/Dexcom",
+  "ts": 1797616316.8034575
+ },
+ "DASH": {
+  "title": "DoorDash",
+  "extract": "DoorDash, Inc. is an American company operating online food ordering and food delivery. It trades under the symbol DASH. With a 56% market share, DoorDash is the largest food delivery platform in the United States. It also has a 60% market share in the convenience delivery category. As of December 31, 2020, the platform was used by 450,000 merchants, 20 million consumers, and had over one million delivery couriers.",
+  "description": "American food delivery company",
+  "url": "https://en.wikipedia.org/wiki/DoorDash",
+  "ts": 1797616316.8034575
+ },
+ "FER": {
+  "title": "Ferrovial",
+  "extract": "Ferrovial S.E., previously Grupo Ferrovial, is a Spanish multinational company that operates in the infrastructure sector for transportation and mobility with four divisions: Highways, Airports, Construction, and Mobility and Energy Infrastructure. The Highway sector develops, finances, and operates tolls on highways such as the 407 ETR, the North Tarrant Express, the LBJ Express, Euroscut Azores, I-66, I-77, NTE35W, and Ausol I. The Construction business designs and builds public and private works such as roads, highways, airports, and buildings. The Mobility and Energy Infrastructure Department is responsible for managing renewable energy, sustainable mobility, and circular-economy projects. Ferrovial is present in more than 20 countries where its business lines operate.",
+  "description": "Spanish multinational company",
+  "url": "https://en.wikipedia.org/wiki/Ferrovial",
+  "ts": 1797616316.8034575
+ },
+ "GEHC": {
+  "title": "GE_HealthCare",
+  "extract": "GE Healthcare Technologies, Inc., stylized GE HealthCare, is an American health technology company based in Chicago, Illinois. It operates four divisions: Medical imaging, which includes molecular imaging, computed tomography, magnetic resonance, women’s health screening and X-ray systems; ultrasound; Patient Care Solutions, which is focused on remote patient monitoring, anesthesia and respiratory care, diagnostic cardiology, and infant care; and Pharmaceutical Diagnostics, which manufactures contrast agents and radiopharmaceuticals.",
+  "description": "American multinational medical technology company",
+  "url": "https://en.wikipedia.org/wiki/GE_HealthCare",
+  "ts": 1797616316.8034575
+ },
+ "GILD": {
+  "title": "Gilead_Sciences",
+  "extract": "Gilead Sciences, Inc. is an American biopharmaceutical company headquartered in Foster City, California, that focuses on researching and developing antiviral drugs used in the treatment of HIV/AIDS, hepatitis B, hepatitis C, influenza, and COVID-19. It also develops medicines in therapeutic areas such as oncology and inflammation and cell therapy.",
+  "description": "American pharmaceutical company",
+  "url": "https://en.wikipedia.org/wiki/Gilead_Sciences",
+  "ts": 1797616316.8034575
+ },
+ "HON": {
+  "title": "Honeywell",
+  "extract": "Honeywell International Inc. was an American publicly traded, multinational automation corporation headquartered in Charlotte, North Carolina. It primarily operated in three areas of business: building automation, industrial automation, and energy and sustainability solutions (ESS). Honeywell also operated Sandia National Laboratories under contract with the U.S. Department of Energy. Honeywell was a Fortune 500 company, ranked 115th in 2023. In 2025, the corporation had a global workforce of approximately 101,000 employees. In 2025, its chairman and chief executive officer was Vimal Kapur.",
+  "description": "Defunct American multinational industrial automation company",
+  "url": "https://en.wikipedia.org/wiki/Honeywell",
+  "ts": 1797616316.8034575
+ },
+ "INTC": {
+  "title": "Intel",
+  "extract": "Intel Corporation is an American multinational technology company headquartered in Santa Clara, California. It designs, manufactures, and sells computer components such as central processing units (CPUs) and related products for business and consumer markets. Intel was the world's third-largest semiconductor chip manufacturer by revenue in 2024 and has been included in the Fortune 500 list of the largest United States corporations by revenue since 2007. It was one of the first companies listed on Nasdaq.",
+  "description": "American technology company",
+  "url": "https://en.wikipedia.org/wiki/Intel",
+  "ts": 1797616316.8034575
+ },
+ "INTU": {
+  "title": "Intuit",
+  "extract": "Intuit Inc. is an American multinational financial technology company that develops financial software and services, including TurboTax and QuickBooks. Founded in 1983, the company is headquartered in Mountain View, California. It went public in 1993 and that year acquired ChipSoft, maker of TurboTax. The company later expanded with the acquisitions of Credit Karma and Mailchimp.",
+  "description": "American financial software company",
+  "url": "https://en.wikipedia.org/wiki/Intuit",
+  "ts": 1797616316.8034575
+ },
+ "ISRG": {
+  "title": "Intuitive_Surgical",
+  "extract": "Intuitive Surgical, Inc. is an American biotechnology company that develops, manufactures, and markets robotic products designed to improve clinical outcomes of patients through minimally invasive surgery, most notably with the da Vinci Surgical System. The company is part of the Nasdaq-100, S&P 100 and S&P 500. As of 31 December 2021, Intuitive Surgical had an installed base of 6,730 da Vinci Surgical Systems, including 4,139 in the U.S., 1,199 in Europe, 1,050 in Asia, and 342 in the rest of the world.",
+  "description": "American biotechnology company",
+  "url": "https://en.wikipedia.org/wiki/Intuitive_Surgical",
+  "ts": 1797616316.8034575
+ },
+ "KDP": {
+  "title": "Keurig_Dr_Pepper",
+  "extract": "Keurig Dr Pepper, Inc. is an American drinks conglomerate with dual headquarters in Burlington, Massachusetts, and Frisco, Texas. The company was formed on July 9, 2018, through the merger of Keurig Green Mountain and Dr Pepper Snapple Group.",
+  "description": "American beverage company",
+  "url": "https://en.wikipedia.org/wiki/Keurig_Dr_Pepper",
+  "ts": 1797616316.8034575
+ },
+ "KLAC": {
+  "title": "KLA_Corporation",
+  "extract": "KLA Corporation is a company based in Milpitas, California that makes wafer fab equipment. It supplies process control and yield management systems for the semiconductor industry and other related nanoelectronics industries. The company's products and services are intended for all phases of wafer, reticle, integrated circuit (IC) and packaging production, from research and development to final volume manufacturing.",
+  "description": "American technology company",
+  "url": "https://en.wikipedia.org/wiki/KLA_Corporation",
+  "ts": 1797616316.8034575
+ },
+ "LITE": {
+  "title": "Lumentum",
+  "extract": "Lumentum Holdings Inc. is an American manufacturer of optical and photonic products. It was created in 2015 as a spinoff from JDSU.",
+  "description": "American technology company",
+  "url": "https://en.wikipedia.org/wiki/Lumentum",
+  "ts": 1797616316.8034575
+ },
+ "MAR": {
+  "title": "Marriott_International",
+  "extract": "Marriott International, Inc. is an American multinational company that operates, franchises, and licenses lodging brands that include hotel, residential, and timeshare properties. The company owns over 37 hotel and timeshare brands, with 9,000 locations and 1,597,380 rooms across its network. Headquartered in Bethesda, Maryland, the company is the successor to the hospitality division of the Marriott Corporation, which was founded by J. Willard Marriott (1900–1985) and his wife Alice Marriott (1907–2000).",
+  "description": "American multinational hospitality company",
+  "url": "https://en.wikipedia.org/wiki/Marriott_International",
+  "ts": 1797616316.8034575
+ },
+ "MRVL": {
+  "title": "Marvell_Technology",
+  "extract": "Marvell Technology, Inc. is an American company, headquartered in Santa Clara, California, which develops and produces semiconductors and related technology. Founded in 1995, the company had close to 7,500 employees as of 2026, with over 10,000 patents worldwide, and an annual revenue of $8.2 billion for fiscal 2026.",
+  "description": "American semiconductor company",
+  "url": "https://en.wikipedia.org/wiki/Marvell_Technology",
+  "ts": 1797616316.8034575
+ },
+ "MELI": {
+  "title": "Mercado_Libre",
+  "extract": "MercadoLibre, Inc., known as Mercado Livre in Brazil, literally meaning \"free market\" in both languages, is a company of Argentine origin headquartered in Montevideo, Uruguay and incorporated in Delaware in the United States that operates online marketplaces dedicated to e-commerce and online auctions. As of 2016, MercadoLibre had 174.2 million users in Latin America, making it the region's most popular e-commerce site by number of visitors.",
+  "description": "Argentine e-commerce company",
+  "url": "https://en.wikipedia.org/wiki/MercadoLibre",
+  "ts": 1797616316.8034575
+ },
+ "MCHP": {
+  "title": "Microchip_Technology",
+  "extract": "Microchip Technology Incorporated is an American publicly traded semiconductor corporation that manufactures microcontrollers, microprocessors, integrated circuits, and flash memory.",
+  "description": "American integrated circuit company",
+  "url": "https://en.wikipedia.org/wiki/Microchip_Technology",
+  "ts": 1797616316.8034575
+ },
+ "MU": {
+  "title": "Micron_Technology",
+  "extract": "Micron Technology, Inc. is an American multinational semiconductor company that manufactures computer memory and computer data storage products, including dynamic random-access memory (DRAM), flash memory, High Bandwidth Memory (HBM), and solid-state drives (SSDs). Founded in 1978 in Boise, Idaho, Micron is the only major American computer memory manufacturer. It is one of the \"Big Three\" computer memory manufacturers, along with the South Korean companies Samsung Electronics and SK Hynix.",
+  "description": "American computer memory manufacturer",
+  "url": "https://en.wikipedia.org/wiki/Micron_Technology",
+  "ts": 1797616316.8034575
+ },
+ "MRNA": {
+  "title": "Moderna",
+  "extract": "Moderna, Inc. is an American pharmaceutical and biotechnology company based in Cambridge, Massachusetts, that focuses on RNA therapeutics, primarily mRNA vaccines. These vaccines use a copy of a molecule called messenger RNA (mRNA) to carry instructions for proteins to produce an immune response. The company's name is derived from the terms \"modified\", \"RNA\", and \"modern\".",
+  "description": "American biotechnology company (founded 2010)",
+  "url": "https://en.wikipedia.org/wiki/Moderna",
+  "ts": 1797616316.8034575
+ },
+ "MDLZ": {
+  "title": "Mondelez_International",
+  "extract": "Mondelez International, Inc. is an American multinational confectionery, food, holding, beverage, and snack food company based in Chicago. Mondelez has an annual revenue of about $38.5 billion and operates in approximately 160 countries. It ranked No. 108 in the 2021 Fortune 500 list of the largest United States corporations by total revenue.",
+  "description": "American multinational food and beverage corporation",
+  "url": "https://en.wikipedia.org/wiki/Mondelez_International",
+  "ts": 1797616316.8034575
+ },
+ "MPWR": {
+  "title": "Monolithic_Power_Systems",
+  "extract": "Monolithic Power Systems, Inc. is an American, publicly traded company headquartered in West Palm Beach, Florida. It operates in more than 15 locations worldwide.",
+  "description": "U.S. information technology company",
+  "url": "https://en.wikipedia.org/wiki/Monolithic_Power_Systems",
+  "ts": 1797616316.8034575
+ },
+ "MNST": {
+  "title": "Monster_Beverage",
+  "extract": "Monster Beverage Corporation is an American beverage company that manufactures energy drinks including Monster Energy, Relentless, Reign and Burn. The company was originally founded as Hansen's in 1935 in Southern California, originally selling juice products. The company renamed itself as Monster Beverage in 2012.",
+  "description": "American beverage company",
+  "url": "https://en.wikipedia.org/wiki/Monster_Beverage",
+  "ts": 1797616316.8034575
+ },
+ "NBIS": {
+  "title": "Nebius_Group",
+  "extract": "Nebius Group N.V., headquartered in Amsterdam, is a neocloud company that provides artificial intelligence infrastructure. It is headquartered in Amsterdam, Netherlands with offices in Israel and the United States.",
+  "description": "Dutch technology company",
+  "url": "https://en.wikipedia.org/wiki/Nebius_Group",
+  "ts": 1797616316.8034575
+ },
+ "NFLX": {
+  "title": "Netflix,_Inc.",
+  "extract": "Netflix, Inc. is an American media company founded on August 29, 1997, by Reed Hastings and Marc Randolph in Scotts Valley, California, and currently based in Los Gatos, California, with production offices and stages at the Los Angeles–based Hollywood studios and the Albuquerque Studios. It owns and operates an eponymous over-the-top subscription video on-demand service, which showcases acquired and original programming as well as third-party content licensed from other production companies and distributors. Netflix is also the first streaming media company to be a member of the Motion Picture Association.",
+  "description": "American media company",
+  "url": "https://en.wikipedia.org/wiki/Netflix%2C_Inc.",
+  "ts": 1797616316.8034575
+ },
+ "NXPI": {
+  "title": "NXP_Semiconductors",
+  "extract": "NXP Semiconductors N.V. is a Dutch multinational semiconductor manufacturing and design company with headquarters in Eindhoven, Netherlands. It is the second-largest European semiconductor design and manufacturing company by market capitalization as of 2024. The company employs approximately 34,000 people in more than 30 countries and it reported revenues of $12.61 billion in 2024. The company's name is an abbreviation of Next eXPerience. NXP customers include Apple, Dell, Ericsson and Samsung.",
+  "description": "Dutch semiconductor manufacturer",
+  "url": "https://en.wikipedia.org/wiki/NXP_Semiconductors",
+  "ts": 1797616316.8034575
+ },
+ "ORLY": {
+  "title": "O'Reilly_Automotive",
+  "extract": "O'Reilly Automotive, Inc., doing business as O'Reilly Auto Parts, is an American automotive part retailer that provides automotive parts, tools, supplies, equipment, and accessories to professional service providers and do-it-yourself customers. Founded in 1957 by the O'Reilly family, O'Reilly Auto Parts operates more than 6,400 stores in 48 states, Puerto Rico, Mexico, and Canada.",
+  "description": "American automotive parts company",
+  "url": "https://en.wikipedia.org/wiki/O'Reilly_Auto_Parts",
+  "ts": 1797616316.8034575
+ },
+ "ODFL": {
+  "title": "Old_Dominion_Freight_Line",
+  "extract": "Old Dominion Freight Line, Inc. (ODFL) is an American regional, inter-regional and national less than truckload shipping (LTL) company. In addition to its core LTL services, the company offers expedited, logistics and household moving services.",
+  "description": "American transportation company",
+  "url": "https://en.wikipedia.org/wiki/Old_Dominion_Freight_Line",
+  "ts": 1797616316.8034575
+ },
+ "PCAR": {
+  "title": "Paccar",
+  "extract": "Paccar Inc. is an American company that manufactures heavy-duty trucks. It operates subsidiaries including Kenworth, Peterbilt, and DAF Trucks. Headquartered in Bellevue, Washington, PACCAR also provides financial services and industrial parts. Its stock is listed on the Nasdaq and is part of the S&P 500 index.",
+  "description": "American commercial vehicles and heavy equipment manufacturing company",
+  "url": "https://en.wikipedia.org/wiki/Paccar",
+  "ts": 1797616316.8034575
+ },
+ "PLTR": {
+  "title": "Palantir_Technologies",
+  "extract": "Palantir Technologies Inc. is an American publicly traded company that develops data integration and analytics software. Palantir is headquartered in Miami, Florida. It was founded in Palo Alto, California in 2003 by Peter Thiel, Alex Karp, Stephen Cohen, Joe Lonsdale, and Nathan Gettings.",
+  "description": "US-based software and services company",
+  "url": "https://en.wikipedia.org/wiki/Palantir",
+  "ts": 1797616316.8034575
+ },
+ "PANW": {
+  "title": "Palo_Alto_Networks",
+  "extract": "Palo Alto Networks, Inc. is an American multinational cybersecurity company with headquarters in Santa Clara, California. The core product is a platform that includes advanced firewalls and cloud-based offerings that extend those firewalls to cover other aspects of security. The company serves over 70,000 organizations in over 150 countries, including 85 of the Fortune 100. It is home to the Unit 42 threat research team and hosts the Ignite cybersecurity conference. It is a partner organization of the World Economic Forum.",
+  "description": "American technology company",
+  "url": "https://en.wikipedia.org/wiki/Palo_Alto_Networks",
+  "ts": 1797616316.8034575
+ },
+ "PAYX": {
+  "title": "Paychex",
+  "extract": "Paychex, Inc. is an American company that provides human resources, payroll, and employee benefits outsourcing services for small- to medium-sized businesses. Founded in 1971 and headquartered in Rochester, New York, the company has more than 100 offices serving approximately 800,000 payroll clients in the U.S. and Europe. Paychex is ranked 681st on the Fortune 500 list of largest corporations by revenue.",
+  "description": "American payment technology company",
+  "url": "https://en.wikipedia.org/wiki/Paychex",
+  "ts": 1797616316.8034575
+ },
+ "PYPL": {
+  "title": "PayPal",
+  "extract": "PayPal Holdings, Inc. is an American multinational financial technology company operating an online payments system in the majority of countries that support online money transfers; it serves as an electronic alternative to traditional paper methods such as checks and money orders. The company operates as a payment processor for online vendors, auction sites and many other commercial and company users, which involve a fee.",
+  "description": "American multinational financial technology company",
+  "url": "https://en.wikipedia.org/wiki/PayPal",
+  "ts": 1797616316.8034575
+ },
+ "PEP": {
+  "title": "PepsiCo",
+  "extract": "PepsiCo, Inc. is an American multinational food and beverage corporation headquartered in Harrison, New York, in the hamlet of Purchase. PepsiCo's business encompasses all aspects of the food and beverage market. It oversees the manufacturing, distribution, and marketing of its products. PepsiCo was formed in 1965 with the merger of the Pepsi-Cola Company and Frito-Lay, Inc., PepsiCo has since expanded from its namesake product Pepsi to a diversified range of food and beverage brands. Significant acquisitions include Tropicana Products in 1998, the Quaker Oats Company in 2001, which added the Gatorade brand to the Pepsi portfolio, and Pioneer Foods in 2020 for US$1.7 billion.",
+  "description": "American multinational food and beverage corporation",
+  "url": "https://en.wikipedia.org/wiki/PepsiCo",
+  "ts": 1797616316.8034575
+ },
+ "QCOM": {
+  "title": "Qualcomm",
+  "extract": "Qualcomm Incorporated is an American multinational technology corporation headquartered in San Diego, California. The company develops and designs technologies for global communications and computing, including next-generation mobile networks, smart devices, and semiconductors — such as mobile processors and artificial intelligence chips. The company holds essential patents for global mobile communication standards including 5G, 4G, CDMA2000, TD-SCDMA and WCDMA.",
+  "description": "American semiconductor company",
+  "url": "https://en.wikipedia.org/wiki/Qualcomm",
+  "ts": 1797616316.8034575
+ },
+ "REGN": {
+  "title": "Regeneron_Pharmaceuticals",
+  "extract": "Regeneron Pharmaceuticals, Inc. is an American biotechnology company headquartered in Westchester County, New York. The company was founded in 1988. Originally focused on neurotrophic factors and their regenerative capabilities, giving rise to its present name; the company has since expanded operations into the study of both cytokine and tyrosine kinase receptors, which gave rise to their first product, which is a VEGF-trap.",
+  "description": "American biotechnology company",
+  "url": "https://en.wikipedia.org/wiki/Regeneron_Pharmaceuticals",
+  "ts": 1797616316.8034575
+ },
+ "RKLB": {
+  "title": "Rocket_Lab",
+  "extract": "Rocket Lab Corporation is a publicly traded aerospace manufacturer and launch service provider. Its Electron orbital rocket launches small satellites, and has successfully completed over 100 missions as of November 2026, making it the fastest commercially developed rocket to reach the milestone. It is the most prolific small-lift launch vehicle in operation globally. A suborbital variant of Electron, called HASTE, was developed as a testbed to advance hypersonic technology development, while the next-generation reusable Neutron medium-lift launch vehicle is in development to support constellation deployment, interplanetary missions, and human spaceflight. The company is a supplier of satellite components such as star trackers, reaction wheels, solar panels, electric propulsion systems, software-defined radios, composite structures, separation systems, and electro-optical and infrared (EO/IR) sensors, as well as flight and ground software. The company also manufactures satellite buses and complete spacecraft as part of its strategy to become a vertically integrated, end-to-end space company.",
+  "description": "American public spaceflight company",
+  "url": "https://en.wikipedia.org/wiki/Rocket_Lab",
+  "ts": 1797616316.8034575
+ },
+ "ROP": {
+  "title": "Roper_Technologies",
+  "extract": "Roper Technologies, Inc. is a holding company that owns companies in the technology sector.",
+  "description": "American diversified industrial company",
+  "url": "https://en.wikipedia.org/wiki/Roper_Technologies",
+  "ts": 1797616316.8034575
+ },
+ "ROST": {
+  "title": "Ross_Stores",
+  "extract": "Ross Stores, Inc., operating under the brand name Ross Dress for Less, is an American chain of discount department stores headquartered in Dublin, California. It is the 2nd largest off-price retailer in the U.S.; as of July 2024, Ross operates 1,795 stores in 43 U.S. states, Washington, D.C. Puerto Rico and Guam, covering much of the country, but with no presence in Alaska. The company also operates DD's Discounts, a discount department store chain with over 353 locations across the United States, most of which are located in Sun Belt states.",
+  "description": "American discount department store chain",
+  "url": "https://en.wikipedia.org/wiki/Ross_Stores",
+  "ts": 1797616316.8034575
+ },
+ "SNDK": {
+  "title": "Sandisk",
+  "extract": "Sandisk Corporation is an American multinational computer semiconductor company based in Milpitas, California.",
+  "description": "American digital storage corporation",
+  "url": "https://en.wikipedia.org/wiki/Sandisk",
+  "ts": 1797616316.8034575
+ },
+ "STX": {
+  "title": "Seagate_Technology",
+  "extract": "Seagate Technology Holdings plc is an multinational data storage company with its headquarters in the United States. It was incorporated in 1978 as Shugart Technology and commenced business in 1979. Since 2010, the company has been incorporated in Dublin, Ireland, with operational headquarters in Fremont, California, United States.",
+  "description": "American data storage company",
+  "url": "https://en.wikipedia.org/wiki/Seagate_Technology",
+  "ts": 1797616316.8034575
+ },
+ "SBUX": {
+  "title": "Starbucks",
+  "extract": "Starbucks Corporation is an American multinational chain of coffeehouses and roastery reserves headquartered in Seattle, Washington. It was founded in 1971 by Jerry Baldwin, Zev Siegl, and Gordon Bowker at Seattle's Pike Place Market initially as a coffee bean wholesaler. Starbucks was converted into a coffee shop serving espresso-based drinks under the ownership of Howard Schultz, who was chief executive officer from 1986 to 2000 and led the aggressive expansion of the franchise across the West Coast of the United States.",
+  "description": "American multinational coffeehouse chain",
+  "url": "https://en.wikipedia.org/wiki/Starbucks",
+  "ts": 1797616316.8034575
+ },
+ "TMUS": {
+  "title": "T-Mobile_US",
+  "extract": "T-Mobile US, Inc. is an American wireless network operator headquartered in Bellevue, Washington. Its majority shareholder and namesake is the German telecommunications company Deutsche Telekom. T-Mobile is the second largest wireless carrier in the United States, with 140 million subscribers as of September 30, 2025.",
+  "description": "American telecommunications company",
+  "url": "https://en.wikipedia.org/wiki/T-Mobile_US",
+  "ts": 1797616316.8034575
+ },
+ "TTWO": {
+  "title": "Take-Two_Interactive",
+  "extract": "Take-Two Interactive Software, Inc. is an American video game holding company based in New York City co-founded by Ryan Brant and Mark E. Seremet in September 1993.",
+  "description": "American video game holding company",
+  "url": "https://en.wikipedia.org/wiki/Take-Two_Interactive",
+  "ts": 1797616316.8034575
+ },
+ "TER": {
+  "title": "Teradyne",
+  "extract": "Teradyne, Inc. is an American automatic test equipment (ATE) designer and manufacturer based in North Reading, Massachusetts. Its high-profile customers include Samsung, Qualcomm, Intel, Analog Devices, Texas Instruments and IBM.",
+  "description": "American technology company",
+  "url": "https://en.wikipedia.org/wiki/Teradyne",
+  "ts": 1797616316.8034575
+ },
+ "TXN": {
+  "title": "Texas_Instruments",
+  "extract": "Texas Instruments Incorporated (TI) is an American multinational semiconductor company headquartered in Dallas, Texas, United States. It was one of the top 10 semiconductor companies worldwide based on sales volume in 2015. The company's focus is on developing analog chips and embedded processors, which account for more than 80% of its revenue. TI also produces digital light processing (DLP) technology and education technology products including calculators, microcontrollers, and multi-core processors.",
+  "description": "American semiconductor designer and manufacturer",
+  "url": "https://en.wikipedia.org/wiki/Texas_Instruments",
+  "ts": 1797616316.8034575
+ },
+ "VRTX": {
+  "title": "Vertex_Pharmaceuticals",
+  "extract": "Vertex Pharmaceuticals Incorporated is an American biopharmaceutical company based in Boston, Massachusetts. It was one of the first biotech firms to use an explicit strategy of rational drug design rather than combinatorial chemistry. It maintains headquarters in Boston, Massachusetts, and three research facilities, in San Diego, California, and Milton Park, Oxfordshire, England.",
+  "description": "American pharmaceutical company",
+  "url": "https://en.wikipedia.org/wiki/Vertex_Pharmaceuticals",
+  "ts": 1797616316.8034575
+ },
+ "WMT": {
+  "title": "Walmart",
+  "extract": "Walmart Inc. is an American multinational omnichannel retail corporation that operates a chain of hypermarkets, discount department stores, grocery stores, pharmacies, gas stations, and e-commerce platforms in the United States and 19 other countries. It is headquartered in Bentonville, Arkansas. The company was founded in 1962 by brothers Sam Walton and James \"Bud\" Walton in nearby Rogers, Arkansas. It also owns and operates Sam's Club retail warehouses.",
+  "description": "American multinational retail corporation",
+  "url": "https://en.wikipedia.org/wiki/Walmart",
+  "ts": 1797616316.8034575
+ },
+ "WDC": {
+  "title": "Western_Digital",
+  "extract": "Western Digital Corporation, doing business as WD, is an American data storage company headquartered in San Jose, California. Established in 1970, the company is one of the world's largest manufacturers of hard disk drives (HDDs).",
+  "description": "American data storage company",
+  "url": "https://en.wikipedia.org/wiki/Western_Digital",
+  "ts": 1797616316.8034575
+ },
+ "WDAY": {
+  "title": "Workday,_Inc.",
+  "extract": "Workday, Inc., is an American cloud-based provider of financial management, human capital management, and student information system software. The company was founded by former PeopleSoft executives David Duffield and Aneel Bhusri following Oracle's acquisition of that company in 2005.",
+  "description": "American financial and corporate software company",
+  "url": "https://en.wikipedia.org/wiki/Workday%2C_Inc.",
+  "ts": 1797616316.8034575
+ },
+ "FANG": {
+  "title": "Diamondback_Energy",
+  "extract": "Diamondback Energy, headquartered in Midland, Texas, is an American company engaged in hydrocarbon exploration in the Permian Basin.",
+  "description": "U.S. energy company",
+  "url": "https://en.wikipedia.org/wiki/Diamondback_Energy",
+  "ts": 1797617317.8517735
+ },
+ "EXC": {
+  "title": "Exelon",
+  "extract": "Exelon Corporation is an American public utility headquartered in Chicago, and incorporated in Pennsylvania. Exelon is the largest electric parent company in the United States by revenue and is the largest regulated electric utility in the United States with approximately 10 million customers. The company is ranked 187th on the Fortune 500.",
+  "description": "American utility company",
+  "url": "https://en.wikipedia.org/wiki/Exelon",
+  "ts": 1797617317.8517735
+ },
+ "FAST": {
+  "title": "Fastenal",
+  "extract": "Fastenal Company is an American publicly traded company based in Winona, Minnesota, founded in 1967. Fastenal is a major distributor of industrial and construction supplies, and the largest fastener distributor in North America. Fastenal provides supply chain solutions including bin stock, vending machines, inventory management, and logistics services. Fastenal placed 479 in the 2021 Fortune 500 based on its 2020 revenues, and its stock is a component of the Nasdaq 100 and S&P 500 stock market indices. Fastenal had 3,334 in-market locations as of March 2023.",
+  "description": "American industrial supply company",
+  "url": "https://en.wikipedia.org/wiki/Fastenal",
+  "ts": 1797617317.8517735
+ },
+ "FTNT": {
+  "title": "Fortinet",
+  "extract": "Fortinet, Inc. is an American cybersecurity company headquartered in Sunnyvale, California. It develops and sells security products including firewalls, endpoint security and intrusion detection systems. Fortinet has offices in the US, Canada, and UK.",
+  "description": "American network security corporation",
+  "url": "https://en.wikipedia.org/wiki/Fortinet",
+  "ts": 1797617317.8517735
+ },
+ "IDXX": {
+  "title": "Idexx_Laboratories",
+  "extract": "IDEXX Laboratories, Inc. is an American multinational corporation engaged in the development, manufacture, and distribution of products and services for the companion animal veterinary, livestock and poultry, water testing, and dairy markets. Incorporated in 1983 by David Evans Shaw, the company is headquartered in Westbrook, Maine, and in Hoofddorp, Netherlands for its EMEA divisions. IDEXX offers products to customers in over 175 countries around the world and employs about 11,000 people in full-and part-time positions.",
+  "description": "American multinational corporation",
+  "url": "https://en.wikipedia.org/wiki/Idexx_Laboratories",
+  "ts": 1797617317.8517735
+ },
+ "LRCX": {
+  "title": "Lam_Research",
+  "extract": "Lam Research Corporation is an American supplier of wafer-fabrication equipment and related services to the semiconductor industry. Its products are used primarily in front-end wafer processing, which involves the steps that create the active components of semiconductor devices and their wiring (interconnects). The company also builds equipment for back-end wafer-level packaging (WLP) and for related manufacturing markets such as for microelectromechanical systems (MEMS).",
+  "description": "American semiconductor equipment company",
+  "url": "https://en.wikipedia.org/wiki/Lam_Research",
+  "ts": 1797617317.8517735
+ },
+ "LIN": {
+  "title": "Linde_plc",
+  "extract": "Linde is a global multinational chemical company and the world's largest industrial gas supplier by market share and revenue. Founded by German scientist and engineer Carl von Linde in 1879 in Wiesbaden, Germany, the company is now headquartered in Woking, United Kingdom, and registered in Ireland as Linde plc. Linde plc was formed in 2018 through the merger of Linde AG and Praxair, which was founded in 1907 in the United States as Linde Air Products Company.",
+  "description": "Largest global industrial gas producer",
+  "url": "https://en.wikipedia.org/wiki/Linde_plc",
+  "ts": 1797617317.8517735
+ },
+ "SNPS": {
+  "title": "Synopsys",
+  "extract": "Synopsys, Inc. is an American multinational electronic design automation (EDA) company headquartered in Sunnyvale, California, that focuses on design and verification of silicon chips, electronic system-level design and verification, and reusable components. Synopsys supplies tools and services to the semiconductor design and manufacturing industry. Products include tools for implementation of digital and analog circuits, simulators, and debugging environments that assist in the design of chips and computer systems. In 2024, Synopsys was listed as the 12th largest software company in the world.",
+  "description": "American software company",
+  "url": "https://en.wikipedia.org/wiki/Synopsys",
+  "ts": 1797617317.8517735
+ },
+ "XEL": {
+  "title": "Xcel_Energy",
+  "extract": "Xcel Energy Inc. is a U.S. regulated electric utility and natural gas delivery company based in Minneapolis, Minnesota, serving approximately 3.9 million electricity customers and 2.2 million natural gas customers across parts of eight states as of mid-2025. It consists of four operating subsidiaries: Northern States Power-Minnesota, Northern States Power-Wisconsin, Public Service Company of Colorado, and Southwestern Public Service Co.",
+  "description": "American utility company",
+  "url": "https://en.wikipedia.org/wiki/Xcel_Energy",
+  "ts": 1797617317.8517735
+ }
+}

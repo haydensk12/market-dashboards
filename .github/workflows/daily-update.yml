@@ -48,6 +48,14 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}   # SEC requires a contact in every request; kept as a secret
         run: python -u pipeline/ai_debt_health.py --no-excel
 
+      - name: Run Nasdaq-100 DCF pipeline
+        timeout-minutes: 30
+        continue-on-error: true   # a problem here must not block the other dashboards
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -u pipeline/nasdaq_dcf.py --no-excel
+
       - name: Commit refreshed data
         run: |
           git config user.name "github-actions[bot]"

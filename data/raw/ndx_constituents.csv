@@ -1,0 +1,102 @@
+ticker,company,icb_industry,icb_subsector,wiki
+ADBE,Adobe Inc.,Technology,Software,Adobe_Inc.
+AMD,Advanced Micro Devices,Technology,Semiconductors,AMD
+ABNB,Airbnb,Consumer Discretionary,Diversified Commercial Services,Airbnb
+ALNY,Alnylam Pharmaceuticals,Health Care,Biotechnology,Alnylam_Pharmaceuticals
+GOOGL,Alphabet Inc. (Class A),Technology,Software,Alphabet_Inc.
+GOOG,Alphabet Inc. (Class C),Technology,Software,Alphabet_Inc.
+AMZN,Amazon,Consumer Discretionary,Catalog/Specialty Distribution,Amazon_(company)
+AEP,American Electric Power,Utilities,Electric Utilities,American_Electric_Power
+AMGN,Amgen,Health Care,Biotechnology,Amgen
+ADI,Analog Devices,Technology,Semiconductors,Analog_Devices
+AAPL,Apple Inc.,Technology,Computer Hardware,Apple_Inc.
+AMAT,Applied Materials,Technology,Semiconductors,Applied_Materials
+APP,AppLovin,Technology,Software,AppLovin
+ARM,Arm Holdings,Technology,Semiconductors,Arm_Holdings
+ASML,ASML Holding,Technology,Industrial Machinery,ASML_Holding
+ALAB,Astera Labs,Technology,Semiconductors,Astera_Labs
+ADSK,Autodesk,Technology,Software,Autodesk
+ADP,Automatic Data Processing,Industrials,Diversified Commercial Services,ADP_(company)
+AXON,Axon Enterprise,Industrials,Ordnance & Accessories,Axon_Enterprise
+BKR,Baker Hughes,Energy,Oil Equipment & Services,Baker_Hughes
+BKNG,Booking Holdings,Consumer Discretionary,Transportation Services,Booking_Holdings
+AVGO,Broadcom,Technology,Semiconductors,Broadcom
+CDNS,Cadence Design Systems,Technology,Software,Cadence_Design_Systems
+CTAS,Cintas,Industrials,Garments & Clothing,Cintas
+CSCO,Cisco,Telecommunications,Computer Communications Equipment,Cisco
+CCEP,Coca-Cola Europacific Partners,Consumer Staples,Soft Drinks,Coca-Cola_Europacific_Partners
+CMCSA,Comcast,Telecommunications,Cable & Other Pay Television Services,Comcast
+CEG,Constellation Energy,Utilities,Electric Utilities,Constellation_Energy
+CPRT,Copart,Consumer Discretionary,Retail,Copart
+CRWV,CoreWeave,Technology,Computer Services,CoreWeave
+COST,Costco,Consumer Discretionary,Department/Specialty Retail Stores,Costco
+CRWD,CrowdStrike,Technology,Software,CrowdStrike
+CSX,CSX Corporation,Industrials,Railroads,CSX_Corporation
+DDOG,Datadog,Technology,Software,Datadog
+DXCM,DexCom,Health Care,Medical/Dental Instruments,DexCom
+FANG,Diamondback Energy,Energy,Oil & Gas Production,Diamondback_Energy
+DASH,DoorDash,Technology,Software,DoorDash
+EXC,Exelon,Utilities,Power Generation,Exelon
+FAST,Fastenal,Industrials,Construction & Materials,Fastenal
+FER,Ferrovial,Industrials,"Military, Government, Technical",Ferrovial
+FTNT,Fortinet,Technology,Computer Peripheral Equipment,Fortinet
+GEHC,GE HealthCare,Health Care,Medical Electronics,GE_HealthCare
+GILD,Gilead Sciences,Health Care,Biotechnology,Gilead_Sciences
+HONA,Honeywell Aerospace,Industrials,Aerospace,Honeywell_Aerospace
+HON,Honeywell Technologies,Industrials,Diversified Industrials,Honeywell
+IDXX,Idexx Laboratories,Health Care,Biotechnology,Idexx_Laboratories
+INTC,Intel,Technology,Semiconductors,Intel
+INTU,Intuit,Technology,Computer Software,Intuit
+ISRG,Intuitive Surgical,Health Care,Industrial Specialties,Intuitive_Surgical
+KDP,Keurig Dr Pepper,Consumer Staples,Soft Drinks,Keurig_Dr_Pepper
+KLAC,KLA Corporation,Technology,Electronic Components,KLA_Corporation
+LRCX,Lam Research,Technology,Industrial Machinery,Lam_Research
+LIN,Linde plc,Basic Materials,Major Chemicals,Linde_plc
+LITE,Lumentum,Technology,Communication Equipment,Lumentum
+MAR,Marriott International,Consumer Discretionary,Hotels/Resorts,Marriott_International
+MRVL,Marvell Technology,Technology,Semiconductors,Marvell_Technology
+MELI,Mercado Libre,Consumer Discretionary,Catalog/Specialty Distribution,Mercado_Libre
+META,Meta Platforms,Technology,Software,Meta_Platforms
+MCHP,Microchip Technology,Technology,Semiconductors,Microchip_Technology
+MU,Micron Technology,Technology,Semiconductors,Micron_Technology
+MSFT,Microsoft,Technology,Software,Microsoft
+MSTR,MicroStrategy,Technology,Software,MicroStrategy
+MRNA,Moderna,Health Care,Biotechnology,Moderna
+MDLZ,Mondelez International,Consumer Staples,Packaged Foods,Mondelez_International
+MPWR,Monolithic Power Systems,Technology,Semiconductors,Monolithic_Power_Systems
+MNST,Monster Beverage,Consumer Staples,Soft Drinks,Monster_Beverage
+NBIS,Nebius Group,Technology,Computer Services,Nebius_Group
+NFLX,"Netflix, Inc.",Consumer Discretionary,Consumer Electronics,"Netflix,_Inc."
+NVDA,Nvidia,Technology,Semiconductors,Nvidia
+NXPI,NXP Semiconductors,Technology,Semiconductors,NXP_Semiconductors
+ORLY,O'Reilly Automotive,Consumer Discretionary,Specialty Retailers,O'Reilly_Automotive
+ODFL,Old Dominion Freight Line,Industrials,Trucking,Old_Dominion_Freight_Line
+PCAR,Paccar,Consumer Discretionary,Motor Vehicles,Paccar
+PLTR,Palantir Technologies,Technology,Software,Palantir_Technologies
+PANW,Palo Alto Networks,Technology,Computer Peripheral Equipment,Palo_Alto_Networks
+PAYX,Paychex,Industrials,Diversified Commercial Services,Paychex
+PYPL,PayPal,Industrials,Diversified Commercial Services,PayPal
+PDD,PDD Holdings,Technology,EDP Services,Pinduoduo
+PEP,PepsiCo,Consumer Staples,Soft Drinks,PepsiCo
+QCOM,Qualcomm,Technology,Semiconductors,Qualcomm
+REGN,Regeneron Pharmaceuticals,Health Care,Biotechnology,Regeneron_Pharmaceuticals
+RKLB,Rocket Lab,Industrials,Aerospace,Rocket_Lab
+ROP,Roper Technologies,Technology,Software,Roper_Technologies
+ROST,Ross Stores,Consumer Discretionary,Clothing/Shoe/Accessory Stores,Ross_Stores
+SNDK,Sandisk,Technology,Electronic Components,Sandisk
+STX,Seagate Technology,Technology,Electronic Components,Seagate_Technology
+SHOP,Shopify,Technology,Software,Shopify
+SPCX,SpaceX,Telecommunications,Telecommunications Services,SpaceX
+SBUX,Starbucks,Consumer Discretionary,Restaurants,Starbucks
+SNPS,Synopsys,Technology,Software,Synopsys
+TMUS,T-Mobile US,Telecommunications,Telecommunications Services,T-Mobile_US
+TTWO,Take-Two Interactive,Consumer Discretionary,Miscellaneous Amusement & Recreation Services,Take-Two_Interactive
+TER,Teradyne,Technology,Semiconductors,Teradyne
+TSLA,"Tesla, Inc.",Consumer Discretionary,Automobiles & Parts,"Tesla,_Inc."
+TXN,Texas Instruments,Technology,Semiconductors,Texas_Instruments
+TRI,Thomson Reuters,Technology,Software,Thomson_Reuters
+VRTX,Vertex Pharmaceuticals,Health Care,Biotechnology,Vertex_Pharmaceuticals
+WMT,Walmart,Consumer Discretionary,Department/Specialty Retail Stores,Walmart
+WDC,Western Digital,Technology,Electronic Components,Western_Digital
+WDAY,"Workday, Inc.",Technology,Software,"Workday,_Inc."
+XEL,Xcel Energy,Utilities,Conventional Electricity,Xcel_Energy

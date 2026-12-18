@@ -13,3 +13,9 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Nasdaq-100 DCF: large re-downloadable caches (SEC company facts, filing indexes, 3-year price panels)
+data/raw/sec/dcf_facts_*
+data/raw/sec/submissions_*.json
+data/raw/dcf_close.csv
+data/raw/dcf_adjclose.csv

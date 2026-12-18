@@ -41,6 +41,12 @@
           <div class="preview" id="ai-preview"><span class="num">--</span></div>
           <span class="open-link">Open dashboard &rarr;</span>
         </a>
+        <a class="card dash-card" href="dashboards/nasdaq-100-dcf.html">
+          <div class="dash-top"><span class="chip live-chip"><span class="live-dot" aria-hidden="true"></span>Live</span><span class="muted dash-date" id="dcf-date"></span></div>
+          <h3>Nasdaq-100 DCF Valuations</h3>
+          <div class="preview" id="dcf-preview"><span class="muted">--</span></div>
+          <span class="open-link">Open dashboard &rarr;</span>
+        </a>
         <div class="card dash-card soon" aria-disabled="true">
           <div class="dash-top"><span class="chip">Coming soon</span></div>
           <h3>Company Overview</h3>
@@ -88,6 +94,7 @@
   <script src="assets/js/charts.js"></script>
   <script src="data/fixed_income_sentiment.js"></script>
   <script src="data/ai_debt_health.js"></script>
+  <script src="data/nasdaq_dcf.js"></script>
   <script>
     MD.initThemeToggle();
     document.getElementById("yr").textContent = new Date().getFullYear();
@@ -105,6 +112,15 @@
       document.getElementById("ai-date").textContent = MD.fmtDate(d.as_of, "long");
       el.innerHTML = `<span class="num">${MD.fmtNum(t.composite, 0)}</span><span class="preview-rating">${MD.esc(t.rating)}</span>`;
       el.insertAdjacentHTML("afterend", MD.meterHTML(t.composite, "All AI composite score"));
+    })();
+    (function () {
+      const d = window.NDX_DCF, el = document.getElementById("dcf-preview");
+      if (!d || !d.ranking || !d.ranking.under.length) { el.innerHTML = '<span class="muted">Data unavailable</span>'; return; }
+      document.getElementById("dcf-date").textContent = MD.fmtDate(d.as_of, "long");
+      const by = Object.fromEntries(d.companies.map((c) => [c.ticker, c]));
+      const up = (t) => { const v = by[t].upside; return `${v > 0 ? "+" : "\u2212"}${Math.abs(v * 100).toFixed(0)}%`; };
+      el.innerHTML = `<p class="muted dash-line" style="margin:0">Most undervalued: <b>${d.ranking.under.map((t) => `${MD.esc(t)} ${up(t)}`).join(", ")}</b><br>` +
+        `Most overvalued: <b>${d.ranking.over.map((t) => `${MD.esc(t)} ${up(t)}`).join(", ")}</b></p>`;
     })();
   </script>
 </body>
