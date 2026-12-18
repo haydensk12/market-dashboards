@@ -93,7 +93,7 @@
     gLand.appendChild(p);
     pathById[c.id] = p;
   }
-  const boxById = Object.fromEntries(M.countries.map((c) => [c.id, c.box]));
+  const boxById = Object.fromEntries(M.countries.map((c) => [c.id, c.frame || c.box]));   // landmass + adjacent islands
 
   // ---- viewBox handling
   let vb = { x: 0, y: 0, w: M.w, h: M.h }, anim = null;
@@ -149,14 +149,17 @@
     return worldBox();
   }
   function countryBox(c) {
+    // Fill the map with the country (main landmass + adjacent big islands), stretched to keep every wine-region pin
+    // in view (Tasmania, New Zealand’s North Island…). Small margin; only tiny countries are capped.
     const b = boxById[c.id] ? [...boxById[c.id]] : [Infinity, Infinity, -Infinity, -Infinity];
-    // Keep the main landmass but make sure every region pin is in view (Madeira, Tasmania, Santorini…)
-    const xs = c.regions.map((r) => r.x), ys = c.regions.map((r) => r.y);
-    const big = (b[2] - b[0]) > 60;   // large countries: frame the wine regions, not the whole landmass
-    const box = big ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
-                    : [Math.min(b[0], ...xs), Math.min(b[1], ...ys), Math.max(b[2], ...xs), Math.max(b[3], ...ys)];
-    if (big && box[2] - box[0] < 40) { const cx = (box[0] + box[2]) / 2; box[0] = cx - 20; box[2] = cx + 20; }
-    return fit(box, big ? 0.22 : 0.12, big ? 8 : 3);
+    // Regions far offshore (Madeira) would shrink the mainland to a sliver: leave them out of the framing.
+    // They stay in the region list, and clicking one zooms to it.
+    const reach = Math.max(b[2] - b[0], b[3] - b[1]) * 0.5;
+    const near = c.regions.filter((r) => !isFinite(b[0]) ||
+      (r.x > b[0] - reach && r.x < b[2] + reach && r.y > b[1] - reach && r.y < b[3] + reach));
+    const xs = near.map((r) => r.x), ys = near.map((r) => r.y);
+    const box = [Math.min(b[0], ...xs), Math.min(b[1], ...ys), Math.max(b[2], ...xs), Math.max(b[3], ...ys)];
+    return fit(box, 0.05, 0.8, 18);
   }
 
   // ---- pins
