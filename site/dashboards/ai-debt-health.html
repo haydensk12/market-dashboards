@@ -152,7 +152,8 @@
           <tr><td>Coverage of neoclouds</td><td>All listed companies, every day</td><td>Only where public bonds trade; often stale</td></tr>
           <tr><td>Spread level</td><td>Modeled: direction is reliable, the exact level is approximate</td><td>Traded: exact for liquid bonds</td></tr>
           <tr><td>Transparency</td><td>Every formula and input is public (code plus workbook)</td><td>Proprietary adjustments</td></tr>
-          <tr><td>Private labs (Anthropic, OpenAI)</td><td>Only through listed partners</td><td>Same gap: no public securities</td></tr>
+          <tr><td>Private labs (OpenAI, xAI)</td><td>Only through listed partners</td><td>Same gap: no public securities</td></tr>
+          <tr><td>New listings (Anthropic, ticker ANT)</td><td>Scored from the stock price once about 3 months of trading builds up, and from SEC financials after its first 10-Q</td><td>Only once it issues public bonds</td></tr>
         </tbody>
       </table>
       <p class="note" style="margin-top:10px">Where traded data is clearly better (exact spreads on a specific bond, CDS levels), this dashboard is a substitute, not
@@ -185,7 +186,8 @@
             <ul>
               <li>Implied spreads are <strong>modeled, not traded</strong>. They follow the direction of real spreads well, but levels can differ; very safe, low-debt companies read close to zero.</li>
               <li>ICE spreads on FRED only go back about three years, so the vs IG and vs HY scores use the normal curve until their history fills in.</li>
-              <li>Anthropic, OpenAI, xAI and other private AI labs have no traded stock or public bonds. They appear only through partners and funders (Amazon and Alphabet for Anthropic; Microsoft and Oracle for OpenAI).</li>
+              <li>Anthropic has traded on Nasdaq as <strong>ANT</strong> since its IPO on November 19, 2026. It is in the universe but stays unscored until it has about three months of trading (63 days, around mid-February 2027) for the volatility-based market score, and until its first quarterly report gives SEC financial data for the balance-sheet score. Until then it carries no weight in the tier averages.</li>
+              <li>OpenAI, xAI and other private AI labs have no traded stock or public bonds. They appear only through partners and funders (Microsoft and Oracle for OpenAI).</li>
               <li>Companies tag debt differently in filings; the pipeline uses a ranked list of line items per company. Off-balance-sheet commitments (leases signed but not yet started, purchase obligations) are not included.</li>
               <li>Neoclouds have short histories as AI businesses: several were bitcoin miners until recently, and CoreWeave listed in 2025.</li>
             </ul>

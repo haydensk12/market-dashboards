@@ -152,7 +152,8 @@ def company_facts(ticker: str, cik: int | None) -> pd.DataFrame:
     if cik is not None:
         try:
             j = _get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json").json()
-            df = pd.DataFrame(_facts_rows(j))
+            # Explicit columns: a newly listed company can have no XBRL facts yet (e.g. only an S-1 on file).
+            df = pd.DataFrame(_facts_rows(j), columns=["item", "concept", "rank", "start", "end", "val", "form", "filed", "fp"])
             df.to_csv(path, index=False, lineterminator="\n")
             _log(f"  SEC facts {ticker}: {len(df)} values")
         except Exception as e:
