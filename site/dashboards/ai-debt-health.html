@@ -53,6 +53,7 @@
       <nav class="nav" aria-label="Main">
         <a href="../index.html#dashboards">Dashboards</a>
         <a href="../index.html#about" class="hide-sm">About</a>
+        <a href="#why" class="hide-sm">Why this method</a>
         <a href="#methodology" class="hide-sm">Methodology</a>
         <button class="theme-toggle" type="button">Dark mode</button>
       </nav>
@@ -113,6 +114,50 @@
       <div class="card-head"><h2 id="co-h">Companies</h2></div>
       <div class="table-scroll" id="co-table"></div>
       <p class="note" id="co-note"></p>
+    </section>
+
+    <section class="section card" id="why" aria-labelledby="why-h">
+      <div class="card-head"><h2 id="why-h">Why model it instead of pulling debt data from Bloomberg?</h2></div>
+      <p style="margin:0 0 8px">The obvious approach would be a Bloomberg terminal: look up each company&rsquo;s bonds, read their spreads
+        and total debt, and chart them. I chose to build the numbers from public sources instead, for these reasons:</p>
+      <ol class="why-list">
+        <li><strong>It can be published and automated.</strong> A Bloomberg seat costs roughly $30,000 a year, and its license does not allow
+          republishing the data on a public website. Its data also can&rsquo;t be pulled by an unattended job like the one that rebuilds this site
+          every weekday. Every input here (SEC EDGAR filings, FRED, Yahoo Finance prices) is free, public and can be redistributed, so the
+          dashboard updates on its own and anyone can check it.</li>
+        <li><strong>The companies that matter most have the thinnest bond markets.</strong> The hyperscalers&rsquo; bonds trade often, but most
+          neoclouds and former bitcoin miners borrow through convertible notes, private credit, GPU-backed loans and project financing that
+          have no public quote, or trade only now and then. Even on a terminal, many of their spreads would be stale or missing. Every company
+          here has a stock that trades every day, so an <em>equity-implied</em> spread gives a daily reading for all of them, measured the same way.</li>
+        <li><strong>Stock prices tend to react first.</strong> Shareholders absorb losses before bondholders, so stock prices usually move first on
+          bad news. A structural model turns that move into a credit signal right away. It doesn&rsquo;t wait for a thinly traded bond to reprice
+          or for a rating agency to act.</li>
+        <li><strong>It is an established method, not a homemade one.</strong> The model is CreditGrades, published in 2002 by RiskMetrics with
+          Deutsche Bank, Goldman Sachs and JPMorgan as a standard way to turn equity into credit spreads. It builds on Merton&rsquo;s (1974) view of a
+          company&rsquo;s stock as an option on its assets. Banks and risk vendors use the same family of models (Moody&rsquo;s KMV, for example) to
+          rate companies that don&rsquo;t have liquid bonds.</li>
+        <li><strong>The debt numbers come from the original source.</strong> Bloomberg&rsquo;s balance-sheet figures are themselves taken from SEC
+          filings and then adjusted by its own rules, which are not public. Reading the filings directly (XBRL data from each 10-Q and 10-K) keeps every number
+          traceable to the line item it came from. It also lets the dashboard count lease liabilities as debt. That matters for data-center-heavy
+          companies, where leases can be larger than bonds: Microsoft&rsquo;s leases are almost three times its financial debt.</li>
+        <li><strong>The balance sheet is checked against the market.</strong> A spread alone says how worried investors are; filings say whether
+          the worry is justified. Pairing a daily market score with a quarterly balance-sheet score (leverage, interest coverage, capex funding,
+          maturities) means neither source decides the result on its own.</li>
+      </ol>
+      <h3 style="margin-top:18px">The trade-off</h3>
+      <table class="why-table">
+        <thead><tr><th></th><th>This dashboard</th><th>Bloomberg bond and CDS data</th></tr></thead>
+        <tbody>
+          <tr><td>Cost and redistribution</td><td>Free; can be published</td><td>About $30k a year; license bars public display</td></tr>
+          <tr><td>Coverage of neoclouds</td><td>All listed companies, every day</td><td>Only where public bonds trade; often stale</td></tr>
+          <tr><td>Spread level</td><td>Modeled: direction is reliable, the exact level is approximate</td><td>Traded: exact for liquid bonds</td></tr>
+          <tr><td>Transparency</td><td>Every formula and input is public (code plus workbook)</td><td>Proprietary adjustments</td></tr>
+          <tr><td>Private labs (Anthropic, OpenAI)</td><td>Only through listed partners</td><td>Same gap: no public securities</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:10px">Where traded data is clearly better (exact spreads on a specific bond, CDS levels), this dashboard is a substitute, not
+        a replacement. It is built to track the <em>direction</em> and <em>relative</em> health of AI credit, which a modeled spread does well, and to do
+        it openly.</p>
     </section>
 
     <section class="section card" id="methodology">
