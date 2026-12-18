@@ -256,14 +256,18 @@
   svg.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     dragging = true; moved = false;
-    start = { x: e.clientX, y: e.clientY, vb: { ...vb } };
-    svg.setPointerCapture(e.pointerId);
+    start = { x: e.clientX, y: e.clientY, vb: { ...vb }, id: e.pointerId };
+    // No pointer capture yet: capturing on press would retarget the click to the <svg>,
+    // so a click on a country or pin would look like a click on the ocean.
   });
   svg.addEventListener("pointermove", (e) => {
     if (!dragging) return;
     const dx = e.clientX - start.x, dy = e.clientY - start.y;
     if (!moved && Math.hypot(dx, dy) < 5) return;
-    if (!moved) { moved = true; svg.classList.add("dragging"); hideTip(); hideLabels(); cancelAnimationFrame(anim); }
+    if (!moved) {
+      moved = true; svg.classList.add("dragging"); hideTip(); hideLabels(); cancelAnimationFrame(anim);
+      try { svg.setPointerCapture(start.id); } catch (_) { /* pointer already gone */ }
+    }
     const u = start.vb.w / svg.getBoundingClientRect().width;
     setVB({ ...start.vb, x: start.vb.x - dx * u, y: start.vb.y - dy * u });
   });
