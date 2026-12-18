@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Coffee Atlas | Hayden Kuhn</title>
+  <meta name="description" content="An interactive world map of coffee: explore origins, regions and beans by light, medium and dark roast, and find the best beans for espresso, pour-over, French press and more.">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#000000">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    /* ---- atlas tokens (light / dark chosen, not flipped). Roast colors: one brown hue, light to dark. */
+    :root {
+      --ocean: #eef2f5; --land: #dcdcdc; --land-line: #ffffff;
+      --origin-land: #c9dcb9; --origin-land-hover: #a6c78f; --origin-land-sel: #b3d09f; --meter-on: #7b4a24;
+      --pin-ring: #ffffff; --halo: #ffffff;
+      --r-light: #d9a25a; --r-medium: #94592b; --r-dark: #4a2a17;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:where(:not([data-theme="light"])) {
+        --ocean: #121417; --land: #2f2f2f; --land-line: #191919;
+        --origin-land: #33452c; --origin-land-hover: #48613c; --origin-land-sel: #3e5535; --meter-on: #c9915c;
+        --pin-ring: #e6ddd3; --halo: #191919;
+        --r-light: #edc68a; --r-medium: #c07a3c; --r-dark: #6e3e22;
+      }
+    }
+    :root[data-theme="dark"] {
+      --ocean: #121417; --land: #2f2f2f; --land-line: #191919;
+      --origin-land: #33452c; --origin-land-hover: #48613c; --origin-land-sel: #3e5535; --meter-on: #c9915c;
+      --pin-ring: #e6ddd3; --halo: #191919;
+      --r-light: #edc68a; --r-medium: #c07a3c; --r-dark: #6e3e22;
+    }
+
+    .page-head { padding: 32px 0 8px; }
+    .page-head p { margin: 0; }
+    .toolbar { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; margin: 14px 0 12px; }
+    .crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; min-height: 32px; }
+    .crumbs a { text-decoration: none; }
+    .crumbs a:hover { text-decoration: underline; }
+    .crumbs .sep { color: var(--text-secondary); }
+    .crumbs .cur { font-weight: 650; }
+    .back-btn, .zoom-btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+      border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+    .back-btn:hover, .zoom-btn:hover { background: var(--surface-2); }
+    .back-btn[hidden] { display: none; }
+    .types { display: flex; gap: 6px; flex-wrap: wrap; }
+    .type-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface-1);
+      color: var(--text-primary); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+    .type-chip[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+    .search { position: relative; margin-left: auto; }
+    .search input { width: 240px; max-width: 70vw; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-1); color: var(--text-primary); font: inherit; font-size: 14px; }
+    .search ul { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; list-style: none; margin: 0; padding: 4px;
+      width: 300px; max-width: 86vw; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+    .search li a { display: flex; justify-content: space-between; gap: 10px; padding: 7px 9px; border-radius: 6px; text-decoration: none; color: var(--text-primary); font-size: 14px; }
+    .search li a:hover, .search li a.on { background: var(--surface-2); }
+    .search li small { color: var(--text-secondary); white-space: nowrap; }
+
+    .atlas { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .atlas { grid-template-columns: 1fr; } .search { margin-left: 0; } }
+    .map-card { padding: 0; overflow: hidden; }
+    .left-col { display: grid; gap: 20px; min-width: 0; }
+
+    /* ---- tasting guide under the map */
+    .guide[hidden] { display: none; }
+    .guide .card-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+    .guide h2 { margin: 0; font-size: 22px; }
+    .mix { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; margin: 12px 0 8px; background: var(--surface-1); }
+    .mix span { display: block; height: 100%; }
+    .mix-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
+    .mix-legend b { color: var(--text-primary); font-weight: 650; }
+    .guide-sum { margin: 14px 0 4px; line-height: 1.55; }
+    .coffee-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+    .wcard { border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-1); }
+    .wcard.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .wcard.off { opacity: .45; }
+    .wcard h4 { margin: 0; font-size: 16px; }
+    .wcard .lbl { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+    .wcard p { margin: 0; font-size: 14px; line-height: 1.5; }
+    .wcard .chips { gap: 5px; }
+    .wcard .aroma { font-size: 12px; padding: 3px 8px; }
+    .mini { display: grid; grid-template-columns: 70px 1fr; gap: 4px 10px; align-items: center; font-size: 12px; color: var(--text-secondary); }
+    .mini .meter i { height: 6px; }
+    .wcard .more { margin-top: auto; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .wcard .more:hover { text-decoration: underline; }
+    .map-wrap { position: relative; background: var(--ocean); touch-action: none; }
+    #map { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 520; cursor: grab; user-select: none; }
+    @media (max-width: 600px) { #map { aspect-ratio: 1000 / 760; } }
+    #map.dragging { cursor: grabbing; }
+    #map path.c { fill: var(--land); stroke: var(--land-line); stroke-width: .35; vector-effect: non-scaling-stroke; transition: fill .15s, opacity .25s; }
+    #map path.c.origin { fill: var(--origin-land); cursor: pointer; }
+    #map path.c.origin:hover { fill: var(--origin-land-hover); }
+    #map path.c.origin.sel { fill: var(--origin-land-sel); }
+    #map path.c.origin.off { fill: var(--land); cursor: default; }
+    #map.focus path.c:not(.sel) { opacity: .55; }
+    #map .pin { cursor: pointer; }
+    #map .pin circle { stroke: var(--pin-ring); }
+    #map .pin .hit { fill: transparent; stroke: none; }
+    #map .pin:hover text { text-decoration: underline; }
+    #map .pin.dot { pointer-events: none; }
+    #map .pin.dot circle { opacity: .75; }
+    #map .pin.off circle { fill: var(--axis); }
+    #map .pin.sel circle { stroke: var(--accent); }
+    #map .pin text { fill: var(--text-primary); paint-order: stroke; stroke: var(--halo); stroke-linejoin: round; font-weight: 600; }
+    #map .pin.off text { fill: var(--text-secondary); }
+    .map-ctrl { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .map-ctrl .zoom-btn { width: 34px; height: 34px; padding: 0; font-size: 18px; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .map-ctrl .zoom-btn.wide { font-size: 12px; }
+    .map-hint[hidden] { display: none; }
+    .map-hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--text-secondary); background: var(--surface-1);
+      padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); }
+    .tip { position: absolute; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary);
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.14);
+      max-width: 240px; transform: translate(-50%, calc(-100% - 12px)); white-space: nowrap; }
+    .tip small { display: block; color: var(--text-secondary); white-space: normal; }
+
+    /* ---- side panel */
+    .panel { min-height: 300px; }
+    .panel h2 { margin: 0 0 4px; font-size: 24px; }
+    .panel h3 { margin: 20px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary); }
+    .panel p { line-height: 1.55; }
+    .kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin: 0 0 4px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+    .badge { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border); }
+    .tdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1.5px var(--surface-1), 0 0 0 2.5px var(--border); }
+    .tlabel { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+    .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .item { display: block; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px; text-decoration: none; color: var(--text-primary); background: var(--surface-1); }
+    .item:hover { border-color: var(--accent); background: var(--surface-2); }
+    .item.off { opacity: .45; }
+    .item .t { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 620; }
+    .item .t small { font-weight: 400; color: var(--text-secondary); white-space: nowrap; }
+    .item .s { font-size: 13px; color: var(--text-secondary); margin-top: 3px; line-height: 1.45; }
+    .item .dots { display: inline-flex; gap: 4px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip-link { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); text-decoration: none; color: var(--text-primary); background: var(--surface-1); }
+    a.chip-link:hover { border-color: var(--accent); }
+    .aroma { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); }
+    .meters { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; align-items: center; font-size: 13px; }
+    .meter { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+    .meter i { height: 8px; border-radius: 2px; background: var(--meter-track); }
+    .meter i.on { background: var(--meter-on); }
+    .meters .lv { color: var(--text-secondary); min-width: 66px; }
+    .facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14px; margin: 0; }
+    .facts dt { color: var(--text-secondary); }
+    .facts dd { margin: 0; }
+    .pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; font-size: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 4px; }
+    .stats div { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+    .stats b { display: block; font-size: 24px; line-height: 1.1; }
+    .stats span { font-size: 12px; color: var(--text-secondary); }
+    .types-101 { display: grid; gap: 8px; }
+    .types-101 button { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; text-align: left; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); font: inherit; cursor: pointer; align-items: center; }
+    .types-101 button:hover { border-color: var(--accent); }
+    .types-101 button span:last-child { grid-column: 2; font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+    .src { font-size: 12px; color: var(--text-secondary); margin-top: 18px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    /* ---- glossary */
+    .glossary h2 { margin: 0 0 4px; }
+    .gl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+    @media (max-width: 760px) { .gl-grid { grid-template-columns: 1fr; } }
+    .gl-item { border: 1px solid var(--border); border-radius: 12px; padding: 16px; transition: box-shadow .3s, border-color .3s; scroll-margin-top: 16px; }
+    .gl-item.flash { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .gl-item h3 { margin: 0; font-size: 19px; }
+    .gl-item .short { margin: 4px 0 10px; color: var(--text-secondary); font-size: 14px; }
+    .gl-item dl { margin: 0; display: grid; gap: 8px; font-size: 14px; line-height: 1.5; }
+    .gl-item dt { font-weight: 650; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary); }
+    .gl-item dd { margin: 0; }
+    .gl-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin: 12px 0 4px; }
+    .gl-scale i { height: 8px; border-radius: 2px; background: var(--meter-on); }
+    .gl-scale i:nth-child(1) { opacity: .25; } .gl-scale i:nth-child(2) { opacity: .4; } .gl-scale i:nth-child(3) { opacity: .6; } .gl-scale i:nth-child(4) { opacity: .8; }
+    .gl-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+    .gl-ex-row { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; font-size: 13px; }
+    .gl-ex-row b { font-size: 12px; color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
+    .gl-note { font-size: 13px; color: var(--text-secondary); margin: 14px 0 0; line-height: 1.5; }
+    .gl-term { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; text-align: left; }
+    .gl-term:hover { color: var(--accent); }
+    .gl-link { background: none; border: 0; padding: 0; margin-left: 8px; font: inherit; font-size: 12px; color: var(--accent); cursor: pointer; text-transform: none; letter-spacing: 0; }
+    .gl-link:hover { text-decoration: underline; }
+      /* ---- coffee additions */
+    .map-legend { position: absolute; left: 12px; top: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12px;
+      color: var(--text-secondary); background: var(--surface-1); padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border); max-width: calc(100% - 80px); }
+    @media (max-width: 600px) { .map-legend .lg-k { display: none; } }
+    .map-legend span { display: inline-flex; align-items: center; gap: 5px; color: var(--text-primary); }
+    .roast-rows { display: grid; gap: 6px; }
+    .roast-row { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); font-size: 14px; line-height: 1.45; }
+    .roast-row.best { border-color: var(--accent); background: var(--surface-2); }
+    .roast-row .tlabel { font-weight: 620; }
+    .roast-row em { display: block; font-style: normal; font-size: 11px; color: var(--accent); font-weight: 650; text-transform: uppercase; letter-spacing: .05em; margin-top: 2px; }
+    .brew-chips a { display: inline-flex; gap: 5px; align-items: center; }
+    .ccard .roasts { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ccard .proc { font-size: 12px; color: var(--text-secondary); }
+    /* roast guide */
+    .roast-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+    @media (max-width: 860px) { .roast-grid { grid-template-columns: 1fr; } }
+    .roast-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .roast-card .swatch { height: 10px; }
+    .roast-card .body { padding: 14px 16px 16px; display: grid; gap: 8px; }
+    .roast-card h3 { margin: 0; font-size: 19px; }
+    .roast-card p { margin: 0; font-size: 14px; line-height: 1.5; }
+    .roast-card dl { margin: 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; }
+    .roast-card dt { font-weight: 650; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary); }
+    .roast-card dd { margin: 0; }
+    .roast-card .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .trade { display: grid; grid-template-columns: 90px 1fr 1fr 1fr; gap: 6px 12px; font-size: 13px; margin-top: 16px; align-items: center; }
+    .trade b { font-weight: 650; }
+    .trade .h { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+    .trade .meter i { height: 7px; }
+    .myth { margin: 16px 0 0; font-size: 14px; line-height: 1.55; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); }
+    /* brew guide */
+    .brew-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-top: 16px; }
+    .brew-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: grid; gap: 10px; align-content: start; scroll-margin-top: 16px; transition: box-shadow .3s, border-color .3s; }
+    .brew-card.flash, .brew-card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .brew-card h3 { margin: 0; font-size: 19px; }
+    .brew-card .what { margin: 0; font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+    .specs { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 0; }
+    .specs dt { color: var(--text-secondary); }
+    .specs dd { margin: 0; }
+    .brew-card .why { margin: 0; font-size: 14px; line-height: 1.55; }
+    .brew-card ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; }
+    .brew-card ol small { display: block; color: var(--text-secondary); font-size: 13px; }
+    .brew-card .roasts { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+    .map-btn { justify-self: start; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px; padding: 6px 11px; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; }
+    .map-btn:hover { border-color: var(--accent); background: var(--surface-2); }
+    .sec-head h2 { margin: 0 0 4px; }
+    .sec-head p { margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">Hayden Kuhn</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html#dashboards">Dashboards</a>
+        <a href="../index.html#learn" class="hide-sm">Learn</a>
+        <a href="#roast-guide" class="hide-sm">Roasts</a>
+        <a href="#brew-guide" class="hide-sm">Brewing</a>
+        <button class="theme-toggle" type="button">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow"><a href="../index.html#learn" style="color:inherit">Learn</a> / Coffee</p>
+      <h1>World Coffee Atlas</h1>
+      <p class="muted">Coffee grows in a belt around the equator. Click a highlighted country to zoom in, pick a growing region, then a coffee to see its flavor, how each roast level changes it and how to brew it.
+        Filter by <strong>light, medium or dark roast</strong>, or jump to the <a href="#brew-guide">brewing guide</a> to find the best beans for espresso, pour-over, French press and more.</p>
+    </section>
+
+    <div class="toolbar">
+      <button class="back-btn" id="back" type="button" hidden>&larr; Back</button>
+      <nav class="crumbs" id="crumbs" aria-label="Location"></nav>
+      <div class="search">
+        <label class="sr-only" for="q">Search the atlas</label>
+        <input id="q" type="search" placeholder="Search an origin, coffee, variety or brew" autocomplete="off">
+        <ul id="results" hidden></ul>
+      </div>
+    </div>
+    <div class="types" id="types" role="group" aria-label="Filter by roast level"></div>
+
+    <div class="atlas section" style="margin-top:14px">
+      <div class="left-col">
+      <div class="card map-card">
+        <div class="map-wrap" id="map-wrap">
+          <svg id="map" role="img" aria-label="World map of coffee-growing regions"></svg>
+          <div class="map-legend" id="legend" aria-hidden="true"></div>
+          <div class="map-ctrl">
+            <button class="zoom-btn" id="zin" type="button" aria-label="Zoom in">+</button>
+            <button class="zoom-btn" id="zout" type="button" aria-label="Zoom out">&minus;</button>
+            <button class="zoom-btn wide" id="zfit" type="button" aria-label="Reset view" title="Reset view">&#x2922;</button>
+          </div>
+          <div class="map-hint" id="hint">Drag to pan &middot; scroll or +/&minus; to zoom</div>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+      </div>
+      <section class="card guide" id="guide" aria-labelledby="guide-h" hidden></section>
+      </div>
+      <aside class="card panel" id="panel" aria-live="polite"></aside>
+    </div>
+
+    <section class="section card" id="roast-guide" aria-labelledby="rg-h">
+      <div class="sec-head">
+        <p class="kicker">Roast guide</p>
+        <h2 id="rg-h">Light, medium and dark roast</h2>
+        <p class="muted">Green coffee beans taste grassy and raw. Roasting builds flavor: around 196°C the beans pop audibly (<strong>first crack</strong>) as steam escapes, and around 225°C a second, quieter crackle starts (<strong>second crack</strong>) as the bean's structure breaks down and oils rise. Where the roaster stops decides the roast level, and trades origin flavor for roast flavor.</p>
+      </div>
+      <div class="roast-grid" id="roast-grid"></div>
+      <div class="trade" id="trade" aria-label="How roast level changes the cup"></div>
+      <p class="myth"><strong>Myth: dark roast has more caffeine.</strong> Roasting barely changes caffeine. Dark beans are lighter and bigger, so a <em>scoop</em> of dark roast holds slightly less coffee (and caffeine) than a scoop of light; by weight they are about the same. The bean species matters far more: Robusta has roughly twice the caffeine of Arabica.</p>
+    </section>
+
+    <section class="section card" id="brew-guide" aria-labelledby="bg-h">
+      <div class="sec-head">
+        <p class="kicker">Brewing guide</p>
+        <h2 id="bg-h">Where to find the best beans for each way of brewing</h2>
+        <p class="muted">Each method pulls different things out of coffee. Filters, pressure, contact time and temperature decide whether a cup shows off delicate fruit and flowers or rich body and chocolate, so some origins and roasts suit some methods much better. Starting recipes are given; adjust grind first if a cup tastes sour (grind finer) or bitter (grind coarser).</p>
+      </div>
+      <div class="brew-grid" id="brew-grid"></div>
+    </section>
+
+    <section class="section card glossary" id="glossary" aria-labelledby="gl-h">
+      <p class="kicker">Glossary</p>
+      <h2 id="gl-h">Tasting terms: body, acidity, sweetness and processing</h2>
+      <p class="muted" style="margin:0">Every coffee in the atlas is rated on body, acidity and sweetness on a 1-5 scale, for its best roast level. The examples link to coffees on the map.</p>
+      <div class="gl-grid">
+        <article class="gl-item" id="gl-body">
+          <h3>Body</h3>
+          <p class="short">How heavy and thick the coffee feels in your mouth.</p>
+          <dl>
+            <dt>What you feel</dt><dd>Weight and texture, from thin and tea-like to syrupy and coating, like the difference between skim milk and cream.</dd>
+            <dt>Where it comes from</dt><dd>Oils, dissolved solids and tiny insoluble particles. Natural and wet-hulled processing, darker roasts and metal-filter brewing (French press, espresso) all add body; paper filters remove oils and make it lighter.</dd>
+            <dt>How to taste it</dt><dd>Hold a sip on your tongue and notice how it coats your mouth after you swallow.</dd>
+          </dl>
+          <div class="gl-scale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="gl-ends"><span>Light, tea-like</span><span>Heavy, syrupy</span></div>
+          <div class="gl-ex-row"><b>Light</b><span><a class="gl-ex" data-coffee="ethiopia/yirgacheffe/yirgacheffe-washed">Yirgacheffe Washed</a>, <a class="gl-ex" data-coffee="panama/boquete/panama-geisha-washed">Panama Geisha</a></span>
+            <b>Heavy</b><span><a class="gl-ex" data-coffee="indonesia/sumatra-gayo/sumatra-gayo-wet-hulled">Sumatra Gayo</a>, <a class="gl-ex" data-coffee="india/malabar/monsooned-malabar">Monsooned Malabar</a>, <a class="gl-ex" data-coffee="vietnam/central-highlands/dak-lak-robusta">Vietnamese Robusta</a></span></div>
+        </article>
+        <article class="gl-item" id="gl-acidity">
+          <h3>Acidity</h3>
+          <p class="short">The bright, lively, juicy quality: a good thing in coffee.</p>
+          <dl>
+            <dt>What you feel</dt><dd>A sparkle on the sides of your tongue, like biting into fruit: lemon, green apple, berries or wine. Low-acid coffee tastes smooth, round or flat. It is not the same as stomach acidity or sourness from under-extraction.</dd>
+            <dt>Where it comes from</dt><dd>Fruit acids in the bean (citric, malic, phosphoric). High altitude, cool nights and washed processing keep more of them. Roasting breaks them down, so light roasts are brightest and dark roasts are mellow. Cold brew extracts very little.</dd>
+            <dt>How to taste it</dt><dd>Let a sip cool a little: acidity becomes more obvious as coffee cools. Your mouth will water at the sides.</dd>
+          </dl>
+          <div class="gl-scale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="gl-ends"><span>Smooth, mellow</span><span>Bright, juicy</span></div>
+          <div class="gl-ex-row"><b>Mellow</b><span><a class="gl-ex" data-coffee="brazil/sul-de-minas/sul-de-minas-natural">Sul de Minas</a>, <a class="gl-ex" data-coffee="indonesia/sumatra-mandheling/sumatra-mandheling">Sumatra Mandheling</a></span>
+            <b>Bright</b><span><a class="gl-ex" data-coffee="kenya/nyeri/nyeri-aa">Kenya Nyeri AA</a>, <a class="gl-ex" data-coffee="colombia/narino/narino-supremo">Nariño Supremo</a>, <a class="gl-ex" data-coffee="costa-rica/tarrazu/tarrazu-washed">Tarrazú</a></span></div>
+        </article>
+        <article class="gl-item" id="gl-sweetness">
+          <h3>Sweetness</h3>
+          <p class="short">How naturally sweet the coffee tastes, with no sugar added.</p>
+          <dl>
+            <dt>What you feel</dt><dd>Flavors that remind you of honey, caramel, brown sugar, ripe fruit or milk chocolate, and a soft, rounded finish instead of a harsh one.</dd>
+            <dt>Where it comes from</dt><dd>Ripe cherries hold more sugar, and drying with the fruit on (natural and honey processing) adds more. Medium roasting caramelizes those sugars; roasting very dark burns them into bitterness.</dd>
+            <dt>How to taste it</dt><dd>Notice the aftertaste: sweet coffee leaves a pleasant, lingering finish rather than a dry or bitter one.</dd>
+          </dl>
+          <div class="gl-scale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="gl-ends"><span>Dry, bitter-sweet</span><span>Very sweet</span></div>
+          <div class="gl-ex-row"><b>Bittersweet</b><span><a class="gl-ex" data-coffee="uganda/mount-elgon/ugandan-robusta">Ugandan Robusta</a></span>
+            <b>Very sweet</b><span><a class="gl-ex" data-coffee="ethiopia/guji/guji-natural">Guji Natural</a>, <a class="gl-ex" data-coffee="costa-rica/west-valley/west-valley-honey">West Valley Honey</a>, <a class="gl-ex" data-coffee="brazil/mogiana/mogiana-yellow-bourbon">Mogiana Yellow Bourbon</a></span></div>
+        </article>
+        <article class="gl-item" id="gl-process">
+          <h3>Processing</h3>
+          <p class="short">How the coffee seed is taken out of its fruit and dried.</p>
+          <dl>
+            <dt>Why it matters</dt><dd>Coffee beans are the seeds of a red cherry. What happens to the fruit after picking changes flavor almost as much as where it grew.</dd>
+            <dt>The main methods</dt><dd id="gl-proc-list"></dd>
+          </dl>
+          <div class="gl-ex-row" style="margin-top:12px"><b>Washed</b><span><a class="gl-ex" data-coffee="ethiopia/yirgacheffe/yirgacheffe-washed">Yirgacheffe Washed</a></span>
+            <b>Natural</b><span><a class="gl-ex" data-coffee="ethiopia/yirgacheffe/yirgacheffe-natural">Yirgacheffe Natural</a></span>
+            <b>Honey</b><span><a class="gl-ex" data-coffee="el-salvador/santa-ana/santa-ana-bourbon-honey">Santa Ana Bourbon Honey</a></span></div>
+        </article>
+      </div>
+      <p class="gl-note">How to read the bars: scores describe a <strong>typical</strong> example of each coffee at its best roast, judged against all coffees. Farms, harvests and roasters vary, and a darker roast lowers acidity and raises body for any bean.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">&copy; <span id="yr"></span> Hayden Kuhn &middot; Coffee Atlas: an educational guide, written from standard coffee references. Map: Natural Earth (public domain).</div>
+  </footer>
+
+  <script src="../assets/js/charts.js"></script>
+  <script src="world-map.js?v=202612172054"></script>
+  <script src="coffee-varieties.js?v=202612172112"></script>
+  <script src="coffee-africa.js?v=202612172112"></script>
+  <script src="coffee-americas.js?v=202612172112"></script>
+  <script src="coffee-asia.js?v=202612172112"></script>
+  <script src="coffee-atlas.js?v=202612172112"></script>
+</body>
+</html>
