@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Wine Atlas | Hayden Kuhn</title>
+  <meta name="description" content="An interactive world map of wine: click a country, then a region, to learn its wines, grapes, styles and tasting notes.">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#000000">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    /* ---- atlas tokens (light / dark chosen, not flipped) */
+    :root {
+      --ocean: #eef2f5; --land: #dcdcdc; --land-line: #ffffff;
+      --wine-land: #e3b7c1; --wine-land-hover: #d08b9b; --wine-land-sel: #d595a5; --meter-on: #a8344f;
+      --pin: #7d1730; --pin-ring: #ffffff; --halo: #ffffff;
+      --t-red: #9b2242; --t-white: #c39a1c; --t-rose: #e0708d; --t-sparkling: #2f8fc9;
+      --t-orange: #e0782a; --t-sweet: #2e9c7a; --t-fortified: #6b4596;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:where(:not([data-theme="light"])) {
+        --ocean: #121417; --land: #2f2f2f; --land-line: #191919;
+        --wine-land: #6b2f3e; --wine-land-hover: #8f3d52; --wine-land-sel: #82384c; --meter-on: #d0607c;
+        --pin: #f08aa3; --pin-ring: #191919; --halo: #191919;
+        --t-red: #e0566f; --t-white: #b8952e; --t-rose: #de7a94; --t-sparkling: #4aa3dc;
+        --t-orange: #d27c30; --t-sweet: #3fae8a; --t-fortified: #a07ad0;
+      }
+    }
+    :root[data-theme="dark"] {
+      --ocean: #121417; --land: #2f2f2f; --land-line: #191919;
+      --wine-land: #6b2f3e; --wine-land-hover: #8f3d52; --wine-land-sel: #82384c; --meter-on: #d0607c;
+      --pin: #f08aa3; --pin-ring: #191919; --halo: #191919;
+      --t-red: #e0566f; --t-white: #b8952e; --t-rose: #de7a94; --t-sparkling: #4aa3dc;
+      --t-orange: #d27c30; --t-sweet: #3fae8a; --t-fortified: #a07ad0;
+    }
+
+    .page-head { padding: 32px 0 8px; }
+    .page-head p { margin: 0; }
+    .toolbar { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; margin: 14px 0 12px; }
+    .crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; min-height: 32px; }
+    .crumbs a { text-decoration: none; }
+    .crumbs a:hover { text-decoration: underline; }
+    .crumbs .sep { color: var(--text-secondary); }
+    .crumbs .cur { font-weight: 650; }
+    .back-btn, .zoom-btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+      border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+    .back-btn:hover, .zoom-btn:hover { background: var(--surface-2); }
+    .back-btn[hidden] { display: none; }
+    .types { display: flex; gap: 6px; flex-wrap: wrap; }
+    .type-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface-1);
+      color: var(--text-primary); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+    .type-chip[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+    .search { position: relative; margin-left: auto; }
+    .search input { width: 240px; max-width: 70vw; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-1); color: var(--text-primary); font: inherit; font-size: 14px; }
+    .search ul { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; list-style: none; margin: 0; padding: 4px;
+      width: 300px; max-width: 86vw; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+    .search li a { display: flex; justify-content: space-between; gap: 10px; padding: 7px 9px; border-radius: 6px; text-decoration: none; color: var(--text-primary); font-size: 14px; }
+    .search li a:hover, .search li a.on { background: var(--surface-2); }
+    .search li small { color: var(--text-secondary); white-space: nowrap; }
+
+    .atlas { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .atlas { grid-template-columns: 1fr; } .search { margin-left: 0; } }
+    .map-card { position: sticky; top: 12px; padding: 0; overflow: hidden; }
+    @media (max-width: 960px) { .map-card { position: relative; top: 0; } }
+    .map-wrap { position: relative; background: var(--ocean); touch-action: none; }
+    #map { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 520; cursor: grab; user-select: none; }
+    @media (max-width: 600px) { #map { aspect-ratio: 1000 / 760; } }
+    #map.dragging { cursor: grabbing; }
+    #map path.c { fill: var(--land); stroke: var(--land-line); stroke-width: .35; vector-effect: non-scaling-stroke; transition: fill .15s, opacity .25s; }
+    #map path.c.wine { fill: var(--wine-land); cursor: pointer; }
+    #map path.c.wine:hover { fill: var(--wine-land-hover); }
+    #map path.c.wine.sel { fill: var(--wine-land-sel); }
+    #map path.c.wine.off { fill: var(--land); cursor: default; }
+    #map.focus path.c:not(.sel) { opacity: .55; }
+    #map .pin { cursor: pointer; }
+    #map .pin circle { fill: var(--pin); stroke: var(--pin-ring); }
+    #map .pin circle.hit { fill: transparent; stroke: none; }
+    #map .pin.dot { pointer-events: none; }
+    #map .pin.dot circle { opacity: .75; }
+    #map .pin.off circle { fill: var(--axis); }
+    #map .pin.sel circle { fill: var(--text-primary); }
+    #map .pin text { fill: var(--text-primary); paint-order: stroke; stroke: var(--halo); stroke-linejoin: round; font-weight: 600; pointer-events: none; }
+    #map .pin.off text { fill: var(--text-secondary); }
+    .map-ctrl { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .map-ctrl .zoom-btn { width: 34px; height: 34px; padding: 0; font-size: 18px; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .map-ctrl .zoom-btn.wide { font-size: 12px; }
+    .map-hint[hidden] { display: none; }
+    .map-hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--text-secondary); background: var(--surface-1);
+      padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); }
+    .tip { position: absolute; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary);
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.14);
+      max-width: 240px; transform: translate(-50%, calc(-100% - 12px)); white-space: nowrap; }
+    .tip small { display: block; color: var(--text-secondary); white-space: normal; }
+
+    /* ---- side panel */
+    .panel { min-height: 300px; }
+    .panel h2 { margin: 0 0 4px; font-size: 24px; }
+    .panel h3 { margin: 20px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary); }
+    .panel p { line-height: 1.55; }
+    .kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin: 0 0 4px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+    .badge { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border); }
+    .tdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1.5px var(--surface-1), 0 0 0 2.5px var(--border); }
+    .tlabel { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+    .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .item { display: block; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px; text-decoration: none; color: var(--text-primary); background: var(--surface-1); }
+    .item:hover { border-color: var(--accent); background: var(--surface-2); }
+    .item.off { opacity: .45; }
+    .item .t { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 620; }
+    .item .t small { font-weight: 400; color: var(--text-secondary); white-space: nowrap; }
+    .item .s { font-size: 13px; color: var(--text-secondary); margin-top: 3px; line-height: 1.45; }
+    .item .dots { display: inline-flex; gap: 4px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip-link { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); text-decoration: none; color: var(--text-primary); background: var(--surface-1); }
+    a.chip-link:hover { border-color: var(--accent); }
+    .aroma { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); }
+    .meters { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; align-items: center; font-size: 13px; }
+    .meter { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+    .meter i { height: 8px; border-radius: 2px; background: var(--meter-track); }
+    .meter i.on { background: var(--meter-on); }
+    .meters .lv { color: var(--text-secondary); min-width: 66px; }
+    .facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14px; margin: 0; }
+    .facts dt { color: var(--text-secondary); }
+    .facts dd { margin: 0; }
+    .pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; font-size: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 4px; }
+    .stats div { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+    .stats b { display: block; font-size: 24px; line-height: 1.1; }
+    .stats span { font-size: 12px; color: var(--text-secondary); }
+    .types-101 { display: grid; gap: 8px; }
+    .types-101 button { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; text-align: left; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); font: inherit; cursor: pointer; align-items: center; }
+    .types-101 button:hover { border-color: var(--accent); }
+    .types-101 button span:last-child { grid-column: 2; font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+    .src { font-size: 12px; color: var(--text-secondary); margin-top: 18px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">Hayden Kuhn</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html#dashboards">Dashboards</a>
+        <a href="../index.html#learn" class="hide-sm">Learn</a>
+        <a href="../index.html#about" class="hide-sm">About</a>
+        <button class="theme-toggle" type="button">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow"><a href="../index.html#learn" style="color:inherit">Learn</a> / Wine</p>
+      <h1>World Wine Atlas</h1>
+      <p class="muted">Click a highlighted country to zoom in, pick a region, then a wine to see its grapes, style and tasting notes. Use the trail above the map, the back button or Esc to step back out.</p>
+    </section>
+
+    <div class="toolbar">
+      <button class="back-btn" id="back" type="button" hidden>&larr; Back</button>
+      <nav class="crumbs" id="crumbs" aria-label="Location"></nav>
+      <div class="search">
+        <label class="sr-only" for="q">Search the atlas</label>
+        <input id="q" type="search" placeholder="Search a region, wine or grape" autocomplete="off">
+        <ul id="results" hidden></ul>
+      </div>
+    </div>
+    <div class="types" id="types" role="group" aria-label="Filter by wine type"></div>
+
+    <div class="atlas section" style="margin-top:14px">
+      <div class="card map-card">
+        <div class="map-wrap" id="map-wrap">
+          <svg id="map" role="img" aria-label="World map of wine regions"></svg>
+          <div class="map-ctrl">
+            <button class="zoom-btn" id="zin" type="button" aria-label="Zoom in">+</button>
+            <button class="zoom-btn" id="zout" type="button" aria-label="Zoom out">&minus;</button>
+            <button class="zoom-btn wide" id="zfit" type="button" aria-label="Reset view" title="Reset view">&#x2922;</button>
+          </div>
+          <div class="map-hint" id="hint">Drag to pan &middot; scroll or +/&minus; to zoom</div>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+      </div>
+      <aside class="card panel" id="panel" aria-live="polite"></aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">&copy; <span id="yr"></span> Hayden Kuhn &middot; Wine Atlas: an educational guide, written from standard wine references. Map: Natural Earth (public domain).</div>
+  </footer>
+
+  <script src="../assets/js/charts.js"></script>
+  <script src="world-map.js"></script>
+  <script src="wine-grapes.js"></script>
+  <script src="wine-europe.js"></script>
+  <script src="wine-world.js"></script>
+  <script src="wine-atlas.js"></script>
+</body>
+</html>
