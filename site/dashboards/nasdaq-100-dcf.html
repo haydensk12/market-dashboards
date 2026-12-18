@@ -106,6 +106,10 @@
     details.method summary { cursor: pointer; font-weight: 620; font-size: 18px; }
     .method ol, .method ul { padding-left: 20px; }
     .method li { margin: 6px 0; }
+    .spread-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 14px; }
+    @media (max-width: 560px) { .spread-stats { grid-template-columns: 1fr; } }
+    .spread-stats .v { font-size: 28px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .spread-stats .s { font-size: 13px; color: var(--text-secondary); }
     .tv-split { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; margin: 8px 0 4px; }
     .tv-split span { display: block; height: 100%; }
     .loading { color: var(--text-secondary); padding: 20px 0; }
@@ -178,6 +182,7 @@
           <li><b>Terminal value.</b> After year 10 the company grows forever at the lower of the 10-year Treasury yield and 3%. Terminal cash flow = after-tax operating income &times; (1 &minus; growth &divide; return on capital), where return on capital is the industry's (between the stable WACC and 30%). Value = cash flow &divide; (WACC &minus; growth).</li>
           <li><b>Equity value per share.</b> Enterprise value &minus; debt &minus; minority interests + cash and short-term investments, divided by diluted shares (converted to the traded share for ADRs).</li>
         </ol>
+        <p><b>Five-year history.</b> Each company's price-vs-DCF chart re-runs the same model at every quarterly report of the last five years (yearly for annual-only filers). Each run uses that period's financials, plus the 10-year Treasury yield, Damodaran's implied equity risk premium and the share price on the date the report was filed. Each value holds until the next report. Industry data and global assumptions are today's, financials are as later reported (restatements included), and share counts are converted to today's basis for stock splits.</p>
         <p><b>Confidence.</b> <span class="conf high">High</span> U.S. filer with full quarterly data. <span class="conf medium">Medium</span> foreign or annual-only filer, utility, ADR, gaps in cash-flow tags, or a starting margin normalised for a one-off charge or cyclical trough. <span class="conf low">Low</span> operating losses, under 3 years of history, a new listing (annualised partial year), a negative equity value, a business the model can't capture (e.g. bitcoin holdings), or a result more than 150% above or 75% below the price. Only high and medium confidence companies are ranked in the top 3s.</p>
 
         <h3 id="weak">Known weaknesses, and how they could be filled</h3>
@@ -202,7 +207,7 @@
   </footer>
 
   <script src="../assets/js/charts.js"></script>
-  <script src="../data/nasdaq_dcf.js?v=202612181630"></script>
-  <script src="nasdaq-100-dcf.js?v=202612181630"></script>
+  <script src="../data/nasdaq_dcf.js?v=202612182000"></script>
+  <script src="nasdaq-100-dcf.js?v=202612182000"></script>
 </body>
 </html>

@@ -167,6 +167,24 @@ def country_premiums() -> dict[str, float]:
         return {"United States": 0.0}
 
 
+def implied_erp_history() -> pd.Series:
+    """Monthly implied ERP (same measure as implied_erp), indexed by date, for point-in-time valuations."""
+    path = _fetch("ERPbymonth")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        raw = pd.read_excel(path, sheet_name="Historical ERP", header=0)
+    raw.columns = [str(c).strip() for c in raw.columns]
+    dates = pd.to_datetime(raw[raw.columns[0]], errors="coerce")
+    pref = [c for c in raw.columns if re.search(r"ERP \(T12 ?m with sustainable", c, re.I)]
+    alt = [c for c in raw.columns if re.fullmatch(r"ERP \(T12m\)", c)]
+    for col in pref + alt:
+        s = pd.Series(pd.to_numeric(raw[col], errors="coerce").values, index=dates)
+        s = s[s.index.notna() & s.notna()].sort_index()
+        if len(s):
+            return s
+    return pd.Series(dtype=float)
+
+
 def rating_table() -> list[tuple[float, float, str, float]]:
     """(coverage low, coverage high, rating, default spread) for large non-financial firms."""
     try:

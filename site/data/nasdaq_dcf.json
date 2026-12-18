@@ -1,7 +1,7 @@
 {
  "dashboard": "Nasdaq-100 DCF",
  "as_of": "2026-12-17",
- "generated_at": "2026-12-18T19:45:49+00:00",
+ "generated_at": "2026-12-18T20:41:29+00:00",
  "params": {
   "g_cap": 0.03,
   "erp_override": null,
@@ -1744,16 +1744,17 @@
    "icb": "Electronic Components",
    "confidence": "low",
    "price": 96.55,
-   "value": 2471.14,
-   "upside": 24.5944,
-   "market_cap_bn": 14.869,
-   "implied_growth": null,
+   "value": 302.29,
+   "upside": 2.1309,
+   "market_cap_bn": 118.95,
+   "implied_growth": 0.0379,
    "alias_of": null,
    "flags": [
     "Operating losses: target margin set to the industry average, so the value depends on reaching it",
+    "Share count adjusted for a 8-for-1 stock split after the latest filing",
     "Extreme result: check the inputs before relying on it"
    ],
-   "wacc": 0.1092,
+   "wacc": 0.1101,
    "g1": 0.3,
    "m0": 0.7246,
    "mT": 0.2248

@@ -206,6 +206,16 @@
       ${c.flags && c.flags.length ? `<ul class="flags">${c.flags.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
     </div>`;
 
+    // ---- price vs DCF value, 5 years
+    const vh = valueSeries(c);
+    h += `<div class="card section"><div class="card-head"><h3>Share price vs DCF value, last 5 years</h3><span class="muted" style="font-size:13px">Weekly; the DCF value updates on each earnings report</span></div>
+      ${vh ? `<div class="spread-stats">${vh.stats}</div>
+      <div class="legend" style="margin-bottom:8px"><span class="key"><span class="line-key" style="background:var(--text-primary)"></span>Share price</span><span class="key"><span class="line-key" style="background:var(--conf-mark)"></span>DCF value per share</span></div>
+      <div class="chart" id="vh-chart"></div>
+      <p class="note">Each point on the DCF line is the same model re-run with what was known when that report came out: that period's financials (as later reported), the 10-year Treasury yield and Damodaran's implied equity risk premium on the filing date, and the share price then (for the debt and equity weights). Industry data and assumptions are today's, and workbook overrides apply only to today's value. Share counts are adjusted for stock splits.${vh.offScale ? ` ${vh.offScale} weeks with a DCF value above ${money(vh.cap, 0)} (5\u00d7 the highest price) are off the chart; these come mostly from 2021-22, when 10-year yields near 1.5% gave very low discount rates.` : ""}${vh.skipped ? " Some periods are left out where the filings' share count could not be reconciled." : ""}</p>`
+      : `<p class="muted">Not enough reporting history yet for a 5-year comparison (${c.value_history && c.value_history.length ? "only the current report" : "no past reports"}).</p>`}
+    </div>`;
+
     // ---- model map
     const step = (title, big, text, extra = "") => `<div class="step ${extra}"><h4>${title}</h4><div class="big">${big}</div><p>${text}</p></div>`;
     h += `<div class="card section"><div class="card-head"><h3>DCF model map</h3><span class="muted" style="font-size:13px">Follow the steps from revenue to value per share. Money in USD.</span></div>
@@ -336,10 +346,7 @@
 
     // ---- history
     h += `<div class="card section"><div class="card-head"><h3>Financial history</h3><span class="muted" style="font-size:13px">Fiscal years and last 12 months, USD billions, from SEC filings</span></div>
-      <div class="two-col">
-        <div><h4 style="margin:0 0 6px">Revenue and operating margin</h4><div class="chart bars" id="hist-bars"></div></div>
-        <div><h4 style="margin:0 0 6px">Share price vs DCF value (3 years, weekly)</h4><div class="chart" id="px-chart"></div></div>
-      </div>
+      <h4 style="margin:0 0 6px">Revenue and operating margin</h4><div class="chart bars" id="hist-bars" style="max-width:760px"></div>
       <div class="table-scroll" style="margin-top:14px">${histTable(c.history)}</div>
       <p class="note">*Before amortisation of acquired intangibles, which is non-cash; the model counts acquisitions as reinvestment instead. Operating margin uses the same figure.</p>
     </div>`;
@@ -386,14 +393,54 @@
 
     sec.innerHTML = h;
     drawBars($("hist-bars"), c.history);
-    if (c.price_history && c.price_history.dates.length > 1) {
-      MD.lineChart($("px-chart"), {
-        dates: c.price_history.dates, height: 240, endLabels: false,
-        series: [{ name: "Share price", short: "Price", color: "var(--text-primary)", values: c.price_history.close }],
-        refLines: [{ y: c.value, label: `DCF value ${money(c.value)}` }],
-        fmt: (v) => money(v), tickFmt: (v) => `$${v}`, ariaLabel: `${c.ticker} weekly share price over 3 years with the DCF value as a reference line`,
+    if (vh) {
+      MD.lineChart($("vh-chart"), {
+        dates: vh.dates, height: 300,
+        series: [
+          { name: "Share price", short: "Price", color: "var(--text-primary)", values: vh.price },
+          { name: "DCF value", short: "DCF", color: "var(--conf-mark)", values: vh.value },
+        ],
+        y: vh.yRange, fmt: (v) => money(v), tickFmt: (v) => (v < 0 ? `−$${-v}` : `$${v}`),
+        ariaLabel: `${c.ticker} weekly share price and DCF value per share over the last 5 years`,
       });
     }
+  }
+
+  // weekly price and step-wise DCF value (each value holds from its report's filing date until the next)
+  function valueSeries(c) {
+    const ph = c.price_history, pts = (c.value_history || []).filter((p) => p.value !== null && p.value !== undefined);
+    if (!ph || ph.dates.length < 2 || pts.length < 2) return null;
+    const dates = ph.dates, value = [];
+    let k = -1;
+    for (const d of dates) {
+      while (k + 1 < pts.length && pts[k + 1].from <= d) k++;
+      value.push(k >= 0 ? pts[k].value : null);
+    }
+    const last = value.length - 1;
+    value[last] = c.value;   // end on today's model
+    // values far above anything the stock traded at (e.g. 2021, when near-zero rates gave tiny discount rates)
+    // would flatten the chart: take them off the scale and say so
+    const cap = 5 * Math.max(...ph.close.filter((v) => v !== null));
+    const offScale = value.filter((v) => v !== null && Math.abs(v) > cap).length;
+    for (let i = 0; i < value.length; i++) if (value[i] !== null && Math.abs(value[i]) > cap) value[i] = null;
+    const both = dates.map((_, i) => [ph.close[i], value[i]]).filter(([p, v]) => p !== null && v !== null);
+    if (both.length < 10) return null;
+    const above = both.filter(([p, v]) => p > v).length / both.length;
+    const gaps = both.map(([p, v]) => v / p - 1).sort((a, b) => a - b);
+    const med = gaps[Math.floor(gaps.length / 2)];
+    const first = both[0];
+    const stat = (v, s) => `<div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+    const stats = stat(pct(above, 0), "of weeks the share price was above the DCF value") +
+      stat(spct(med), "typical gap (median, DCF value vs price)") +
+      stat(spct(c.upside), `gap today (${spct(first[1] / first[0] - 1)} at the start of the chart)`);
+    // flag dropped periods: quarterly reporters should have about one point every 91 days
+    const span = (Date.parse(dates[last]) - Date.parse(pts[0].from)) / 864e5;
+    const annual = (c.flags || []).some((f) => f.startsWith("Annual figures only"));
+    const expected = annual ? span / 365 : span / 91;
+    const allv = both.flat();
+    const lo = Math.min(0, ...allv), hi = Math.max(...allv);
+    const yRange = [lo < 0 ? lo - (hi - lo) * 0.05 : 0, hi + (hi - lo) * 0.08];
+    return { dates, price: ph.close, value, stats, yRange, offScale, cap, skipped: pts.length < expected * 0.8 };
   }
 
   function fye(s) {

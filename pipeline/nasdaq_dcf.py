@@ -324,12 +324,18 @@ def read_sheets(wb) -> tuple[dict, list[dict]]:
 
 # ----------------------------------------------------------------------------- market data
 def prices(tickers: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """3 years of daily closes (traded price) and adjusted closes, one bulk download; cached."""
+    """6 years of daily closes (traded price) and adjusted closes, one bulk download; cached."""
     import yfinance as yf
     p_path, a_path = RAW / "dcf_close.csv", RAW / "dcf_adjclose.csv"
     try:
-        d = yf.download(tickers + ["SPY"], period="3y", auto_adjust=False, progress=False, threads=True, timeout=60)
+        d = yf.download(tickers + ["SPY"], period="6y", auto_adjust=False, actions=True, progress=False, threads=True, timeout=60)
         close, adj = d["Close"], d["Adj Close"]
+        if "Stock Splits" in d:   # split history: SEC share counts filed before a split are in pre-split shares
+            spl = d["Stock Splits"].replace(0, np.nan).dropna(how="all")
+            sp_path = RAW / "dcf_splits.csv"
+            if sp_path.exists():
+                spl = spl.combine_first(pd.read_csv(sp_path, index_col=0, parse_dates=True))
+            spl.sort_index().to_csv(sp_path, lineterminator="\n")
         now_ny = pd.Timestamp.now(tz="America/New_York")
         if now_ny.hour * 60 + now_ny.minute < 16 * 60 + 30:
             today = now_ny.tz_localize(None).normalize()
@@ -349,6 +355,11 @@ def prices(tickers: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
         _log(f"  Prices: download failed ({type(e).__name__}); using cache")
         close, adj = pd.read_csv(p_path, index_col=0, parse_dates=True), pd.read_csv(a_path, index_col=0, parse_dates=True)
     return close, adj
+
+
+def splits() -> pd.DataFrame:
+    sp_path = RAW / "dcf_splits.csv"
+    return pd.read_csv(sp_path, index_col=0, parse_dates=True) if sp_path.exists() else pd.DataFrame()
 
 
 def regression_beta(adj: pd.DataFrame, t: str) -> float | None:
@@ -411,6 +422,138 @@ def implied_growth(a: dict, price: float) -> float | None:
         else:
             lo, flo = mid, fm
     return (lo + hi) / 2
+
+
+def value_history(f, st, ttm, inst, at, nwc, I, P, u, mkt, px, end, value_now, g_ind, m_ind, s2c_ind, tax_marg) -> list[dict]:
+    """DCF value per share at each past quarterly (or annual) report over ~5 years.
+
+    For every period end, the model is rebuilt from the financials for that period, effective from the date the report
+    was first filed, with that day's 10-year Treasury yield, Damodaran's implied ERP for that month and that day's share
+    price (for the debt/equity weights). Industry data and global assumptions are today's; workbook overrides are not
+    applied to past dates. The newest report uses today's full model (value_now)."""
+    from common.fundamentals import quarterly_table
+    start = px.index.max() - pd.Timedelta(days=int(5.3 * 365))
+    ends = [e for e in ttm[["Revenue", "OperatingIncome"]].dropna().index if start - pd.Timedelta(days=120) <= e < end]
+    filed = f[f["item"] == "Revenue"].groupby("end")["filed"].min()
+    q = quarterly_table(f)
+    sh = f[(f["item"] == "Shares") & f["start"].notna()].copy()
+    sh["days"] = (sh["end"] - sh["start"]).dt.days
+    sh_first = sh.sort_values(["end", "rank", "days", "filed"], ascending=[True, True, True, False]).groupby("end").first()
+    shares_by_end, shares_filed = sh_first["val"], sh_first["filed"]
+    # fallback: cover-page shares outstanding (summed across classes), dated a few weeks after the period end
+    so = f[f["item"] == "SharesOutstanding"].sort_values("filed").drop_duplicates(["end", "concept", "val"], keep="last")
+    so_by_end = so.groupby("end").agg(val=("val", lambda v: float(v.drop_duplicates().sum())), filed=("filed", "max"))
+    spl = mkt["splits"][u["ticker"]].dropna() if u["ticker"] in mkt["splits"] else pd.Series(dtype=float)
+    if len(shares_by_end) and shares_by_end.index[-1] >= end - pd.Timedelta(days=200):
+        shares_now = shares_by_end.iloc[-1] * float(np.prod([x for d_, x in spl.items() if d_ > shares_filed.iloc[-1]] or [1.0]))
+    elif len(so_by_end):
+        shares_now = so_by_end["val"].iloc[-1] * float(np.prod([x for d_, x in spl.items() if d_ > so_by_end["filed"].iloc[-1]] or [1.0]))
+    else:
+        shares_now = np.nan
+    rf_s, erp_s = mkt["rf_hist"], mkt["erp_hist"]
+    bu = float(I["beta_unlevered_cash"]) if np.isfinite(I["beta_unlevered_cash"]) else 1.0
+    if u["o_beta"] is not None:
+        bu = u["o_beta"]
+    crp_all = mkt["crp"]
+    crp = max(crp_all.get(u["country"], crp_all["United States"]) - crp_all["United States"], 0.0)
+    roic_ind = float(I["roc"]) if np.isfinite(I["roc"]) else None
+    out = []
+
+    def asof(series, d):
+        s_ = series[series.index <= d]
+        return float(s_.iloc[-1]) if len(s_) else np.nan
+
+    for e in ends:
+        avail = filed.get(e)
+        if avail is None or pd.isna(avail):
+            continue
+        avail = pd.Timestamp(avail)
+        try:
+            row = ttm.loc[e]
+            rev0, ebit0 = float(row["Revenue"]), float(row["OperatingIncome"])
+            if not (rev0 > 0):
+                continue
+            r1, r3 = at(ttm["Revenue"], e - pd.Timedelta(days=365)), at(ttm["Revenue"], e - pd.Timedelta(days=3 * 365))
+            g_recent = rev0 / r1 - 1 if np.isfinite(r1) and r1 > 0 else np.nan
+            g_hist = (rev0 / r3) ** (1 / 3) - 1 if np.isfinite(r3) and r3 > 0 else np.nan
+            parts = [(wt, g) for wt, g in ((P["w_recent"], g_recent), (P["w_hist"], g_hist), (P["w_ind"], g_ind)) if np.isfinite(g) and wt > 0]
+            g1 = float(np.clip(sum(wt * g for wt, g in parts) / sum(wt for wt, _ in parts), P["g_floor"], P["g_ceiling"])) if parts else 0.04
+            m0 = ebit0 / rev0
+            fy = [x for x in st["fy_ends"] if x <= e][-3:]
+            ok = [(at(ttm["Revenue"], x, 5), at(ttm["OperatingIncome"], x, 5)) for x in fy]
+            ok = [(r_, e_) for r_, e_ in ok if np.isfinite(r_) and np.isfinite(e_) and r_ > 0]
+            m_hist = float(np.median([e_ / r_ for r_, e_ in ok])) if ok else m0
+            m_start = m_hist if (m_hist > 0.05 and m0 < 0.5 * m_hist) else m0
+            m_co = 0.5 * m_start + 0.5 * m_hist if m_start > 0 else m_hist
+            mT = P["w_margin"] * m_co + (1 - P["w_margin"]) * m_ind if (m_hist > 0 and m_co > 0) else max(m_ind, 0.05)
+            pt = [(at(ttm["PretaxIncome"], x, 5), at(ttm["IncomeTax"], x, 5)) for x in fy]
+            pt = [(p_, x_) for p_, x_ in pt if np.isfinite(p_) and np.isfinite(x_)]
+            tax_eff = float(np.clip(sum(x_ for _, x_ in pt) / sum(p_ for p_, _ in pt), 0, 0.40)) if pt and sum(p_ for p_, _ in pt) > 0 else tax_marg
+            s2c_co = np.nan
+            if len(fy) >= 2:
+                flows = [x for x in st["fy_ends"] if fy[0] < x <= e]
+                reinv = sum(np.nan_to_num(at(ttm[k], x, 5)) * (-1 if k == "DandA" else 1) for x in flows for k in ("Capex", "DandA", "Acquisitions"))
+                n0, n1 = nwc(fy[0]), nwc(e)
+                reinv += (n1 - n0) if np.isfinite(n0) and np.isfinite(n1) else 0.0
+                drev = rev0 - at(ttm["Revenue"], fy[0], 5)
+                if reinv > 0 and drev > 0:
+                    s2c_co = float(np.clip(drev / reinv, 0.3, 10.0))
+            s2c = P["w_s2c"] * s2c_co + (1 - P["w_s2c"]) * s2c_ind if np.isfinite(s2c_co) else s2c_ind
+            qq = q[q.index <= e + pd.Timedelta(days=5)]
+            debt_fin = float(qq["debt_fin"].iloc[-1]) if len(qq) and np.isfinite(qq["debt_fin"].iloc[-1]) else 0.0
+            fl = at(inst["FinanceLease"], e, 5)
+            fl = fl if np.isfinite(fl) else np.nansum([at(inst["FinanceLeaseNoncurrent"], e, 5), at(inst["FinanceLeaseCurrent"], e, 5)])
+            il = at(inst["IfrsLease"], e, 5)
+            il = il if np.isfinite(il) else np.nansum([at(inst["IfrsLeaseNoncurrent"], e, 5), at(inst["IfrsLeaseCurrent"], e, 5)])
+            debt = debt_fin + np.nan_to_num(fl) + np.nan_to_num(il)
+            cash = np.nansum([at(inst["Cash"], e, 5), at(inst["ShortTermInvestments"], e, 5)])
+            minority = np.nan_to_num(at(inst["MinorityInterest"], e, 5))
+            shs = shares_by_end[(shares_by_end.index <= e + pd.Timedelta(days=5)) & (shares_by_end.index >= e - pd.Timedelta(days=200))]
+            if len(shs):
+                sh_val, fd = float(shs.iloc[-1]), shares_filed.get(shs.index[-1])
+            else:
+                cov = so_by_end[(so_by_end.index > e) & (so_by_end.index <= e + pd.Timedelta(days=120))]
+                if cov.empty:
+                    continue
+                sh_val, fd = float(cov["val"].iloc[0]), cov["filed"].iloc[0]
+            # convert to today's share basis: multiply by every split after the filing that reported the count
+            factor = float(np.prod([x for d_, x in spl.items() if d_ > fd] or [1.0]))
+            sh_adj = sh_val * factor
+            if not (np.isfinite(shares_now) and 0.5 <= sh_adj / shares_now <= 2.0):   # bad tag or untracked split: skip
+                continue
+            shares = sh_adj / (u["adr"] or 1.0)
+            price = asof(px, avail)
+            rf = asof(rf_s, avail) / 100
+            erp = asof(erp_s, avail)
+            if not (np.isfinite(price) and np.isfinite(rf) and np.isfinite(erp)) or shares <= 0:
+                continue
+            mcap = price * shares
+            de = debt / mcap if mcap > 0 else 0.0
+            beta = bu * (1 + (1 - tax_marg) * de)
+            ke = rf + beta * erp + crp
+            interest = abs(float(row["InterestExpense"])) if np.isfinite(row["InterestExpense"]) else 0.0
+            cov = ebit0 / interest if interest > 0 else 1e6
+            _, spread = damodaran.synthetic_rating(cov, mkt["ratings"])
+            kd_at = (rf + spread) * (1 - tax_marg)
+            wd = debt / (debt + mcap) if debt + mcap > 0 else 0.0
+            wacc = (1 - wd) * ke + wd * kd_at
+            wacc_st = (1 - wd) * (rf + min(beta, P["beta_st_hi"]) * erp + crp) + wd * kd_at
+            gT = min(rf, P["g_cap"], wacc_st - 0.01)
+            roic_T = float(np.clip(roic_ind if roic_ind is not None else wacc_st, wacc_st, P["roic_cap"]))
+            a = {"years": P["years"], "high_years": P["high_years"], "rev0": rev0, "g1": g1, "gT": gT, "m0": m_start, "mT": mT,
+                 "tax_eff": tax_eff, "tax_marg": tax_marg, "s2c": s2c, "wacc": wacc, "wacc_st": wacc_st, "roic_T": roic_T,
+                 "debt": debt, "cash": cash, "minority": minority, "shares": shares}
+            v = dcf(a)["value"]
+            if np.isfinite(v):
+                out.append({"period": e.strftime("%Y-%m-%d"), "from": avail.strftime("%Y-%m-%d"), "value": _f(v, 2),
+                            "price": _f(price, 2), "g1": _f(g1), "wacc": _f(wacc), "rf": _f(rf), "erp": _f(erp)})
+        except Exception:  # noqa: BLE001  (one bad period must not lose the company)
+            continue
+    lf = filed.get(end)
+    out.append({"period": end.strftime("%Y-%m-%d"), "from": (pd.Timestamp(lf) if lf is not None and not pd.isna(lf) else px.index.max()).strftime("%Y-%m-%d"),
+                "value": _f(value_now, 2), "price": _f(float(px.iloc[-1]), 2), "current": True})
+    out.sort(key=lambda r: r["from"])
+    return out
 
 
 def company(u: dict, P: dict, ind: pd.DataFrame, mkt: dict, close: pd.DataFrame, adj: pd.DataFrame,
@@ -609,6 +752,13 @@ def company(u: dict, P: dict, ind: pd.DataFrame, mkt: dict, close: pd.DataFrame,
     if not shares:
         flags.append("Share count missing in SEC data"); out["confidence"] = "none"
         return out
+    spl_t = mkt.get("splits", pd.DataFrame())
+    spl_t = spl_t[t].dropna() if t in spl_t else pd.Series(dtype=float)
+    last_filed = pd.Timestamp(prof["reports"][0]["filed"]) if prof.get("reports") else None
+    split_after = [x for d_, x in spl_t.items() if last_filed is not None and d_ > last_filed]
+    if split_after:      # the stock split after the latest filing: restate the share count in post-split shares
+        shares *= float(np.prod(split_after))
+        flags.append(f"Share count adjusted for a {float(np.prod(split_after)):g}-for-1 stock split after the latest filing")
     shares_traded = shares / (u["adr"] or 1.0)
     if (u["adr"] or 1.0) != 1.0:
         flags.append(f"ADR: one traded share = {u['adr']:g} ordinary shares")
@@ -720,8 +870,12 @@ def company(u: dict, P: dict, ind: pd.DataFrame, mkt: dict, close: pd.DataFrame,
         end < pd.Timestamp.now() - pd.Timedelta(days=200)
     out["confidence"] = "low" if low else ("medium" if med else "high")
 
-    # price history (weekly, 3 years)
-    wk = px.resample("W-FRI").last().dropna().tail(156)
+    # ---- 5-year history of the DCF value: the same model re-run at each past report, with what was known then
+    dcf_hist = value_history(f, st, ttm, inst, at, nwc, I, P, u, mkt, px, end, value, g_ind, m_ind, s2c_ind, tax_marg)
+
+    # price history (weekly, 5 years)
+    wk = px.resample("W-FRI").last().dropna()
+    wk = wk[wk.index >= wk.index.max() - pd.Timedelta(days=int(5 * 365.25))]
     out.update({
         "price": _f(price, 2), "price_date": px.index[-1].strftime("%Y-%m-%d"), "value": _f(value, 2), "upside": _f(upside),
         "market_cap_bn": _bn(mcap), "ev_bn": _bn(res["ev"]), "equity_bn": _bn(res["equity"]),
@@ -752,6 +906,7 @@ def company(u: dict, P: dict, ind: pd.DataFrame, mkt: dict, close: pd.DataFrame,
         "sensitivity": {"wacc_shift": sens_w, "g_shift": sens_g, "values": grid},
         "history": hist,
         "price_history": {"dates": [d.strftime("%Y-%m-%d") for d in wk.index], "close": [_f(v, 2) for v in wk.values]},
+        "value_history": dcf_hist,
         "ttm_extra": {"sbc_pct": _f(row["SBC"] / rev0) if np.isfinite(row["SBC"]) else None,
                       "rnd_pct": _f(row["RandD"] / rev0) if np.isfinite(row["RandD"]) else None,
                       "fcf_bn": _bn(row["OperatingCashFlow"] - np.nan_to_num(row["Capex"])) if np.isfinite(row["OperatingCashFlow"]) else None},
@@ -1040,13 +1195,15 @@ def main(argv=None):
     mkt = {"rf": rf, "rf_date": "override" if P["rf_override"] is not None else f"FRED DGS10, {dgs10.index[-1]:%Y-%m-%d}",
            "erp": P["erp_override"] if P["erp_override"] is not None else erp["erp"],
            "erp_src": "override" if P["erp_override"] is not None else f"Damodaran implied ERP, {erp['measure']}, {erp['as_of']}",
-           "ratings": ratings, "crp": damodaran.country_premiums()}
+           "ratings": ratings, "crp": damodaran.country_premiums(),
+           "rf_hist": dgs10, "erp_hist": damodaran.implied_erp_history()}
 
     ciks = sec.cik_map() if sec.available() else {}
     if not sec.available():
         _log("NOTE: SEC_USER_AGENT is not set; using cached SEC data only.")
     tickers = [u["ticker"] for u in uni if u["ticker"] not in ALIAS]
     close, adj = prices(tickers + [a for a in ALIAS if a in {u["ticker"] for u in uni}])
+    mkt["splits"] = splits()
     mkt["as_of"] = close.index.max().strftime("%Y-%m-%d")
 
     # exchange rates for foreign filers: detect currencies from the cached/updated facts first
