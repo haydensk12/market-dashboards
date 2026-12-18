@@ -102,12 +102,13 @@
     #map.focus path.c:not(.sel) { opacity: .55; }
     #map .pin { cursor: pointer; }
     #map .pin circle { fill: var(--pin); stroke: var(--pin-ring); }
-    #map .pin circle.hit { fill: transparent; stroke: none; }
+    #map .pin .hit { fill: transparent; stroke: none; }
+    #map .pin:hover text { text-decoration: underline; }
     #map .pin.dot { pointer-events: none; }
     #map .pin.dot circle { opacity: .75; }
     #map .pin.off circle { fill: var(--axis); }
     #map .pin.sel circle { fill: var(--text-primary); }
-    #map .pin text { fill: var(--text-primary); paint-order: stroke; stroke: var(--halo); stroke-linejoin: round; font-weight: 600; pointer-events: none; }
+    #map .pin text { fill: var(--text-primary); paint-order: stroke; stroke: var(--halo); stroke-linejoin: round; font-weight: 600; }
     #map .pin.off text { fill: var(--text-secondary); }
     .map-ctrl { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; }
     .map-ctrl .zoom-btn { width: 34px; height: 34px; padding: 0; font-size: 18px; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
@@ -220,10 +221,10 @@
   </footer>
 
   <script src="../assets/js/charts.js"></script>
-  <script src="world-map.js?v=202612172031"></script>
-  <script src="wine-grapes.js?v=202612172031"></script>
-  <script src="wine-europe.js?v=202612172031"></script>
-  <script src="wine-world.js?v=202612172031"></script>
-  <script src="wine-atlas.js?v=202612172031"></script>
+  <script src="world-map.js?v=202612172035"></script>
+  <script src="wine-grapes.js?v=202612172035"></script>
+  <script src="wine-europe.js?v=202612172035"></script>
+  <script src="wine-world.js?v=202612172035"></script>
+  <script src="wine-atlas.js?v=202612172035"></script>
 </body>
 </html>

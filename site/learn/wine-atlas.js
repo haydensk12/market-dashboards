@@ -184,6 +184,9 @@
         hit = document.createElementNS(NS, "circle");
         hit.setAttribute("class", "hit"); hit.setAttribute("cx", r.x); hit.setAttribute("cy", r.y);
         g.appendChild(hit);
+        const lh = document.createElementNS(NS, "rect");   // click area covering the whole label
+        lh.setAttribute("class", "hit"); lh.setAttribute("visibility", "hidden");
+        g.appendChild(lh);
         const t = document.createElementNS(NS, "text");
         t.textContent = S.grape ? `${r.name}` : r.name;
         g.appendChild(t);
@@ -192,7 +195,7 @@
         g.addEventListener("pointerleave", hideTip);
       }
       gPins.appendChild(g);
-      pinEls.push({ g, r, c, hit, t: g.querySelector("text") });
+      pinEls.push({ g, r, c, hit, lh: g.querySelector("rect"), t: g.querySelector("text") });
     }
     // selected pin on top
     const sel = pinEls.find((p) => p.r === S.region);
@@ -211,7 +214,9 @@
       if (p.t) { p.t.setAttribute("font-size", 12.5 * u); p.t.setAttribute("stroke-width", 3.5 * u); }
     }
   }
-  function hideLabels() { for (const p of pinEls) if (p.t) p.t.setAttribute("visibility", "hidden"); }
+  function hideLabels() {
+    for (const p of pinEls) if (p.t) { p.t.setAttribute("visibility", "hidden"); p.lh.setAttribute("visibility", "hidden"); }
+  }
   // Greedy label placement in screen pixels: try right, left, above, below; skip a label that fits nowhere.
   function placeLabels() {
     const u = unitsPerPx(), placed = [];
@@ -231,13 +236,16 @@
         ok = { b, anchor, x, y };
         break;
       }
-      if (!ok) { p.t.setAttribute("visibility", "hidden"); continue; }
+      if (!ok) { p.t.setAttribute("visibility", "hidden"); p.lh.setAttribute("visibility", "hidden"); continue; }
       placed.push(ok.b);
       const ax = ok.anchor === "start" ? ok.x : ok.anchor === "end" ? ok.x + ok.b.x1 - ok.b.x0 : ok.x + (ok.b.x1 - ok.b.x0) / 2;
       p.t.setAttribute("x", vb.x + ax * u);
       p.t.setAttribute("y", vb.y + (ok.y + th - 3.5) * u);
       p.t.setAttribute("text-anchor", ok.anchor);
       p.t.setAttribute("visibility", "visible");
+      p.lh.setAttribute("x", vb.x + (ok.b.x0 - 3) * u); p.lh.setAttribute("y", vb.y + (ok.b.y0 - 2) * u);
+      p.lh.setAttribute("width", (ok.b.x1 - ok.b.x0 + 6) * u); p.lh.setAttribute("height", (ok.b.y1 - ok.b.y0 + 4) * u);
+      p.lh.setAttribute("visibility", "visible");
     }
   }
 
