@@ -98,12 +98,11 @@
   // ---- viewBox handling
   let vb = { x: 0, y: 0, w: M.w, h: M.h }, anim = null;
   const aspect = () => { const r = svg.getBoundingClientRect(); return r.width > 0 ? r.height / r.width : 0.52; };
-  function fit(box, pad, minPad = 0) {
+  function fit(box, pad, minPad = 0, minW = 70) {
     let [x0, y0, x1, y1] = box;
     const pw = Math.max((x1 - x0) * pad, minPad), ph = Math.max((y1 - y0) * pad, minPad);
     x0 -= pw; x1 += pw; y0 -= ph; y1 += ph;
     let w = x1 - x0, h = y1 - y0;
-    const minW = 70;
     if (w < minW) { x0 -= (minW - w) / 2; w = minW; }
     const a = aspect();
     if (h / w > a) { const nw = h / a; x0 -= (nw - w) / 2; w = nw; } else { const nh = w * a; y0 -= (nh - h) / 2; h = nh; }
@@ -115,17 +114,24 @@
     svg.setAttribute("viewBox", `${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.w.toFixed(2)} ${v.h.toFixed(2)}`);
     sizePins();
   }
+  let animDone = null;
   function animateTo(t, ms = 650) {
     cancelAnimationFrame(anim);
+    clearTimeout(animDone);
     const f = { ...vb }, t0 = performance.now();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     hideLabels();
+    const finish = () => { cancelAnimationFrame(anim); clearTimeout(animDone); setVB(t); placeLabels(); };
+    if (reduce) { finish(); return; }
     const step = (now) => {
-      const k = reduce ? 1 : Math.min(1, (now - t0) / ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      if (k >= 1) { finish(); return; }
       setVB({ x: f.x + (t.x - f.x) * e, y: f.y + (t.y - f.y) * e, w: f.w + (t.w - f.w) * e, h: f.h + (t.h - f.h) * e });
-      if (k < 1) anim = requestAnimationFrame(step); else placeLabels();
+      anim = requestAnimationFrame(step);
     };
     anim = requestAnimationFrame(step);
+    // Backup: if animation frames are paused or throttled (background tab, embedded viewer), land on the target anyway.
+    animDone = setTimeout(finish, ms + 120);
   }
   function targetBox() {
     if (S.grape) {
@@ -134,16 +140,23 @@
       return rs.length > 1 ? fit([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], 0.1, 28) : fit([xs[0] - 40, ys[0] - 25, xs[0] + 40, ys[0] + 25], 0);
     }
     if (S.country) {
-      const c = S.country, b = boxById[c.id] ? [...boxById[c.id]] : [Infinity, Infinity, -Infinity, -Infinity];
-      // Keep the main landmass but make sure every region pin is in view (Madeira, Tasmania, Santorini…)
-      const xs = c.regions.map((r) => r.x), ys = c.regions.map((r) => r.y);
-      const big = (b[2] - b[0]) > 60;   // large countries: frame the wine regions, not the whole landmass
-      const box = big ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
-                      : [Math.min(b[0], ...xs), Math.min(b[1], ...ys), Math.max(b[2], ...xs), Math.max(b[3], ...ys)];
-      if (big && box[2] - box[0] < 40) { const cx = (box[0] + box[2]) / 2; box[0] = cx - 20; box[2] = cx + 20; }
-      return fit(box, big ? 0.22 : 0.12, big ? 8 : 3);
+      const cb = countryBox(S.country);
+      if (!S.region) return cb;
+      // Region: zoom in around its pin, keeping some of the neighboring regions in view for context.
+      const r = S.region, half = Math.max(9, cb.w * 0.2), a = aspect();
+      return fit([r.x - half, r.y - half * a, r.x + half, r.y + half * a], 0, 0, 18);
     }
     return worldBox();
+  }
+  function countryBox(c) {
+    const b = boxById[c.id] ? [...boxById[c.id]] : [Infinity, Infinity, -Infinity, -Infinity];
+    // Keep the main landmass but make sure every region pin is in view (Madeira, Tasmania, Santorini…)
+    const xs = c.regions.map((r) => r.x), ys = c.regions.map((r) => r.y);
+    const big = (b[2] - b[0]) > 60;   // large countries: frame the wine regions, not the whole landmass
+    const box = big ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+                    : [Math.min(b[0], ...xs), Math.min(b[1], ...ys), Math.max(b[2], ...xs), Math.max(b[3], ...ys)];
+    if (big && box[2] - box[0] < 40) { const cx = (box[0] + box[2]) / 2; box[0] = cx - 20; box[2] = cx + 20; }
+    return fit(box, big ? 0.22 : 0.12, big ? 8 : 3);
   }
 
   // ---- pins
@@ -265,7 +278,7 @@
     const dx = e.clientX - start.x, dy = e.clientY - start.y;
     if (!moved && Math.hypot(dx, dy) < 5) return;
     if (!moved) {
-      moved = true; svg.classList.add("dragging"); hideTip(); hideLabels(); cancelAnimationFrame(anim);
+      moved = true; svg.classList.add("dragging"); hideTip(); hideLabels(); cancelAnimationFrame(anim); clearTimeout(animDone);
       try { svg.setPointerCapture(start.id); } catch (_) { /* pointer already gone */ }
     }
     const u = start.vb.w / svg.getBoundingClientRect().width;
@@ -291,7 +304,7 @@
   svg.addEventListener("wheel", (e) => {
     e.preventDefault();
     const r = svg.getBoundingClientRect();
-    cancelAnimationFrame(anim); hideLabels();
+    cancelAnimationFrame(anim); clearTimeout(animDone); hideLabels();
     setVB(zoomAt(Math.exp(e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top));
     clearTimeout(wheelTimer); wheelTimer = setTimeout(placeLabels, 150);
   }, { passive: false });
@@ -480,6 +493,38 @@
   document.addEventListener("click", (e) => { if (!e.target.closest(".search")) resEl.hidden = true; });
   function closeSearch() { resEl.hidden = true; qEl.value = ""; qEl.blur(); }
 
+  // ---- tasting guide under the map (region and wine views)
+  const guideEl = document.getElementById("guide");
+  function renderGuide() {
+    const r = S.region;
+    if (!r) { guideEl.hidden = true; guideEl.innerHTML = ""; return; }
+    const ws = r.wines, n = ws.length;
+    const counts = TYPE_ORDER.map((t) => [t, ws.filter((w) => w.type === t).length]).filter(([, k]) => k);
+    const mix = counts.map(([t, k]) => `<span style="width:${(k / n) * 100}%;background:var(--t-${t})" title="${esc(A.types[t].label)}: ${k}"></span>`).join("");
+    const legend = counts.map(([t, k]) => `<span class="tlabel">${tdot(t)}<b>${k}</b> ${esc(A.types[t].label.toLowerCase())}</span>`).join("");
+    const aromas = [...new Set(ws.flatMap((w) => w.notes.slice(0, 2)))].slice(0, 9);
+    const mini = (label, v, words) => `<span>${label}</span><span class="meter" role="img" aria-label="${label}: ${words[v]}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= v ? "on" : ""}"></i>`).join("")}</span>`;
+    guideEl.innerHTML = `
+      <div class="card-head"><div><p class="kicker">Tasting guide · ${esc(r.country.name)}</p><h2 id="guide-h">${esc(r.name)}</h2></div>
+        <span class="muted" style="font-size:13px">${n} wine${n > 1 ? "s" : ""} · ${esc(r.climate)} climate</span></div>
+      <div class="mix" aria-hidden="true">${mix}</div>
+      <div class="mix-legend">${legend}</div>
+      <p class="guide-sum"><strong>What to expect:</strong> ${esc(aromas.join(", "))}.</p>
+      <div class="wine-grid">${ws.map((w) => {
+        const tannin = ["red", "orange", "fortified"].includes(w.type) && w.style[2] > 1;
+        return `<article class="wcard${S.wine === w ? " sel" : ""}${matches(w) ? "" : " off"}">
+          <span class="tlabel">${tdot(w.type)}${esc(A.types[w.type].label)}</span>
+          <h4>${esc(w.name)}</h4>
+          <span class="lbl">${esc(w.label)}</span>
+          <p>${esc(w.tasting)}</p>
+          <div class="chips">${w.notes.map((x) => `<span class="aroma">${esc(x)}</span>`).join("")}</div>
+          <div class="mini">${mini("Body", w.style[0], LEVEL)}${mini("Acidity", w.style[1], LEVEL)}${tannin ? mini("Tannin", w.style[2], LEVEL) : ""}${mini("Sweetness", w.style[3], SWEET)}</div>
+          <a class="more" href="${href({ wine: w })}">Full profile &rarr;</a>
+        </article>`;
+      }).join("")}</div>`;
+    guideEl.hidden = false;
+  }
+
   // ---- render everything for the current state
   let first = true;
   function render() {
@@ -496,12 +541,12 @@
     svg.classList.toggle("focus", !!S.country);
     document.getElementById("hint").hidden = !!(S.country || S.grape);
     drawPins();
+    renderGuide();
     panel.innerHTML = S.grape ? grapePanel(S.grape) : S.wine ? winePanel(S.wine) : S.region ? regionPanel(S.region) : S.country ? countryPanel(S.country) : worldPanel();
-    const viewChanged = first || prev.country !== S.country || prev.grape !== S.grape || (!S.country && !S.grape && prev.type !== S.type && false);
+    const viewChanged = first || prev.country !== S.country || prev.region !== S.region || prev.grape !== S.grape;
     if (first) { setVB(targetBox()); placeLabels(); first = false; }
     else if (viewChanged) animateTo(targetBox());
     else placeLabels();
-    if (window.matchMedia("(max-width: 960px)").matches && !first && prev.region !== S.region && S.region) panel.scrollIntoView({ behavior: "smooth", block: "start" });
     document.title = (S.wine ? S.wine.name : S.region ? S.region.name : S.country ? S.country.name : S.grape ? grapeName(S.grape) : "World Wine Atlas") + (S.country || S.grape ? " | World Wine Atlas" : " | Hayden Kuhn");
   }
   window.addEventListener("hashchange", render);

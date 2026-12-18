@@ -65,8 +65,31 @@
 
     .atlas { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
     @media (max-width: 960px) { .atlas { grid-template-columns: 1fr; } .search { margin-left: 0; } }
-    .map-card { position: sticky; top: 12px; padding: 0; overflow: hidden; }
-    @media (max-width: 960px) { .map-card { position: relative; top: 0; } }
+    .map-card { padding: 0; overflow: hidden; }
+    .left-col { display: grid; gap: 20px; min-width: 0; }
+
+    /* ---- tasting guide under the map */
+    .guide[hidden] { display: none; }
+    .guide .card-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+    .guide h2 { margin: 0; font-size: 22px; }
+    .mix { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; margin: 12px 0 8px; background: var(--surface-1); }
+    .mix span { display: block; height: 100%; }
+    .mix-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
+    .mix-legend b { color: var(--text-primary); font-weight: 650; }
+    .guide-sum { margin: 14px 0 4px; line-height: 1.55; }
+    .wine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+    .wcard { border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-1); }
+    .wcard.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .wcard.off { opacity: .45; }
+    .wcard h4 { margin: 0; font-size: 16px; }
+    .wcard .lbl { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+    .wcard p { margin: 0; font-size: 14px; line-height: 1.5; }
+    .wcard .chips { gap: 5px; }
+    .wcard .aroma { font-size: 12px; padding: 3px 8px; }
+    .mini { display: grid; grid-template-columns: 70px 1fr; gap: 4px 10px; align-items: center; font-size: 12px; color: var(--text-secondary); }
+    .mini .meter i { height: 6px; }
+    .wcard .more { margin-top: auto; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .wcard .more:hover { text-decoration: underline; }
     .map-wrap { position: relative; background: var(--ocean); touch-action: none; }
     #map { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 520; cursor: grab; user-select: none; }
     @media (max-width: 600px) { #map { aspect-ratio: 1000 / 760; } }
@@ -173,6 +196,7 @@
     <div class="types" id="types" role="group" aria-label="Filter by wine type"></div>
 
     <div class="atlas section" style="margin-top:14px">
+      <div class="left-col">
       <div class="card map-card">
         <div class="map-wrap" id="map-wrap">
           <svg id="map" role="img" aria-label="World map of wine regions"></svg>
@@ -185,6 +209,8 @@
           <div class="tip" id="tip" hidden></div>
         </div>
       </div>
+      <section class="card guide" id="guide" aria-labelledby="guide-h" hidden></section>
+      </div>
       <aside class="card panel" id="panel" aria-live="polite"></aside>
     </div>
   </main>
@@ -194,10 +220,10 @@
   </footer>
 
   <script src="../assets/js/charts.js"></script>
-  <script src="world-map.js"></script>
-  <script src="wine-grapes.js"></script>
-  <script src="wine-europe.js"></script>
-  <script src="wine-world.js"></script>
-  <script src="wine-atlas.js"></script>
+  <script src="world-map.js?v=202612172026"></script>
+  <script src="wine-grapes.js?v=202612172026"></script>
+  <script src="wine-europe.js?v=202612172026"></script>
+  <script src="wine-world.js?v=202612172026"></script>
+  <script src="wine-atlas.js?v=202612172026"></script>
 </body>
 </html>
