@@ -64,7 +64,7 @@
         },
         {
           slug: "cerrado-mineiro", name: "Cerrado Mineiro", lat: -18.9, lon: -46.9, altitude: "800–1,300 m", harvest: "May–Sep",
-          blurb: "A flat savanna plateau with a clear wet and dry season, ideal for drying coffee on patios; Brazil's first coffee region with a protected origin (2013).",
+          blurb: "A flat savanna plateau with a clear wet and dry season, ideal for drying coffee on patios; Brazil's first coffee region with a protected origin (2005), upgraded to a full designation of origin in 2013.",
           coffees: [
             c("Cerrado Mineiro Pulped Natural", "honey", ["catuai", "mundo-novo"], ["medium"], [4, 2, 4],
               "hazelnut, cocoa, brown sugar, orange", "Round and sweet: hazelnut and cocoa with a hint of orange.",
@@ -122,7 +122,7 @@
     },
     {
       id: "188", slug: "costa-rica", name: "Costa Rica",
-      blurb: "Grows only Arabica (Robusta was banned in 1989 to protect quality). Small 'micro-mills' let farmers process their own coffee, and Costa Rica popularized the honey process.",
+      blurb: "Grows almost only Arabica: Robusta planting was banned in 1988 to protect quality, and although a 2018 decree allowed it in low zones, the country remains essentially all-Arabica. Small 'micro-mills' let farmers process their own coffee, and Costa Rica popularized the honey process.",
       regions: [
         {
           slug: "tarrazu", name: "Tarrazú", lat: 9.65, lon: -84.02, altitude: "1,200–1,900 m", harvest: "Nov–Mar",
@@ -350,7 +350,7 @@
     },
     {
       id: "840", slug: "usa", name: "United States (Hawaii)",
-      blurb: "Hawaii is the only US state with a sizable coffee industry. Kona coffee grows on volcanic slopes on the Big Island; labels saying 'Kona blend' need only 10% Kona.",
+      blurb: "Hawaii is the only US state with a sizable coffee industry. Kona coffee grows on volcanic slopes on the Big Island; labels saying 'Kona blend' need only 10% Kona (rising to 51% from July 2027).",
       regions: [
         {
           slug: "kona", name: "Kona", lat: 19.55, lon: -155.9, altitude: "150–900 m", harvest: "Aug–Jan",
@@ -363,7 +363,7 @@
           ],
         },
         {
-          slug: "kau", name: "Kaʻū", lat: 19.15, lon: -155.55, altitude: "500–700 m", harvest: "Aug–Jan",
+          slug: "kau", name: "Kaʻū", lat: 19.15, lon: -155.55, altitude: "300–800 m", harvest: "Aug–Jan",
           blurb: "Southern Big Island district whose coffees won awards in the 2010s.",
           coffees: [
             c("Kaʻū Washed", "washed", ["typica", "caturra"], ["light", "medium"], [3, 3, 4],

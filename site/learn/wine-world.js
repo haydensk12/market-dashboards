@@ -106,11 +106,11 @@
     },
     {
       id: "032", slug: "argentina", name: "Argentina",
-      blurb: "The world's highest vineyards. Vines grow in a desert at the foot of the Andes, watered by snowmelt.",
+      blurb: "Some of the world's highest vineyards. Vines grow in a desert at the foot of the Andes, watered by snowmelt.",
       regions: [
         {
           slug: "mendoza", name: "Mendoza", lat: -33.0, lon: -68.8, climate: "High-altitude desert",
-          blurb: "About 70% of Argentina's wine; vineyards at 800-1,500 m. The Uco Valley is the high, cool frontier.",
+          blurb: "About 70% of Argentina's wine; vineyards at roughly 600-1,700 m. The Uco Valley is the high, cool frontier.",
           wines: [
             w("Mendoza Malbec", "red", ["malbec"], "GI · Luján de Cuyo, Uco Valley", [4, 3, 3, 1],
               "plum, blackberry, violet, cocoa", "Plush, purple and velvety, with altitude-fresh acidity.", "Asado (grilled beef), empanadas", { age: "2-12 years" }),
@@ -182,7 +182,7 @@
       regions: [
         {
           slug: "canelones", name: "Canelones", lat: -34.5, lon: -56.2, climate: "Humid maritime",
-          blurb: "Near Montevideo; most of the country's vineyards. Basque immigrants brought Tannat here in 1870.",
+          blurb: "Near Montevideo; most of the country's vineyards. Basque immigrants brought Tannat to Uruguay in 1870.",
           wines: [
             w("Uruguayan Tannat", "red", ["tannat"], "Canelones", [4, 4, 5, 1],
               "black plum, raspberry, smoke, licorice", "Powerful tannin, softened by the climate; Uruguay's national grape.", "Grilled beef (asado), chivito"),
@@ -340,7 +340,7 @@
         },
         {
           slug: "central-otago", name: "Central Otago", lat: -45.03, lon: 169.2, climate: "Continental (the only one in NZ)",
-          blurb: "The world's southernmost wine region, among snowy mountains and gorges.",
+          blurb: "One of the world's southernmost wine regions, among snowy mountains and gorges.",
           wines: [
             w("Central Otago Pinot Noir", "red", ["pinot-noir"], "GI", [3, 4, 2, 1],
               "dark cherry, plum, thyme, spice", "Vivid, ripe and herbal, with mountain freshness.", "Lamb, venison, duck"),

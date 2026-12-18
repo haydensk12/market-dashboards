@@ -92,7 +92,7 @@
     },
     {
       id: "598", slug: "papua-new-guinea", name: "Papua New Guinea",
-      blurb: "Coffee arrived from Jamaica's Blue Mountain stock in the 1930s; most is now grown in village gardens in the highlands.",
+      blurb: "Today's coffee traces to Jamaican Blue Mountain seed planted in the late 1920s, which spread into the highlands in the 1930s; most is now grown in village gardens there.",
       regions: [
         {
           slug: "western-highlands", name: "Western Highlands", lat: -5.86, lon: 144.23, altitude: "1,400–1,900 m", harvest: "Apr–Sep",

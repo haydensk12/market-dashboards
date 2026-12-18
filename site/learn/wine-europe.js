@@ -11,7 +11,7 @@
           slug: "bordeaux", name: "Bordeaux", lat: 44.9, lon: -0.5, climate: "Maritime",
           blurb: "Blends rather than single grapes. The Gironde estuary splits the gravel-soiled Left Bank (Cabernet Sauvignon) from the clay-and-limestone Right Bank (Merlot).",
           wines: [
-            w("Pauillac", "red", ["cabernet-sauvignon", "merlot", "cabernet-franc"], "AOC · Left Bank, home to three of the five 1855 First Growths", [5, 3, 5, 1],
+            w("Pauillac", "red", ["cabernet-sauvignon", "merlot", "cabernet-franc"], "AOC · Left Bank, home to three of the five First Growths (1855 classification, revised 1973)", [5, 3, 5, 1],
               "blackcurrant, cedar, graphite, tobacco, pencil shavings", "Firm, structured and long; tight when young, it opens into cedar and cigar box after a decade or more.", "Lamb, ribeye, hard aged cheeses", { age: "10-40 years" }),
             w("Saint-Émilion", "red", ["merlot", "cabernet-franc"], "AOC · Right Bank, limestone plateau", [4, 3, 4, 1],
               "plum, black cherry, violet, truffle", "Rounder and plusher than the Left Bank, with Merlot's softness and Cabernet Franc's perfume.", "Duck, mushrooms, roast beef", { age: "5-25 years" }),
@@ -47,7 +47,7 @@
           slug: "champagne", name: "Champagne", lat: 49.05, lon: 4.0, climate: "Cool continental",
           blurb: "The coolest major French region, on chalk. Acidic base wines get a second fermentation in the bottle (the traditional method) and age on their lees for bready complexity.",
           wines: [
-            w("Champagne Brut NV", "sparkling", ["chardonnay", "pinot-noir", "pinot-meunier"], "AOC · non-vintage, at least 15 months on lees", [3, 5, 1, 1],
+            w("Champagne Brut NV", "sparkling", ["chardonnay", "pinot-noir", "pinot-meunier"], "AOC · non-vintage, at least 15 months aging (12 on lees)", [3, 5, 1, 1],
               "green apple, lemon, brioche, toasted almond", "A house blend of several years for a consistent style: crisp, fine bubbles and toasty depth.", "Oysters, fried chicken, potato chips", { age: "Ready now; 1-5 years" }),
             w("Blanc de Blancs", "sparkling", ["chardonnay"], "AOC · 100% Chardonnay, often from the Côte des Blancs", [2, 5, 1, 1],
               "lemon, white flowers, chalk, brioche", "The most precise and elegant style; ages into nutty, honeyed complexity.", "Caviar, sushi, scallops", { age: "2-20 years" }),
@@ -159,7 +159,7 @@
           wines: [
             w("Chianti Classico", "red", ["sangiovese"], "DOCG · black rooster symbol; at least 80% Sangiovese", [3, 5, 4, 1],
               "sour cherry, tomato leaf, violet, dried herbs", "Savory and high-acid with dusty tannin, born to go with food.", "Pasta with ragù, bistecca alla fiorentina, pizza", { age: "3-15 years" }),
-            w("Brunello di Montalcino", "red", ["sangiovese"], "DOCG · 100% Sangiovese, released after 5 years", [4, 4, 5, 1],
+            w("Brunello di Montalcino", "red", ["sangiovese"], "DOCG · 100% Sangiovese, released in the 5th year after harvest", [4, 4, 5, 1],
               "black cherry, leather, fig, espresso, herbs", "Sangiovese at its most powerful and long-lived.", "Wild boar, roast lamb, Pecorino", { age: "10-30 years" }),
             w("Bolgheri Rosso (Super Tuscan)", "red", ["cabernet-sauvignon", "merlot", "cabernet-franc"], "DOC · coastal; Sassicaia started the movement", [5, 3, 4, 1],
               "blackcurrant, cedar, Mediterranean herbs, cocoa", "Bordeaux grapes in Tuscan sun: polished, rich and modern.", "Grilled steak, lamb chops", { age: "5-25 years" }),
@@ -283,7 +283,7 @@
         },
         {
           slug: "penedes", name: "Penedès (Cava)", lat: 41.35, lon: 1.7, climate: "Mediterranean",
-          blurb: "South of Barcelona, the heart of Cava production, made by the same bottle-fermentation method as Champagne.",
+          blurb: "Southwest of Barcelona, the heart of Cava production, made by the same bottle-fermentation method as Champagne.",
           wines: [
             w("Cava Brut", "sparkling", ["viura", "xarel-lo", "parellada"], "DO · traditional method, at least 9 months on lees", [2, 4, 1, 1],
               "lemon, green apple, almond, earth", "Crisp, earthy and great value; Xarel·lo adds body.", "Tapas, jamón, fried calamari"),

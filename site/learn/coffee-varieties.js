@@ -56,7 +56,7 @@
   C.varieties = {
     heirloom: v("Ethiopian heirloom", "Arabica", "Ethiopia", "Thousands of wild and local landraces in Arabica's birthplace, often grown mixed together: the most genetically diverse coffee on earth.", "jasmine, bergamot, stone fruit, berries"),
     typica: v("Typica", "Arabica", "Yemen via Java", "One of the two original cultivated lines, carried from Yemen to Java and on to the Caribbean and Latin America. Low-yielding but clean and sweet.", "clean, sweet, mild citrus, chocolate"),
-    bourbon: v("Bourbon", "Arabica", "Réunion (Île Bourbon)", "The other founding line, a natural mutation of Typica on Réunion. Prized for sweetness and complexity; comes in red, yellow and pink forms.", "caramel, red fruit, sweet acidity"),
+    bourbon: v("Bourbon", "Arabica", "Réunion (Île Bourbon)", "The other founding line, closely related to Typica (probably its offspring), taken from Yemen to Réunion in the early 1700s. Prized for sweetness and complexity; comes in red and yellow forms ('Pink Bourbon' has turned out to be a separate, Ethiopian-type variety).", "caramel, red fruit, sweet acidity"),
     "yellow-bourbon": v("Yellow Bourbon", "Arabica", "Brazil", "A Bourbon whose cherries ripen yellow; especially sweet and common in Brazil.", "caramel, honey, orange"),
     caturra: v("Caturra", "Arabica", "Brazil", "A compact dwarf mutation of Bourbon that can be planted densely; a Latin American workhorse.", "bright citrus, caramel"),
     catuai: v("Catuaí", "Arabica", "Brazil", "A cross of Mundo Novo and Caturra: short, productive and wind-resistant.", "chocolate, nut, mild fruit"),
@@ -71,7 +71,7 @@
     kent: v("Kent", "Arabica", "India", "Early rust-tolerant Typica selection from India, also planted in East Africa.", "cocoa, spice"),
     "villa-sarchi": v("Villa Sarchí", "Arabica", "Costa Rica", "Dwarf Bourbon mutation from Costa Rica's West Valley that thrives at altitude in wind.", "honey, stone fruit, bright acidity"),
     pacamara: v("Pacamara", "Arabica", "El Salvador", "Pacas × Maragogipe cross with huge beans and bold, savory-fruity character.", "grapefruit, chocolate, herbs, tropical fruit"),
-    lempira: v("Lempira", "Arabica", "Honduras", "Rust-resistant Catimor-type variety bred in Honduras.", "chocolate, caramel"),
+    lempira: v("Lempira", "Arabica", "Honduras", "Catimor-type variety bred in Honduras for leaf-rust resistance, which has since broken down.", "chocolate, caramel"),
     sidra: v("Sidra", "Arabica", "Ecuador", "Probably Bourbon × Typica (or an Ethiopian line) from Ecuador; floral and fruit-forward, a competition favorite.", "floral, peach, honey"),
     catimor: v("Catimor", "Arabica (hybrid)", "Portugal / Brazil", "Caturra crossed with Timor Hybrid (which carries Robusta genes) for leaf-rust resistance; productive, used across Asia.", "cocoa, herbal, earthy"),
     s795: v("S795", "Arabica", "India", "Indian selection (Kent × S288) planted across India and Indonesia.", "chocolate, spice, mild fruit"),
@@ -139,7 +139,7 @@
     drip: {
       name: "Drip machine", icon: "▽",
       what: "An automatic brewer that showers hot water over a flat or cone filter basket.",
-      grind: "Medium (like coarse sand)", ratio: "1:16–1:17 (about 2 tbsp per 6 oz)", temp: "92–96°C if your machine gets there", time: "4–6 minutes",
+      grind: "Medium (like coarse sand)", ratio: "1:16–1:18 (about 2 tbsp per 6 oz)", temp: "92–96°C if your machine gets there", time: "4–6 minutes",
       roast: ["medium", "light"],
       why: "A paper-filtered, everyday cup. Most machines run a little cool and uneven, so balanced, sweet medium roasts from Central and South America are the most forgiving and taste good by the pot.",
       picks: [
@@ -157,7 +157,7 @@
       why: "Very hot and concentrated, close to espresso but harsher. Low-acid, chocolatey medium-dark beans stay sweet; bright light roasts tend to turn sharp and sour.",
       picks: [
         ["brazil/sul-de-minas/sul-de-minas-natural", "Nutty, chocolatey and forgiving under high heat."],
-        ["india/chikmagalur/chikmagalur-washed-arabica", "Low-acid cocoa and spice, the Indian filter-coffee tradition."],
+        ["india/chikmagalur/chikmagalur-washed-arabica", "Low-acid cocoa and spice, the same beans behind South India's strong filter coffee."],
         ["mexico/chiapas/chiapas-washed", "Soft chocolate and nut; smooth with milk."],
         ["honduras/copan/copan-washed", "Toffee and chocolate with good body."],
       ],

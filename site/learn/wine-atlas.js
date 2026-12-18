@@ -421,7 +421,7 @@
     let c;
     if (w.type === "sparkling") c = [6, 8];
     else if (w.type === "rose") c = [8, 10];
-    else if (w.type === "sweet") c = [8, 12];
+    else if (w.type === "sweet") c = [6, 10];
     else if (w.type === "orange") c = [12, 14];
     else if (w.type === "fortified") c = sweet <= 1 ? [7, 10] : tannin >= 4 ? [16, 18] : [12, 14];
     else if (w.type === "white") c = body <= 2 ? [7, 10] : body === 3 ? [10, 12] : [11, 13];

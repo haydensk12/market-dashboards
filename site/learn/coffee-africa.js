@@ -55,7 +55,7 @@
     },
     {
       id: "404", slug: "kenya", name: "Kenya",
-      blurb: "Famous for intense, juicy acidity and blackcurrant flavor from the SL28 and SL34 varieties, grown on red volcanic soil around Mount Kenya. Coffee is sold by grade (AA = the largest beans) through a weekly auction in Nairobi.",
+      blurb: "Famous for intense, juicy acidity and blackcurrant flavor from the SL28 and SL34 varieties, grown on red volcanic soil around Mount Kenya. Coffee is sold by grade (AA = large, screen-18 beans, the top standard grade) through a weekly auction in Nairobi.",
       regions: [
         {
           slug: "nyeri", name: "Nyeri", lat: -0.42, lon: 36.95, altitude: "1,600–2,000 m", harvest: "Oct–Dec (main), May–Jul (fly crop)",
