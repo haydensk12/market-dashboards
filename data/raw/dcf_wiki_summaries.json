@@ -705,5 +705,40 @@
   "description": "American utility company",
   "url": "https://en.wikipedia.org/wiki/Xcel_Energy",
   "ts": 1797617317.8517735
+ },
+ "ANT": {
+  "title": "Anthropic",
+  "extract": "Anthropic, PBC is an American artificial intelligence (AI) public benefit corporation headquartered in San Francisco, California. Its flagship product is Claude, a series of proprietary large language models (LLMs). In January 2021, Anthropic was founded by former members of OpenAI over disagreements on AI safety, including siblings Daniela Amodei and Dario Amodei, who are president and CEO, respectively. Anthropic's initial public offering in November 2026 was the largest ever by amount raised, valuing it around $1.5 trillion, the world's most valuable AI pure play.",
+  "description": "American artificial intelligence company",
+  "url": "https://en.wikipedia.org/wiki/Anthropic",
+  "ts": 1797894508.7428598
+ },
+ "GM": {
+  "title": "General_Motors",
+  "extract": "General Motors Company (GM) is an American multinational automotive manufacturing company headquartered in Detroit, Michigan, United States. The company is most known for owning and manufacturing four automobile brands: Chevrolet, Buick, GMC, and Cadillac, each a separate division of GM. By total sales, it has continuously been the largest automaker in the United States, and was the largest in the world for 77 years before losing the title to Toyota in 2008.",
+  "description": "American multinational automotive company",
+  "url": "https://en.wikipedia.org/wiki/General_Motors",
+  "ts": 1797894508.7428598
+ },
+ "HLT": {
+  "title": "Hilton_Worldwide",
+  "extract": "Hilton Worldwide Holdings Inc. is an American multinational hospitality company that manages and franchises a broad portfolio of hotels, resorts, and timeshare properties. Founded by Conrad Hilton in May 1919, the company is now led by Christopher J. Nassetta. Hilton is headquartered in Tysons, Virginia, United States.",
+  "description": "American hospitality company",
+  "url": "https://en.wikipedia.org/wiki/Hilton_Worldwide",
+  "ts": 1797894508.7428598
+ },
+ "KMB": {
+  "title": "Kimberly-Clark",
+  "extract": "Kimberly-Clark Corporation is an American multinational consumer goods company headquartered in Irving, Texas. The company manufactures and markets personal care, tissue, consumer health, and professional hygiene products. Its brands include Aveeno, Huggies, Kleenex, Kotex, Scott, Cottonelle, Depend, Tylenol, Band-Aid, Listerine, and Neutrogena.",
+  "description": "American multinational personal care corporation",
+  "url": "https://en.wikipedia.org/wiki/Kimberly-Clark",
+  "ts": 1797894508.7428598
+ },
+ "MDLN": {
+  "title": "Medline_Inc.",
+  "extract": "Medline Inc. is an American public healthcare company headquartered in Northfield, Illinois. In June 2021 it was acquired by a consortium of private equity firms Blackstone, Carlyle and Hellman & Friedman valuing the company at US$34 billion in one of the largest leveraged buyouts of all time. It was the nation's largest privately held manufacturer and distributor of medical supplies providing products, education, clinical programs and services across the continuum of care with operations in over 125 countries and territories.",
+  "description": "American healthcare company",
+  "url": "https://en.wikipedia.org/wiki/Medline_Inc.",
+  "ts": 1797894508.7428598
  }
 }
