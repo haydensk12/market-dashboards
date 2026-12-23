@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finance Technicals Flashcards | Hayden Kuhn</title>
+  <meta name="description" content="Interview-prep flashcards for finance technicals: fixed income, investment banking, private banking, financial analyst, credit, mortgages and equities. Half quick concepts, half in-depth and math questions.">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#000000">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .page-head { padding: 32px 0 8px; }
+    .page-head p { margin: 0; }
+    .panel { margin: 18px 0; }
+    .panel h2 { font-size: 16px; margin: 0 0 10px; }
+    .step-label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin: 0 0 8px; font-weight: 600; }
+    .inds { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .ind { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left;
+      border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 10px;
+      padding: 10px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+    .ind:hover { background: var(--surface-2); }
+    .ind .n { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+    .ind[aria-pressed="true"] { border-color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-primary); }
+    .ind .box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--axis); flex: none; display: inline-grid; place-items: center; font-size: 12px; line-height: 1; }
+    .ind[aria-pressed="true"] .box { background: var(--text-primary); border-color: var(--text-primary); color: var(--surface-1); }
+    .ind .lbl { display: flex; align-items: center; gap: 9px; }
+    .row { display: flex; gap: 10px 18px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+    .row .k { font-size: 13px; color: var(--text-secondary); }
+    .btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 8px;
+      padding: 9px 16px; font: inherit; font-size: 14px; cursor: pointer; }
+    .btn:hover { background: var(--surface-2); }
+    .btn.primary { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); font-weight: 600; }
+    .btn.primary:hover { opacity: .9; }
+    .btn:disabled { opacity: .45; cursor: default; }
+    .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+    .link-btn:hover { text-decoration: underline; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .stat { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-1); }
+    .stat .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .stat .l { font-size: 12px; color: var(--text-secondary); }
+
+    /* play */
+    .hud { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); margin: 18px 0 8px; }
+    .hud b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .hud .grow { flex: 1; }
+    .progress { height: 6px; background: var(--meter-track); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress > div { height: 100%; background: var(--text-primary); border-radius: 999px; transition: width .25s; }
+    .flash { min-height: 260px; padding: 26px 28px; }
+    .flash .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tag { font-size: 12px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; color: var(--text-secondary); }
+    .tag.lvl-basic { color: var(--text-primary); }
+    .tag.lvl-technical { color: var(--surface-1); background: var(--text-primary); border-color: var(--text-primary); }
+    .q { font-size: 21px; line-height: 1.4; font-weight: 600; margin: 0 0 6px; }
+    .firms { font-size: 13px; color: var(--text-secondary); margin: 8px 0 0; }
+    .ans { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 18px; }
+    .ans p { margin: 0 0 10px; line-height: 1.55; }
+    .ans ul { margin: 0 0 10px; padding-left: 20px; line-height: 1.5; }
+    .steps { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; margin: 12px 0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-x: auto; }
+    .steps-h { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary); margin: 14px 0 0; }
+    .meta { font-size: 12.5px; color: var(--text-secondary); margin-top: 12px; }
+    .meta a { color: inherit; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+    .actions .hint { font-size: 12px; color: var(--text-secondary); margin-left: auto; }
+    .btn.got { border-color: var(--status-good); }
+    .btn.miss { border-color: var(--status-critical); }
+    kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+
+    /* results */
+    table.res { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+    table.res th, table.res td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    table.res th { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+    table.res .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .missed-list { margin: 10px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+    .new-best { color: var(--status-good); font-weight: 600; }
+    .about-deck p { margin: 0 0 10px; line-height: 1.55; }
+    .src-list { font-size: 13px; line-height: 1.6; padding-left: 18px; margin: 6px 0 0; }
+    .src-list li { break-inside: avoid; margin-bottom: 3px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) { .flash { padding: 18px; } .q { font-size: 18px; } .actions .hint { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">Hayden Kuhn</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html#dashboards">Dashboards</a>
+        <a href="../index.html#learn" class="hide-sm">Learn</a>
+        <a href="#about-deck" class="hide-sm">About the cards</a>
+        <button class="theme-toggle" type="button">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow"><a href="../index.html#learn" style="color:inherit">Learn</a> / Interview prep</p>
+      <h1>Finance Technicals Flashcards</h1>
+      <p class="muted">Practice the technical questions finance interviewers ask. Pick one or more industries, answer each question out loud,
+        then flip the card to compare with the model answer and grade yourself. Every round is half quick concept questions and half in-depth questions, most with math.</p>
+    </section>
+
+    <!-- setup -->
+    <section id="setup">
+      <div class="card panel">
+        <p class="step-label">1. Choose industries</p>
+        <div class="inds" id="inds"></div>
+        <div class="row">
+          <button class="link-btn" id="all" type="button">Select all</button>
+          <button class="link-btn" id="none" type="button">Clear</button>
+        </div>
+        <p class="step-label" style="margin-top:18px">2. Round length</p>
+        <div class="btn-group" id="len" role="group" aria-label="Round length">
+          <button type="button" data-n="10">10 cards</button>
+          <button type="button" data-n="20" aria-pressed="true">20 cards</button>
+          <button type="button" data-n="40">40 cards</button>
+          <button type="button" data-n="0">Every card</button>
+        </div>
+        <p class="muted" style="font-size:13px;margin:10px 0 0" id="mix-note"></p>
+        <div class="row">
+          <button class="btn primary" id="start" type="button">Start round</button>
+          <button class="btn" id="review" type="button" hidden>Review missed cards</button>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h2>Your record <span class="muted" style="font-weight:400;font-size:13px">(saved in this browser only)</span></h2>
+        <div class="stats" id="record"></div>
+        <div class="row"><button class="link-btn" id="reset" type="button">Reset my record</button></div>
+      </div>
+    </section>
+
+    <!-- play -->
+    <section id="play" hidden>
+      <div class="hud">
+        <span>Card <b id="h-pos">1</b> of <b id="h-tot">20</b></span>
+        <span>Score <b id="h-score">0</b></span>
+        <span>Streak <b id="h-streak">0</b></span>
+        <span class="grow"></span>
+        <button class="link-btn" id="quit" type="button">End round</button>
+      </div>
+      <div class="progress"><div id="bar" style="width:0"></div></div>
+      <article class="card flash" id="flash" aria-live="polite">
+        <div class="tags" id="c-tags"></div>
+        <p class="q" id="c-q"></p>
+        <p class="firms" id="c-firms"></p>
+        <div class="ans" id="c-ans" hidden></div>
+        <div class="actions" id="act-q">
+          <button class="btn primary" id="reveal" type="button">Show answer</button>
+          <span class="hint"><kbd>Space</kbd> to flip</span>
+        </div>
+        <div class="actions" id="act-a" hidden>
+          <button class="btn got" id="got" type="button">&#10003; Got it</button>
+          <button class="btn miss" id="miss" type="button">&#10007; Missed it</button>
+          <span class="hint"><kbd>G</kbd> got it &nbsp; <kbd>M</kbd> missed</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- results -->
+    <section id="done" hidden>
+      <div class="card panel">
+        <h2 id="d-title">Round complete</h2>
+        <div class="stats" id="d-stats"></div>
+        <table class="res" id="d-table"></table>
+        <div id="d-missed"></div>
+        <div class="row">
+          <button class="btn primary" id="again" type="button">New round</button>
+          <button class="btn" id="redo" type="button">Retry the ones I missed</button>
+          <button class="btn" id="back" type="button">Change industries</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel about-deck" id="about-deck">
+      <h2>About the cards</h2>
+      <p>The questions are modeled on technicals that candidates and interview-prep sites publicly report from finance interviews, grouped by industry.
+        Each deck has 30 cards: 15 short concept questions and 15 in-depth questions, at least 10 of which need math you can do by hand.
+        All questions and answers are written for this site, not copied from any guide.</p>
+      <p>A firm name on a card means a public source reported that question, or a very close one, being asked there. Cards with no firm are standard questions asked widely.
+        Every card links to the source behind it. Model answers are a strong starting point, not the only right answer: interviewers care about clear reasoning.</p>
+      <p class="muted" style="font-size:13px">Educational use only. Firm names belong to their owners; no firm endorses or wrote these questions. Your scores stay in your browser and are never sent anywhere.</p>
+      <details>
+        <summary style="cursor:pointer;font-size:14px">Sources used (<span id="src-n">0</span>)</summary>
+        <ul class="src-list" id="src-list"></ul>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">&copy; <span id="yr"></span> Hayden Kuhn &middot; Finance Technicals Flashcards: interview prep written for this site, with sources on every card.</div>
+  </footer>
+
+  <script src="../assets/js/charts.js"></script>
+  <script src="technicals/fi.js?v=202612231200"></script>
+  <script src="technicals/ib.js?v=202612231200"></script>
+  <script src="technicals/pb.js?v=202612231200"></script>
+  <script src="technicals/fa.js?v=202612231200"></script>
+  <script src="technicals/credit.js?v=202612231200"></script>
+  <script src="technicals/mortgage.js?v=202612231200"></script>
+  <script src="technicals/eq.js?v=202612231200"></script>
+  <script src="technicals.js?v=202612231200"></script>
+</body>
+</html>
