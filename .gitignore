@@ -19,3 +19,6 @@ data/raw/sec/dcf_facts_*
 data/raw/sec/submissions_*.json
 data/raw/dcf_close.csv
 data/raw/dcf_adjclose.csv
+
+# UP-NS merger: STB R-1 annual reports (re-downloadable, ~45 MB)
+data/raw/stb_r1/

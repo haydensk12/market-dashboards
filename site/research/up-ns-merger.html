@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can the UP + Norfolk Southern Synergies Pay for the Deal? | Hayden Kuhn</title>
+  <meta name="description" content="An independent stress test of the Union Pacific and Norfolk Southern merger synergy claims, built from STB Form R-1 regulatory filings, STB wage data, the STB merger application and the joint proxy.">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="theme-color" content="#000000">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <style>
+    .page-head { padding: 32px 0 4px; max-width: 860px; }
+    .page-head .lede { font-size: 17px; color: var(--text-secondary); margin: 8px 0 14px; line-height: 1.55; }
+    .head-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 600; padding: 7px 14px; border-radius: 8px;
+           border: 1px solid var(--accent); color: var(--accent); background: var(--surface-1); text-decoration: none; }
+    .btn:hover { background: var(--surface-2); }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .kpis { grid-template-columns: 1fr; } }
+    .kpi .k-label { font-size: 13px; color: var(--text-secondary); margin: 0 0 6px; }
+    .kpi .k-num { font-size: 32px; font-weight: 650; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .kpi .k-sub { font-size: 13px; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.4; }
+    .verdict { border-left: 3px solid var(--accent); }
+    .verdict ol { margin: 6px 0 0; padding-left: 20px; }
+    .verdict li { margin: 0 0 10px; line-height: 1.55; }
+    .tests > .card + .card { margin-top: 20px; }
+    .test-tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 4px; }
+    .card h2 { margin-bottom: 6px; }
+    .card .intro { color: var(--text-secondary); margin: 0 0 14px; max-width: 860px; }
+    .finding { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; margin: 14px 0 0; font-size: 14px; line-height: 1.55; }
+    .finding strong { color: var(--text-primary); }
+    .two-col { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    .note { font-size: 13px; color: var(--text-secondary); margin: 10px 0 0; line-height: 1.5; }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+    @media (max-width: 640px) { .stat-row { grid-template-columns: 1fr; } }
+    .stat { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .stat .s-num { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .stat .s-label { font-size: 12.5px; color: var(--text-secondary); line-height: 1.35; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data th, table.data td { padding: 7px 10px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+    table.data th { color: var(--text-secondary); font-weight: 600; }
+    table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.data tr.hl td { font-weight: 650; }
+    .table-scroll { overflow-x: auto; }
+    details.more { margin-top: 12px; }
+    details.more summary { cursor: pointer; color: var(--accent); font-size: 14px; font-weight: 600; }
+    .bars .row-label { font-size: 12.5px; fill: var(--text-primary); }
+    .bars .val { font-size: 12px; fill: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .bars .val.sec { fill: var(--text-secondary); }
+    .legend { margin: 0 0 8px; }
+    .legend .sq { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .src-list { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+    .src-list li { margin-bottom: 6px; }
+    .method li { margin-bottom: 8px; line-height: 1.55; font-size: 14px; }
+    .tag-up { color: var(--series-1); font-weight: 650; }
+    .tag-ns { color: var(--series-2); font-weight: 650; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">Hayden Kuhn</a>
+      <nav class="nav" aria-label="Main">
+        <a href="../index.html#dashboards" class="hide-sm">Dashboards</a>
+        <a href="../index.html#research" aria-current="page">Research</a>
+        <a href="../index.html#learn" class="hide-sm">Learn</a>
+        <button class="theme-toggle" type="button">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <p class="eyebrow">Deal analysis &middot; Union Pacific / Norfolk Southern &middot; STB Finance Docket 36873</p>
+      <h1>Can the Union Pacific + Norfolk Southern synergies pay for the deal?</h1>
+      <p class="lede">Union Pacific agreed to pay $320 a share for Norfolk Southern, promising $2.75 billion a year of synergies. Railroads file
+        detailed regulatory accounts with the Surface Transportation Board, so the claims can be checked against the actual cost lines they
+        would have to come from. This analysis rebuilds both railroads from 12 years of STB Form R-1 filings and tests every synergy
+        category in the merger application.</p>
+      <div class="head-actions">
+        <a class="btn" href="up-ns-synergy-model.xlsx" download>Download the Excel model</a>
+        <span class="muted" style="font-size:13px" id="asof"></span>
+      </div>
+    </section>
+
+    <div class="disclaimer" role="note"><span class="tag">Note</span>
+      <p>Independent analysis from public filings, not investment advice. The merger is still before the STB (final briefs due May 28, 2027).
+        Synergy claims are the applicants' own figures in 2023 dollars; R-1 figures are regulatory accounts and differ from GAAP results.</p></div>
+
+    <section class="section kpis" aria-label="Key numbers">
+      <div class="card kpi"><p class="k-label">Premium paid for NS</p><div class="k-num" id="k-prem">--</div><p class="k-sub" id="k-prem-sub"></p></div>
+      <div class="card kpi"><p class="k-label">Claimed annual synergies</p><div class="k-num">$2.75B</div><p class="k-sub" id="k-syn-sub"></p></div>
+      <div class="card kpi"><p class="k-label">NS's excess cost vs UP's unit costs</p><div class="k-num" id="k-gap">--</div><p class="k-sub" id="k-gap-sub"></p></div>
+      <div class="card kpi"><p class="k-label">Synergies needed to break even</p><div class="k-num" id="k-be">--</div><p class="k-sub" id="k-be-sub"></p></div>
+    </section>
+
+    <section class="section card verdict" aria-labelledby="v-h">
+      <h2 id="v-h">What the filings show</h2>
+      <ol id="verdict"></ol>
+    </section>
+
+    <section class="section tests" aria-label="The tests">
+      <div class="card" id="t0">
+        <p class="test-tag">Starting point</p>
+        <h2>Two railroads, one efficiency gap</h2>
+        <p class="intro">The operating ratio is operating expenses divided by revenue, the industry's main efficiency measure (lower is better).
+          Union Pacific has run 6 to 18 points leaner than Norfolk Southern for a decade, and that gap is what the cost synergies are meant to close.</p>
+        <div class="legend" id="or-legend"></div>
+        <div class="chart" id="or-chart" style="height:280px"></div>
+        <p class="note">Source: STB Form R-1, Schedule 210 (operating expenses / total railway operating revenues). NS 2023 includes about $1.1B of East Palestine derailment costs; 2024-25 include insurance recoveries.</p>
+        <details class="more"><summary>2025 comparison table, including BNSF and CSX</summary>
+          <div class="table-scroll"><table class="data" id="t-2025"></table></div></details>
+      </div>
+
+      <div class="card" id="t1">
+        <p class="test-tag">Test 1 &middot; Is there $965M of cost to take out?</p>
+        <h2>What Norfolk Southern would spend at Union Pacific's unit costs</h2>
+        <p class="intro">Each R-1 expense account is grouped into a cost pool, divided by the operating quantity that drives it (train-miles for crews,
+          gross ton-miles for fuel, car-miles for car hire, route-miles for track, revenue for overhead), then applied to NS's quantities at UP's rate.</p>
+        <div class="legend" id="bench-legend"></div>
+        <div class="chart bars" id="bench-chart"></div>
+        <div class="finding" id="bench-finding"></div>
+        <details class="more"><summary>Benchmark table and the NS overhead adjustment</summary>
+          <div class="table-scroll"><table class="data" id="t-bench"></table></div>
+          <p class="note" id="bench-note"></p></details>
+      </div>
+
+      <div class="card" id="t2">
+        <p class="test-tag">Test 2 &middot; Are the individual claims realistic?</p>
+        <h2>Each claimed saving as a share of the cost it has to come from</h2>
+        <p class="intro">The applicants itemized $965M of annual cost savings into seven categories. Each one is matched to the R-1 cost pool
+          (or, for people, the STB wage data) that it would have to shrink.</p>
+        <div class="two-col">
+          <div><div class="chart bars" id="cov-chart"></div></div>
+          <div>
+            <h3 style="margin-bottom:8px">The people test</h3>
+            <div class="stat-row" style="grid-template-columns:1fr 1fr">
+              <div class="stat"><div class="s-num" id="l-mgmt">--</div><div class="s-label">Claimed saving per management job cut ($260M / 1,138 jobs)</div></div>
+              <div class="stat"><div class="s-num" id="l-avg">--</div><div class="s-label">What NS actually pays a manager, with benefits (STB Wage Form A)</div></div>
+              <div class="stat"><div class="s-num" id="l-craft">--</div><div class="s-label">Claimed saving per union job ($131M / 1,156 jobs)</div></div>
+              <div class="stat"><div class="s-num" id="l-craftavg">--</div><div class="s-label">NS average union pay before benefits (STB Wage Forms A &amp; B)</div></div>
+            </div>
+            <p class="note" id="labor-note"></p>
+          </div>
+        </div>
+        <div class="finding" id="cov-finding"></div>
+        <details class="more"><summary>How each pool is defined</summary>
+          <div class="table-scroll"><table class="data" id="t-cov"></table></div></details>
+      </div>
+
+      <div class="card" id="t3">
+        <p class="test-tag">Test 3 &middot; The revenue synergies</p>
+        <h2>$4.1B of new revenue for two railroads whose traffic has shrunk for a decade</h2>
+        <p class="intro">Almost two-thirds of the headline synergies ($1.78B of $2.75B) come from winning 1.55 million new loads a year, mostly
+          long-haul truck freight moved to intermodal trains. Here is the combined railroad's history next to the claim.</p>
+        <div class="legend" id="rev-legend"></div>
+        <div class="chart" id="rev-chart" style="height:280px"></div>
+        <div class="stat-row" id="rev-stats"></div>
+        <div class="finding" id="rev-finding"></div>
+      </div>
+
+      <div class="card" id="t4">
+        <p class="test-tag">Test 4 &middot; Does it pay for the premium?</p>
+        <h2>Synergy value under five scenarios vs the $13.5B premium</h2>
+        <p class="intro">After-tax synergy cash flows (phased in over three years after an assumed late-2027 close, net of one-time costs) are
+          discounted at 8.1%, the midpoint of the rate Union Pacific's banker used to value the synergies. The dashed line is the premium over NS's unaffected share price.</p>
+        <div class="chart bars" id="pv-chart"></div>
+        <div class="table-scroll" style="margin-top:12px"><table class="data" id="t-scen"></table></div>
+        <div class="finding" id="pv-finding"></div>
+      </div>
+
+      <div class="card" id="method">
+        <h2>Method and caveats</h2>
+        <ul class="method" id="method-list"></ul>
+      </div>
+
+      <div class="card" id="sources">
+        <h2>Sources</h2>
+        <ul class="src-list" id="src-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">&copy; <span id="yr"></span> Hayden Kuhn &middot; Built with Python from public STB and SEC filings &middot; Not investment advice.</div>
+  </footer>
+
+  <script src="../assets/js/charts.js"></script>
+  <script src="../data/upns_merger.js?v=202612241500"></script>
+  <script src="up-ns-merger.js?v=202612241500"></script>
+</body>
+</html>
