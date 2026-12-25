@@ -1,7 +1,7 @@
 {
  "dashboard": "Nasdaq-100 DCF",
  "as_of": "2026-12-24",
- "generated_at": "2026-12-24T23:15:47+00:00",
+ "generated_at": "2026-12-25T23:06:08+00:00",
  "params": {
   "g_cap": 0.03,
   "erp_override": null,
