@@ -1,0 +1,91 @@
+{
+  "part": 8,
+  "title": "Eleven Signs",
+  "description": "Three years later: one brother built an empire. The other built debt.",
+  "scenes": [
+    {
+      "footage_queries": [
+        "city timelapse",
+        "highway traffic",
+        "city skyline"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "Three years later."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "auto repair shop",
+        "mechanic working",
+        "car lift garage"
+      ],
+      "lines": [
+        {
+          "speaker": "Walt",
+          "text": "Shop number eleven opens Monday. Eleven, Timmy."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Ten more than anyone thought I'd have."
+        },
+        {
+          "speaker": "Walt",
+          "text": "Ten more than your father thought."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "college campus",
+        "university building",
+        "messy room"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "Eric's business degree? He dropped out sophomore year. The loan didn't drop with him."
+        },
+        {
+          "speaker": "Eric",
+          "text": "Dad, I just need a little more for my startup. It's a sneaker resale app."
+        },
+        {
+          "speaker": "Dad",
+          "text": "Son, we're behind on the payments."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "bills table",
+        "calculator bills",
+        "paperwork desk"
+      ],
+      "lines": [
+        {
+          "speaker": "Mom",
+          "text": "Rick, that's three missed payments. The bank keeps calling."
+        },
+        {
+          "speaker": "Dad",
+          "text": "I'll handle it."
+        },
+        {
+          "speaker": "Mom",
+          "text": "We should call Timmy."
+        },
+        {
+          "speaker": "Dad",
+          "text": "Over my dead body."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Timmy had moved out by then. But every week, he still sent Mom grocery money."
+        }
+      ]
+    }
+  ]
+}

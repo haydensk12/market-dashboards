@@ -1,0 +1,14 @@
+{
+  "title": "The Other Son",
+  "hashtags": ["TheOtherSon", "story", "familydrama", "series"],
+  "characters": {
+    "Narrator": {"voice": "en-US-AndrewNeural", "piper": "en_US-ryan-high", "color": "#FFFFFF"},
+    "Timmy": {"voice": "en-US-BrianNeural", "piper": "en_US-joe-medium", "color": "#4FC3F7"},
+    "Eric": {"voice": "en-US-RogerNeural", "piper": "en_US-bryce-medium", "color": "#FFB74D"},
+    "Dad": {"voice": "en-US-ChristopherNeural", "piper": "en_US-norman-medium", "color": "#EF5350"},
+    "Mom": {"voice": "en-US-JennyNeural", "piper": "en_US-amy-medium", "color": "#CE93D8"},
+    "Walt": {"voice": "en-US-GuyNeural", "piper": "en_US-john-medium", "color": "#81C784"},
+    "Banker": {"voice": "en-US-SteffanNeural", "piper": "en_US-kusal-medium", "color": "#B0BEC5"},
+    "Auctioneer": {"voice": "en-US-SteffanNeural", "piper": "en_US-kusal-medium", "color": "#B0BEC5"}
+  }
+}

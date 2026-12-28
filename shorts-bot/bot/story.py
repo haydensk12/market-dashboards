@@ -1,0 +1,256 @@
+"""Story series: pre-written multi-character episodes with one voice per character and
+on-screen graphics (title card, speaker name tags, captions, progress bar, next-part card).
+
+A series lives in series/<slug>/: series.json (title, hashtags, characters with voices and
+colours) and part01.json, part02.json, ... (title, description, scenes of dialogue lines).
+"""
+import json
+import wave
+from pathlib import Path
+
+import edge_tts
+from pydantic import BaseModel
+
+from . import footage, render, voice
+from .captions import _chunks, _ts
+from .config import HEIGHT, ROOT, TTS_ENGINE, WIDTH
+
+SERIES_DIR = ROOT / "series"
+TITLE_HOLD = 2.2   # seconds of title card before the first line
+LINE_GAP = 0.35    # pause between lines
+END_HOLD = 2.8     # seconds of end card after the last line
+RATE = 44100
+
+
+class Line(BaseModel):
+    speaker: str
+    text: str
+
+
+class StoryScene(BaseModel):
+    footage_queries: list[str]
+    lines: list[Line]
+
+
+class Part(BaseModel):
+    part: int
+    title: str
+    description: str
+    scenes: list[StoryScene]
+
+
+class Character(BaseModel):
+    voice: str
+    piper: str
+    color: str = "#FFFFFF"
+
+
+class Series(BaseModel):
+    title: str
+    hashtags: list[str] = []
+    characters: dict[str, Character]
+
+
+def load(slug: str) -> tuple[Series, list[Path]]:
+    folder = SERIES_DIR / slug
+    if not folder.is_dir():
+        raise SystemExit(f"No series folder {folder}")
+    series = Series.model_validate_json((folder / "series.json").read_text(encoding="utf-8"))
+    return series, sorted(folder.glob("part*.json"))
+
+
+def load_part(path: Path) -> Part:
+    return Part.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+# --- audio --------------------------------------------------------------------------------
+
+def _voice_lines(series: Series, lines: list[Line], work: Path) -> list[tuple[Path, list[dict], float]]:
+    """One clip per line in the speaker's voice. If Microsoft's service fails for any line,
+    every line is redone with the offline Piper voices so the cast stays consistent."""
+    for name in {l.speaker for l in lines}:
+        if name not in series.characters:
+            raise SystemExit(f"Speaker {name!r} is not in series.json characters")
+    if TTS_ENGINE in ("auto", "edge"):
+        try:
+            return [voice._scene_edge(l.text, i, work, series.characters[l.speaker].voice)
+                    for i, l in enumerate(lines)]
+        except edge_tts.exceptions.EdgeTTSException as exc:
+            if TTS_ENGINE == "edge":
+                raise
+            print(f"  Microsoft voices unavailable ({type(exc).__name__}); using offline Piper voices")
+    return [voice._scene_piper(voice._piper_voice(series.characters[l.speaker].piper), l.text, i, work)
+            for i, l in enumerate(lines)]
+
+
+def _silence(seconds: float) -> bytes:
+    return b"\x00\x00" * int(RATE * seconds)
+
+
+# --- graphics (ASS subtitles: text, boxes and simple shapes drawn by ffmpeg) ---------------
+
+def _ass_color(hex_rgb: str, alpha: str = "00") -> str:
+    h = hex_rgb.lstrip("#")
+    return f"&H{alpha}{h[4:6]}{h[2:4]}{h[0:2]}".upper()
+
+
+def _ink_for(hex_rgb: str) -> str:
+    """Black text on light tags, white on dark ones."""
+    h = hex_rgb.lstrip("#")
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    return "&H00111111" if (0.299 * r + 0.587 * g + 0.114 * b) > 150 else "&H00FFFFFF"
+
+
+def _esc(text: str) -> str:
+    return text.replace("{", "(").replace("}", ")").replace("\\", "/")
+
+
+def _rect(x1: int, y1: int, x2: int, y2: int) -> str:
+    return f"m {x1} {y1} l {x2} {y1} {x2} {y2} {x1} {y2}"
+
+
+HEADER = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {WIDTH}
+PlayResY: {HEIGHT}
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Shape,Arial,20,&H00000000,&H00000000,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: Cap,Arial,86,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,7,3,2,80,80,560,1
+Style: Tag,Arial,54,&H00111111,&H00111111,&H00FFFFFF,&H00000000,-1,0,0,0,100,100,2,0,3,14,0,2,0,0,0,1
+Style: Head,Arial,40,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,3,0,3,12,0,7,0,0,0,1
+Style: Big,Arial,118,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,4,0,1,6,4,5,60,60,0,1
+Style: Mid,Arial,62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,6,0,1,4,2,5,60,60,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+
+
+def _ev(layer: int, start: float, end: float, style: str, text: str) -> str:
+    return f"Dialogue: {layer},{_ts(start)},{_ts(end)},{style},,0,0,0,,{text}\n"
+
+
+def write_graphics(series: Series, part: Part, total_parts: int, next_title: str | None,
+                   timed_lines: list[dict], total: float, path: Path) -> Path:
+    ev = [HEADER]
+    accent = "#FFD54F"
+
+    # Light dimming over the whole video so white text always reads, darker during cards.
+    ev.append(_ev(0, 0, total, "Shape", r"{\pos(0,0)\1c&H000000&\1a&HB0&\p1}" + _rect(0, 0, WIDTH, HEIGHT)))
+    ev.append(_ev(1, 0, TITLE_HOLD, "Shape",
+                  r"{\pos(0,0)\1c&H000000&\1a&H50&\fad(0,400)\p1}" + _rect(0, 0, WIDTH, HEIGHT)))
+    ev.append(_ev(1, total - END_HOLD, total, "Shape",
+                  r"{\pos(0,0)\1c&H000000&\1a&H40&\fad(300,0)\p1}" + _rect(0, 0, WIDTH, HEIGHT)))
+
+    # Progress bar along the top edge, filling over the length of the video.
+    ms = int(total * 1000)
+    ev.append(_ev(2, 0, total, "Shape",
+                  r"{\pos(0,0)\1c&HFFFFFF&\1a&HA0&\p1}" + _rect(0, 0, WIDTH, 14)))
+    ev.append(_ev(3, 0, total, "Shape",
+                  rf"{{\pos(0,0)\1c{_ass_color(accent)}\fscx0\t(0,{ms},\fscx100)\p1}}" + _rect(0, 0, WIDTH, 14)))
+
+    # Series badge, top left, after the title card.
+    badge = f"{series.title.upper()}  ·  PART {part.part}/{total_parts}"
+    ev.append(_ev(4, TITLE_HOLD, total - END_HOLD, "Head",
+                  rf"{{\pos(56,70)\fad(300,0)\3c{_ass_color('#000000')}\4a&HFF&}}{_esc(badge)}"))
+
+    # Title card.
+    t_end = TITLE_HOLD
+    ev.append(_ev(5, 0, t_end, "Big",
+                  rf"{{\pos(540,820)\fad(200,300)\fscx70\fscy70\t(0,350,\fscx100\fscy100)}}{_esc(series.title.upper())}"))
+    ev.append(_ev(5, 0.25, t_end, "Mid",
+                  rf"{{\pos(540,975)\fad(200,300)\1c{_ass_color(accent)}}}PART {part.part} OF {total_parts}"))
+    ev.append(_ev(5, 0.45, t_end, "Mid",
+                  rf"{{\pos(540,1065)\fad(250,300)}}“{_esc(part.title)}”"))
+
+    # Speaker tags and captions.
+    for item in timed_lines:
+        name, words = item["speaker"], item["words"]
+        char = series.characters[name]
+        if not words:
+            continue
+        start, end = item["start"], item["end"]
+        if name != "Narrator":
+            tag = (rf"{{\pos(540,{HEIGHT - 560 - 185})\fad(120,120)"
+                   rf"\3c{_ass_color(char.color)}\1c{_ink_for(char.color)}}}{_esc(name.upper())}")
+            ev.append(_ev(6, start, end, "Tag", tag))
+        groups = _chunks(words)
+        for gi, g in enumerate(groups):
+            g_start = g[0]["start"]
+            g_end = groups[gi + 1][0]["start"] if gi + 1 < len(groups) else end
+            text = " ".join(w["text"].rstrip(",.;:") for w in g).upper()
+            style = r"\i1" if name == "Narrator" else ""
+            pop = r"{\fscx80\fscy80\t(0,80,\fscx100\fscy100)" + style + "}"
+            ev.append(_ev(7, g_start, g_end, "Cap", pop + _esc(text)))
+
+    # End card.
+    e0 = total - END_HOLD
+    if next_title:
+        ev.append(_ev(8, e0, total, "Mid", rf"{{\pos(540,820)\fad(250,0)\1c{_ass_color(accent)}}}NEXT: PART {part.part + 1}"))
+        ev.append(_ev(8, e0 + 0.1, total, "Big", rf"{{\pos(540,950)\fad(250,0)\fs96}}“{_esc(next_title.upper())}”"))
+        ev.append(_ev(8, e0 + 0.3, total, "Mid", r"{\pos(540,1090)\fad(250,0)\fs50}FOLLOW SO YOU DON'T MISS IT"))
+    else:
+        ev.append(_ev(8, e0, total, "Big", r"{\pos(540,900)\fad(250,0)}THE END"))
+        ev.append(_ev(8, e0 + 0.2, total, "Mid", rf"{{\pos(540,1040)\fad(250,0)\1c{_ass_color(accent)}}}{_esc(series.title.upper())}"))
+
+    path.write_text("".join(ev), encoding="utf-8")
+    return path
+
+
+# --- putting a part together --------------------------------------------------------------
+
+def make_part(slug: str, part_path: Path, work: Path, out_path: Path) -> dict:
+    series, all_parts = load(slug)
+    part = load_part(part_path)
+    idx = all_parts.index(part_path)
+    next_title = load_part(all_parts[idx + 1]).title if idx + 1 < len(all_parts) else None
+
+    flat = [(si, l) for si, sc in enumerate(part.scenes) for l in sc.lines]
+    print(f"Voices ({len(flat)} lines)...")
+    clips = _voice_lines(series, [l for _, l in flat], work)
+
+    # Lay the lines out on one timeline: title card, line, gap, line, ..., end card.
+    timed, wav_frames, scene_len = [], [], [0.0] * len(part.scenes)
+    t = TITLE_HOLD
+    wav_frames.append(_silence(TITLE_HOLD))
+    scene_len[0] += TITLE_HOLD
+    for (si, line), (wav_path, words, length) in zip(flat, clips):
+        with wave.open(str(wav_path)) as w:
+            wav_frames.append(w.readframes(w.getnframes()))
+        wav_frames.append(_silence(LINE_GAP))
+        timed.append({"speaker": line.speaker, "start": t, "end": t + length,
+                      "words": [{**w, "start": w["start"] + t, "end": w["end"] + t} for w in words]})
+        t += length + LINE_GAP
+        scene_len[si] += length + LINE_GAP
+    wav_frames.append(_silence(END_HOLD))
+    scene_len[-1] += END_HOLD
+    total = t + END_HOLD
+    print(f"  {total:.1f}s total")
+
+    narration = work / "narration.wav"
+    with wave.open(str(narration), "wb") as dst:
+        dst.setnchannels(1)
+        dst.setsampwidth(2)
+        dst.setframerate(RATE)
+        for frames in wav_frames:
+            dst.writeframes(frames)
+
+    print("Footage...")
+    used, clips_v, credits = set(), [], []
+    for si, (sc, dur) in enumerate(zip(part.scenes, scene_len)):
+        got = footage.fetch_clip(sc.footage_queries, dur, used, work / f"clip_{si}.mp4")
+        clips_v.append(got["path"])
+        credits.append(got["credit"])
+        print(f"  scene {si + 1}: {sc.footage_queries[0]!r} by {got['credit']}")
+
+    print("Graphics + render...")
+    ass = write_graphics(series, part, len(all_parts), next_title, timed, total, work / "captions.ass")
+    render.render(clips_v, scene_len, narration, ass, out_path, work)
+
+    title = f"{series.title} · Part {part.part}: {part.title}"
+    tags = [t.lstrip("#") for t in series.hashtags]
+    return {"title": title, "description": part.description, "tags": tags,
+            "credits": list(dict.fromkeys(credits)), "part": part.part, "path": out_path}

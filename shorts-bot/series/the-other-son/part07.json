@@ -1,0 +1,91 @@
+{
+  "part": 7,
+  "title": "Timmy's Garage",
+  "description": "A new sign goes up. Across town, a loan gets signed.",
+  "scenes": [
+    {
+      "footage_queries": [
+        "garage door opening",
+        "auto repair shop",
+        "open sign"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "Two weeks later, a new sign went up. Timmy's Garage."
+        },
+        {
+          "speaker": "Walt",
+          "text": "First customer's waiting, boss."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Don't call me boss, Walt."
+        },
+        {
+          "speaker": "Walt",
+          "text": "Get used to it."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "lunch box food",
+        "sandwich lunch",
+        "food container"
+      ],
+      "lines": [
+        {
+          "speaker": "Mom",
+          "text": "I made your favorite. Don't tell your father I was here."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Mom, you didn't have to."
+        },
+        {
+          "speaker": "Mom",
+          "text": "I'm proud of you. I should have said it years ago."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "football field empty",
+        "stadium night",
+        "football grass"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "Across town, walk-on tryouts. Eric lasted one day."
+        },
+        {
+          "speaker": "Eric",
+          "text": "The coach is an idiot. He didn't even watch me throw."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "bank building",
+        "signing papers pen",
+        "contract signing"
+      ],
+      "lines": [
+        {
+          "speaker": "Dad",
+          "text": "I'll take out a loan on the house. Eric is going to State, no matter what."
+        },
+        {
+          "speaker": "Banker",
+          "text": "Sir, these payments would be nearly double your current mortgage."
+        },
+        {
+          "speaker": "Dad",
+          "text": "Just give me the paper."
+        }
+      ]
+    }
+  ]
+}

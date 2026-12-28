@@ -1,0 +1,78 @@
+{
+  "part": 6,
+  "title": "No",
+  "description": "Dad wanted the tuition money. Timmy brought receipts instead.",
+  "scenes": [
+    {
+      "footage_queries": [
+        "living room evening",
+        "dinner table",
+        "living room interior"
+      ],
+      "lines": [
+        {
+          "speaker": "Dad",
+          "text": "Well? The tuition deposit is due Friday. Did you bring the money?"
+        },
+        {
+          "speaker": "Timmy",
+          "text": "No. I bought Walt's shop today."
+        },
+        {
+          "speaker": "Eric",
+          "text": "You what?"
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "counting money",
+        "cash money",
+        "calculator bills"
+      ],
+      "lines": [
+        {
+          "speaker": "Dad",
+          "text": "You selfish little... After everything I've done for you?"
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Let's add it up, Dad. Six hundred a month for four years. Twenty-eight thousand, eight hundred dollars in rent. Plus groceries. Plus Mom's brakes."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Eric has paid zero. So no. I'm not paying for his college."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "door closing",
+        "street night",
+        "house night"
+      ],
+      "lines": [
+        {
+          "speaker": "Eric",
+          "text": "You're ruining my life!"
+        },
+        {
+          "speaker": "Timmy",
+          "text": "I'll still pay my rent on the first, like always. But my money stops there."
+        },
+        {
+          "speaker": "Mom",
+          "text": "He's right, Rick."
+        },
+        {
+          "speaker": "Dad",
+          "text": "Not another word, Diane."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Mom went quiet. But for the first time, she didn't look away."
+        }
+      ]
+    }
+  ]
+}

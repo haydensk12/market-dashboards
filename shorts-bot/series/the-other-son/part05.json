@@ -1,0 +1,83 @@
+{
+  "part": 5,
+  "title": "The Offer",
+  "description": "His brother's tuition, or his own name on a sign.",
+  "scenes": [
+    {
+      "footage_queries": [
+        "auto repair shop",
+        "garage door",
+        "old garage"
+      ],
+      "lines": [
+        {
+          "speaker": "Walt",
+          "text": "Thirty thousand down, and the shop is yours. I'll carry the rest. You pay me monthly."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Walt, that's everything I have."
+        },
+        {
+          "speaker": "Walt",
+          "text": "That's how you know it's worth it."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "driving night",
+        "car dashboard night",
+        "city lights night"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "Two choices. His brother's tuition, or his own name on a sign."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "coffee morning",
+        "kitchen morning",
+        "coffee cup"
+      ],
+      "lines": [
+        {
+          "speaker": "Mom",
+          "text": "Timmy. Can I tell you something your father can't hear?"
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Always, Mom."
+        },
+        {
+          "speaker": "Mom",
+          "text": "I've watched you work every day since you were sixteen. Nobody ever handed you anything. Don't hand your dream to someone who never earned one."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Dad will never forgive me."
+        },
+        {
+          "speaker": "Mom",
+          "text": "Then let him be angry. Just don't be sorry."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "keys hand",
+        "car keys",
+        "sunrise road"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "The next morning, Timmy went to see Walt. He brought the coffee can."
+        }
+      ]
+    }
+  ]
+}

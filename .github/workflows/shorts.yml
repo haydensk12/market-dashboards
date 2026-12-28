@@ -1,9 +1,21 @@
 name: Post a Short
 
-# Runs the shorts-bot once: next prompt from shorts-bot/prompts.txt -> render -> post.
+# Makes and posts one video. What it makes, in order of priority:
+#   1. the idea typed into "Run workflow" (idea box)
+#   2. the next part of a series (series box, or the repo variable SERIES on scheduled runs)
+#   3. the next line of shorts-bot/prompts.txt
 # Secrets and variables it needs are listed in shorts-bot/README.md.
 on:
   workflow_dispatch:
+    inputs:
+      idea:
+        description: "Video idea for today (leave empty to use the series or prompts.txt)"
+        required: false
+        default: ""
+      series:
+        description: "Post the next part of this series instead, e.g. the-other-son"
+        required: false
+        default: ""
   # Remove the # on the two lines below to post automatically every day at 16:00 UTC (11am Eastern).
   # schedule:
   #   - cron: "0 16 * * *"
@@ -23,8 +35,19 @@ jobs:
       # Free mode: with a CLAUDE_CODE_OAUTH_TOKEN secret (from `claude setup-token`), Claude Code
       # writes the script on your Claude subscription. Without it, the ANTHROPIC_API_KEY secret is used.
       USE_SUBSCRIPTION: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+      # Typed text is passed through environment variables, never pasted into the scripts below.
+      IDEA: ${{ inputs.idea }}
+      SERIES: ${{ inputs.series || vars.SERIES }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Choose what to make
+        run: |
+          if [ -n "$IDEA" ]; then mode=idea
+          elif [ -n "$SERIES" ]; then mode=series
+          else mode=queue; fi
+          echo "MODE=$mode" >> "$GITHUB_ENV"
+          echo "Making: $mode"
 
       - uses: actions/setup-python@v5
         with:
@@ -38,27 +61,29 @@ jobs:
       - name: Install Python packages
         run: pip install -r shorts-bot/requirements.txt
 
-      # The offline Piper voice (~120 MB) is the backup when Microsoft's voice service refuses
-      # GitHub's servers; keep it between runs instead of downloading it every day.
-      - name: Reuse the downloaded backup voice
+      # Offline Piper voices are the backup when Microsoft's voice service refuses GitHub's
+      # servers; keep them between runs instead of downloading them every day.
+      - name: Reuse downloaded backup voices
         uses: actions/cache@v4
         with:
           path: shorts-bot/models
-          key: piper-en_US-ryan-high
+          key: piper-voices-v2
 
       - name: Install Claude Code
-        if: env.USE_SUBSCRIPTION == 'true'
+        if: env.USE_SUBSCRIPTION == 'true' && env.MODE != 'series'
         run: |
           curl -fsSL https://claude.ai/install.sh | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Claude writes the script (on your subscription)
-        if: env.USE_SUBSCRIPTION == 'true'
+        if: env.USE_SUBSCRIPTION == 'true' && env.MODE != 'series'
         working-directory: shorts-bot
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
-          python run.py --task-file task.md --task-output "$PWD/script.json"
+          args=()
+          if [ "$MODE" = idea ]; then args=(--prompt "$IDEA"); fi
+          python run.py "${args[@]}" --task-file task.md --task-output "$PWD/script.json"
           claude -p "$(cat task.md)" --allowedTools "Write" --max-turns 5
           test -s script.json || { echo "Claude did not write script.json"; exit 1; }
 
@@ -78,11 +103,13 @@ jobs:
           TIKTOK_TOKEN_JSON: ${{ secrets.TIKTOK_TOKEN_JSON }}
           SECRETS_PAT_SET: ${{ secrets.SECRETS_PAT != '' }}
         run: |
-          if [ -f shorts-bot/script.json ]; then
-            python shorts-bot/run.py --script shorts-bot/script.json
+          args=()
+          if [ "$MODE" = series ]; then args=(--series "$SERIES")
           else
-            python shorts-bot/run.py
+            if [ "$MODE" = idea ]; then args=(--prompt "$IDEA"); fi
+            if [ -f shorts-bot/script.json ]; then args+=(--script shorts-bot/script.json); fi
           fi
+          python shorts-bot/run.py "${args[@]}"
 
       # TikTok hands out a new refresh token on every run; store it or the next run is locked out.
       - name: Save the rotated TikTok login
@@ -100,7 +127,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      - name: Save which prompt was used
+      - name: Save what was posted
         if: always()
         run: |
           git config user.name "github-actions[bot]"

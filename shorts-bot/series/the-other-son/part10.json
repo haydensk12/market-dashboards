@@ -1,0 +1,95 @@
+{
+  "part": 10,
+  "title": "The Deed",
+  "description": "The finale. The house goes to auction, and Timmy is in the back row.",
+  "scenes": [
+    {
+      "footage_queries": [
+        "auction gavel",
+        "house for sale sign",
+        "gavel"
+      ],
+      "lines": [
+        {
+          "speaker": "Auctioneer",
+          "text": "Final bid on fourteen Maple Street. Sold, to the man in the back."
+        },
+        {
+          "speaker": "Dad",
+          "text": "No. No, no, no."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "house exterior",
+        "front door",
+        "house keys"
+      ],
+      "lines": [
+        {
+          "speaker": "Timmy",
+          "text": "Hi, Dad."
+        },
+        {
+          "speaker": "Dad",
+          "text": "You bought my house?"
+        },
+        {
+          "speaker": "Timmy",
+          "text": "My house. I have the deed right here."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "kitchen table",
+        "kitchen interior",
+        "dining room"
+      ],
+      "lines": [
+        {
+          "speaker": "Mom",
+          "text": "Timmy, what happens now?"
+        },
+        {
+          "speaker": "Timmy",
+          "text": "You stay, Mom. For as long as you want. No rent. Ever."
+        },
+        {
+          "speaker": "Eric",
+          "text": "And us?"
+        },
+        {
+          "speaker": "Timmy",
+          "text": "You have thirty days. Same as the bank gave you."
+        },
+        {
+          "speaker": "Dad",
+          "text": "After everything I did for you?"
+        },
+        {
+          "speaker": "Timmy",
+          "text": "You charged me rent to live in my own home, Dad. I'm just following your rules."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "sunset house",
+        "porch light",
+        "sunset sky"
+      ],
+      "lines": [
+        {
+          "speaker": "Mom",
+          "text": "Rick. Eric. It's time you both learned to pay your own way."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Timmy paid for every wrench he ever owned. Now his father would learn what that feels like."
+        }
+      ]
+    }
+  ]
+}

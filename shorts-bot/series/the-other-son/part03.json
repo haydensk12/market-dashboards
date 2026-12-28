@@ -1,0 +1,83 @@
+{
+  "part": 3,
+  "title": "Grease Monkey",
+  "description": "His dad calls him a grease monkey. His boss calls him something else.",
+  "scenes": [
+    {
+      "footage_queries": [
+        "auto repair shop",
+        "car lift garage",
+        "garage workshop"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "At Walt's Auto, nobody calls Timmy a grease monkey. They call him the best mechanic in town."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "mechanic tools",
+        "engine close up",
+        "wrench tools"
+      ],
+      "lines": [
+        {
+          "speaker": "Walt",
+          "text": "Kid, you diagnosed that transmission by ear. Took me thirty years to learn that."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "You taught me, Walt."
+        },
+        {
+          "speaker": "Walt",
+          "text": "I'm seventy-one. My knees are done. I'm thinking about selling this place."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Selling? To who?"
+        },
+        {
+          "speaker": "Walt",
+          "text": "To someone who loves it. You got any savings?"
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "coins jar",
+        "counting money",
+        "cash money"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "He did. Four years of overtime, hidden in a coffee can. Thirty-one thousand dollars."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "kitchen night",
+        "dinner table",
+        "kitchen interior"
+      ],
+      "lines": [
+        {
+          "speaker": "Dad",
+          "text": "Walt's shop? You? You can't even run your own life."
+        },
+        {
+          "speaker": "Mom",
+          "text": "He's good at what he does, Rick. Everybody says so."
+        },
+        {
+          "speaker": "Dad",
+          "text": "Everybody's wrong. Eric is the businessman in this family."
+        }
+      ]
+    }
+  ]
+}

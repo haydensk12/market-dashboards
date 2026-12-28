@@ -81,7 +81,41 @@ Your app can stay in development mode, because it only posts to an account you o
 .venv\Scripts\python run.py                      # make the next video and upload it
 .venv\Scripts\python run.py --prompt "Why the sky is blue"   # one-off idea
 .venv\Scripts\python run.py --script example_script.json --no-upload   # skip Claude, use a written script
+.\make-video.cmd -Idea "Why octopuses have three hearts"   # free mode, today's own idea
 ```
+
+## Today's idea from GitHub (the idea box)
+
+**Actions → Post a Short → Run workflow** has an **idea** box. Type today's idea and press **Run workflow**; Claude writes the script and the bot posts it. Leave the box empty to use the next line of `prompts.txt`. Ideas typed in the box aren't marked as used in `prompts.txt`.
+
+## Story series
+
+A series is a folder in `series/` with pre-written dialogue, so every part tells the same story. `series/the-other-son/` is a 10-part drama (about 50-60 s each).
+
+- Each character has their own voice and name-tag colour (`series.json`). Each part (`part01.json` …) is a list of scenes; a scene has footage searches and lines of dialogue.
+- The graphics are drawn automatically: title card ("PART 3 OF 10"), series badge, progress bar, coloured speaker tags, captions (narrator in italics), and a "Next: Part 4" card (or "The End").
+- **Post the next part from GitHub:** Run workflow, type `the-other-son` in the **series** box. The bot posts the first part that hasn't been posted yet and records it in `state/history.json`. To post a part every day automatically, add a repo variable `SERIES` = `the-other-son` and turn on the schedule.
+- **Check a part on your PC first:**
+  ```powershell
+  .venv\Scripts\python run.py --series the-other-son --part 3 --no-upload
+  ```
+- No Claude call is needed: the story is already written, so series runs use no Claude usage at all.
+- **Music:** the bot can't add commercial songs (e.g. "Legacy" by PIXY) because it doesn't have a licence for them. Add the song in the app when you post: TikTok, Instagram and YouTube Shorts all have it in their music libraries, licensed for that platform. On YouTube, pick it in YouTube Studio or the YouTube app. Royalty-free `.mp3` files in `music/` are mixed in automatically.
+
+## Clip mode (cut your long videos into Shorts)
+
+Give the bot a long video file. It transcribes it on your PC (Whisper), Claude picks the strongest 20-60 second moments, and each one is cut into a vertical clip with a blurred background and captions.
+
+```powershell
+.\make-clips.cmd "C:\Videos\my-video.mp4" -Count 3 -NoUpload     # free mode: look first
+.\make-clips.cmd "C:\Videos\my-video.mp4" -Count 3               # make and post them
+.\make-clips.cmd talk.mp4 -Credit "Video: Jane Doe, CC BY 4.0"     # Creative Commons video
+```
+
+- **Only use videos you have the right to post:** your own, Creative Commons videos that allow reuse (credit the creator with `-Credit`; on YouTube, filter search by "Creative Commons"), or videos whose owner agreed in writing. Reposting other creators' videos gets copyright strikes and takedowns.
+- **Getting the file:** for your own YouTube videos, YouTube Studio → Content → ⋮ next to the video → Download. Otherwise use the original file from your camera or editor. The bot doesn't download from YouTube links, because YouTube's terms don't allow it.
+- The first run downloads the Whisper model (about 500 MB for `small`). Use `WHISPER_MODEL=base` in `.env` for a faster, less accurate one. Each video is transcribed only once.
+- With an API key instead of free mode: `.venv\Scripts\python run.py --clip my-video.mp4 --count 3`.
 
 ## Fully automatic posting (GitHub Actions)
 
@@ -143,6 +177,8 @@ Set a calendar reminder to run `claude setup-token` and update the secret once a
 | Voice or speed | `TTS_VOICE` and `TTS_RATE` in `.env`. List voices with `.venv\Scripts\edge-tts --list-voices`. Backup voice: `PIPER_VOICE` (default `en_US-ryan-high`); `TTS_ENGINE=piper` always uses it |
 | Video length, tone, style rules | `SYSTEM` in `bot/script.py` |
 | Caption font, size, position | `Style:` line in `bot/captions.py` (size 92, `MarginV` 620 = height from the bottom) |
+| Series story, voices, colours | `series/<name>/series.json` and `partNN.json`. Timing of the title and end cards: top of `bot/story.py` |
+| Clip length and what counts as a good moment | `SYSTEM` in `bot/clips.py` |
 | Background music | Put royalty-free `.mp3` files in `music/` (e.g. from the YouTube Audio Library). One is picked at random and mixed in quietly. |
 | Public or private uploads | `YOUTUBE_PRIVACY` in `.env` (`public`, `unlisted`, `private`) |
 

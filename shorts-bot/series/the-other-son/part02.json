@@ -1,0 +1,79 @@
+{
+  "part": 2,
+  "title": "The Walk-On",
+  "description": "Eric's big plan comes with a price tag. Guess who pays it.",
+  "scenes": [
+    {
+      "footage_queries": [
+        "football stadium lights",
+        "american football practice",
+        "football field"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "Eric has a plan. Business school. Walk on to the football team. Millionaire by thirty."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "living room couch",
+        "living room television",
+        "living room interior"
+      ],
+      "lines": [
+        {
+          "speaker": "Eric",
+          "text": "Coach says I've got the arm. I just need to get seen. And business school? I was born for it."
+        },
+        {
+          "speaker": "Dad",
+          "text": "That's my boy. Your brother couldn't even finish community college."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "I left because somebody had to pay rent, Dad."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "grocery store cart",
+        "grocery bags",
+        "supermarket shelves"
+      ],
+      "lines": [
+        {
+          "speaker": "Dad",
+          "text": "Speaking of which. Eric's football camp is eight hundred. Groceries are on you this month, Timmy. All of them."
+        },
+        {
+          "speaker": "Mom",
+          "text": "Rick, that's not fair, and you know it."
+        },
+        {
+          "speaker": "Dad",
+          "text": "Fair is a family that sacrifices for its winner."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "grease rag hands",
+        "car engine",
+        "mechanic working"
+      ],
+      "lines": [
+        {
+          "speaker": "Timmy",
+          "text": "Fine. I'll pick up Saturday shifts."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Timmy paid for every bag of groceries that month. Eric never carried one in."
+        }
+      ]
+    }
+  ]
+}

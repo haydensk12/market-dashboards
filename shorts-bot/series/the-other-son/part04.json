@@ -1,0 +1,82 @@
+{
+  "part": 4,
+  "title": "The Letter",
+  "description": "Eric got into business school. Dad already knows who's paying.",
+  "scenes": [
+    {
+      "footage_queries": [
+        "letter envelope",
+        "mailbox",
+        "opening letter"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "Then the letter came."
+        },
+        {
+          "speaker": "Eric",
+          "text": "I got in! State University, School of Business!"
+        },
+        {
+          "speaker": "Dad",
+          "text": "I knew it! I knew it!"
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "documents table",
+        "calculator bills",
+        "paperwork desk"
+      ],
+      "lines": [
+        {
+          "speaker": "Mom",
+          "text": "Honey, there's no scholarship. It's twenty-eight thousand a year."
+        },
+        {
+          "speaker": "Dad",
+          "text": "We'll figure it out. Timmy has money saved. I've seen that coffee can."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "That's for Walt's shop."
+        },
+        {
+          "speaker": "Dad",
+          "text": "That's for this family. Your brother's future comes first."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "rain window",
+        "window night rain",
+        "dark room"
+      ],
+      "lines": [
+        {
+          "speaker": "Timmy",
+          "text": "I've paid you rent since I was eighteen. You never asked Eric for a dime. Not one."
+        },
+        {
+          "speaker": "Eric",
+          "text": "Don't be jealous, bro. Some of us are meant for bigger things."
+        },
+        {
+          "speaker": "Mom",
+          "text": "Eric, that's enough."
+        },
+        {
+          "speaker": "Dad",
+          "text": "Timmy. Family helps family."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Funny. I've been waiting four years for this family to help me."
+        }
+      ]
+    }
+  ]
+}

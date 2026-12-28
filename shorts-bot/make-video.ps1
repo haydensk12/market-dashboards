@@ -3,9 +3,10 @@
 #
 #   .\make-video.ps1              make the next video from prompts.txt and post it
 #   .\make-video.ps1 -NoUpload    make it only (saved in output\)
+#   .\make-video.ps1 -Idea "Why octopuses have three hearts"   today's own idea instead
 #
 # Needs the Claude Code CLI, signed in once (see README, "Free mode").
-param([switch]$NoUpload)
+param([switch]$NoUpload, [string]$Idea)
 
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -20,7 +21,9 @@ if (-not (Get-Command claude -ErrorAction SilentlyContinue)) {
 Remove-Item Env:ANTHROPIC_API_KEY -ErrorAction SilentlyContinue
 
 Remove-Item $script -ErrorAction SilentlyContinue
-& $python run.py --task-file $task --task-output $script
+$ideaArgs = @()
+if ($Idea) { $ideaArgs = @("--prompt", $Idea) }
+& $python run.py --task-file $task --task-output $script @ideaArgs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "Claude is writing the script..."
@@ -31,7 +34,7 @@ Get-Content $task -Raw -Encoding UTF8 |
     Out-Null
 if (-not (Test-Path $script)) { throw "Claude didn't write script.json. Run 'claude' once to check you're signed in." }
 
-$runArgs = @("run.py", "--script", $script)
+$runArgs = @("run.py", "--script", $script) + $ideaArgs
 if ($NoUpload) { $runArgs += "--no-upload" }
 & $python @runArgs
 exit $LASTEXITCODE

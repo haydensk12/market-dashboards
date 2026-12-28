@@ -1,0 +1,83 @@
+{
+  "part": 1,
+  "title": "Rent Day",
+  "description": "Timmy pays his own father rent. His brother pays nothing.",
+  "scenes": [
+    {
+      "footage_queries": [
+        "car engine repair",
+        "mechanic tools",
+        "garage workshop"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "Timmy is twenty-two. He fixes cars twelve hours a day. And every Friday, he pays his own father rent."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "kitchen table",
+        "dinner table food",
+        "kitchen interior"
+      ],
+      "lines": [
+        {
+          "speaker": "Dad",
+          "text": "Six hundred, Timmy. Plus your half of the groceries. On the counter."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "I just paid for the brakes on Mom's car, Dad."
+        },
+        {
+          "speaker": "Dad",
+          "text": "Nobody asked you to. Rent is rent. You live under my roof."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "football cleats",
+        "american football field",
+        "football grass"
+      ],
+      "lines": [
+        {
+          "speaker": "Eric",
+          "text": "Dad, the new cleats came! Two hundred bucks, but walk-on tryouts are in March."
+        },
+        {
+          "speaker": "Dad",
+          "text": "Worth every penny, champ. You just focus on school."
+        },
+        {
+          "speaker": "Mom",
+          "text": "Rick, Eric is eighteen. Maybe he could pitch in a little, like Timmy does."
+        },
+        {
+          "speaker": "Dad",
+          "text": "Eric has a future, Diane. Timmy has a wrench."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "house night",
+        "window night rain",
+        "garage night"
+      ],
+      "lines": [
+        {
+          "speaker": "Timmy",
+          "text": "Got it, Dad. Six hundred."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "He didn't argue. He just started counting."
+        }
+      ]
+    }
+  ]
+}

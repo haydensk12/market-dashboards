@@ -13,19 +13,19 @@ TICKS = 10_000_000  # edge-tts reports offsets in 100-nanosecond units
 GAP = 0.25          # short pause between scenes, in seconds
 
 
-def _synthesize(text: str, mp3_path: Path, attempts: int = 5) -> list[dict]:
+def _synthesize(text: str, mp3_path: Path, voice: str | None = None, attempts: int = 5) -> list[dict]:
     # The free service drops connections now and then; wait and retry before giving up.
     for attempt in range(1, attempts + 1):
         try:
-            return _synthesize_once(text, mp3_path)
+            return _synthesize_once(text, mp3_path, voice or TTS_VOICE)
         except edge_tts.exceptions.EdgeTTSException:
             if attempt == attempts:
                 raise
             time.sleep(3 * attempt)
 
 
-def _synthesize_once(text: str, mp3_path: Path) -> list[dict]:
-    comm = edge_tts.Communicate(text, TTS_VOICE, rate=TTS_RATE, boundary="WordBoundary")
+def _synthesize_once(text: str, mp3_path: Path, voice: str) -> list[dict]:
+    comm = edge_tts.Communicate(text, voice, rate=TTS_RATE, boundary="WordBoundary")
     words = []
     with open(mp3_path, "wb") as f:
         for chunk in comm.stream_sync():
@@ -68,9 +68,9 @@ def _to_wav(mp3_path: Path, wav_path: Path) -> float:
         return w.getnframes() / w.getframerate()
 
 
-def _scene_edge(text: str, i: int, work: Path) -> tuple[Path, list[dict], float]:
+def _scene_edge(text: str, i: int, work: Path, voice: str | None = None) -> tuple[Path, list[dict], float]:
     mp3, wav = work / f"voice_{i}.mp3", work / f"voice_{i}.wav"
-    words = _restore_punctuation(_synthesize(text, mp3), text)
+    words = _restore_punctuation(_synthesize(text, mp3, voice), text)
     return wav, words, _to_wav(mp3, wav)
 
 
@@ -78,15 +78,21 @@ def _scene_edge(text: str, i: int, work: Path) -> tuple[Path, list[dict], float]
 # Microsoft's free voice service often refuses connections from cloud servers such as
 # GitHub Actions. Piper runs on the machine itself, so it always works.
 
-def _piper_voice():
+_PIPER_CACHE: dict = {}
+
+
+def _piper_voice(name: str | None = None):
     from piper_tts import PiperVoice
     from piper_tts.download_voices import download_voice
-    MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    model = MODELS_DIR / f"{PIPER_VOICE}.onnx"
-    if not model.exists():
-        print(f"  downloading Piper voice {PIPER_VOICE} (one time)...")
-        download_voice(PIPER_VOICE, MODELS_DIR)
-    return PiperVoice.load(model)
+    name = name or PIPER_VOICE
+    if name not in _PIPER_CACHE:
+        MODELS_DIR.mkdir(parents=True, exist_ok=True)
+        model = MODELS_DIR / f"{name}.onnx"
+        if not model.exists():
+            print(f"  downloading Piper voice {name} (one time)...")
+            download_voice(name, MODELS_DIR)
+        _PIPER_CACHE[name] = PiperVoice.load(model)
+    return _PIPER_CACHE[name]
 
 
 def _estimate_timings(text: str, duration: float) -> list[dict]:

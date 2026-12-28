@@ -30,3 +30,7 @@ shorts-bot/output/
 shorts-bot/script.json
 shorts-bot/task.md
 shorts-bot/models/
+
+# Google OAuth client files, wherever they land
+client_secret*.json
+shorts-bot/highlights.json

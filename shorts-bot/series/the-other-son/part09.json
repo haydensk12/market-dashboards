@@ -1,0 +1,91 @@
+{
+  "part": 9,
+  "title": "Default",
+  "description": "The letter was red this time.",
+  "scenes": [
+    {
+      "footage_queries": [
+        "letter envelope",
+        "mailbox",
+        "opening letter"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "The letter was red this time."
+        },
+        {
+          "speaker": "Mom",
+          "text": "Notice of default. Rick, they're taking the house."
+        },
+        {
+          "speaker": "Dad",
+          "text": "They can't do that."
+        },
+        {
+          "speaker": "Mom",
+          "text": "They can. And they are. The auction is in thirty days."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "phone call",
+        "smartphone hand",
+        "window night rain"
+      ],
+      "lines": [
+        {
+          "speaker": "Mom",
+          "text": "Timmy? It's Mom. I need to tell you something."
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Mom, are you okay?"
+        },
+        {
+          "speaker": "Mom",
+          "text": "Your father borrowed against the house for Eric's school. We lost it."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "moving boxes",
+        "cardboard boxes",
+        "empty room"
+      ],
+      "lines": [
+        {
+          "speaker": "Eric",
+          "text": "Just ask Timmy for the money. He's rich now."
+        },
+        {
+          "speaker": "Dad",
+          "text": "I will never ask that boy for anything."
+        }
+      ]
+    },
+    {
+      "footage_queries": [
+        "garage night",
+        "car keys",
+        "auto repair shop"
+      ],
+      "lines": [
+        {
+          "speaker": "Walt",
+          "text": "What are you going to do, kid?"
+        },
+        {
+          "speaker": "Timmy",
+          "text": "Exactly what Dad taught me, Walt. Pay what I owe. Nothing more."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Thirty days later, the auction began."
+        }
+      ]
+    }
+  ]
+}
