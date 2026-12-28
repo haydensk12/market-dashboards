@@ -27,3 +27,5 @@ data/raw/stb_r1/
 shorts-bot/.env
 shorts-bot/secrets/
 shorts-bot/output/
+shorts-bot/script.json
+shorts-bot/task.md

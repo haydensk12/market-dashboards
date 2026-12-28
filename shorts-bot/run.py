@@ -4,6 +4,7 @@
     python run.py --no-upload         render only (saved in output/)
     python run.py --prompt "..."      one-off idea instead of prompts.txt
     python run.py --script file.json  skip the API call and use a script that's already written
+    python run.py --task-file task.md write instructions so Claude Code (no API key) can write the script
     python run.py --platforms youtube,instagram,tiktok   choose where to post
     python run.py --auth-youtube | --auth-instagram | --auth-tiktok   one-time sign-ins
 """
@@ -37,6 +38,10 @@ def main() -> None:
     ap.add_argument("--auth-instagram", action="store_true")
     ap.add_argument("--auth-tiktok", action="store_true")
     ap.add_argument("--keep-work", action="store_true", help="keep intermediate files")
+    ap.add_argument("--task-file", type=Path,
+                    help="write instructions for Claude Code to produce the script, then stop")
+    ap.add_argument("--task-output", default="script.json",
+                    help="where --task-file tells Claude to save the script")
     args = ap.parse_args()
 
     for flag, module in (("auth_youtube", "youtube"), ("auth_instagram", "instagram"),
@@ -51,6 +56,10 @@ def main() -> None:
         raise SystemExit(f"Unknown platform(s): {', '.join(unknown)}")
 
     prompt = args.prompt or prompts.next_prompt()
+    if args.task_file:
+        args.task_file.write_text(script.task_brief(prompt, args.task_output), encoding="utf-8")
+        print(f"Wrote Claude's task for {prompt!r} to {args.task_file}")
+        return
     print(f"Prompt: {prompt}")
 
     vs = script.load_script(args.script) if args.script else script.write_script(prompt)

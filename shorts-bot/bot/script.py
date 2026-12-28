@@ -55,6 +55,20 @@ def write_script(prompt: str) -> VideoScript:
     return response.parsed_output
 
 
+def task_brief(prompt: str, out_path: str) -> str:
+    """Instructions for Claude Code (subscription, no API key) to write the script file itself."""
+    schema = json.dumps(VideoScript.model_json_schema(), indent=2)
+    return f"""{SYSTEM}
+
+Video idea: {prompt}
+
+Write the script as a single JSON object to the file `{out_path}`, matching this JSON Schema exactly \
+(no extra keys, no comments, no markdown fences). Write only that file; do not change any other file.
+
+{schema}
+"""
+
+
 def load_script(path: Path) -> VideoScript:
     """Use a script someone (or a Claude Code task) already wrote, instead of calling the API."""
     return VideoScript.model_validate(json.loads(path.read_text(encoding="utf-8")))

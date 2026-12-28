@@ -27,7 +27,7 @@ Pick the platforms with `PLATFORMS=youtube,instagram,tiktok` in `.env` (locally)
 | YouTube Data API | Free (default quota allows about 6 uploads a day) |
 | Instagram Graph API, TikTok Content Posting API | Free |
 | GitHub Actions scheduling | Free on a public repo |
-| Claude script writing | About 1–3 cents per video on the Claude API (Opus 5.6). Set `CLAUDE_MODEL=claude-haiku-5-5` in `.env` to make it a fraction of a cent. |
+| Claude script writing | **Free mode:** $0 extra. It runs on the Claude Pro or Max subscription you already have (see "Free mode" below). Optional API mode: about 1–3 cents per video. |
 
 ## One-time setup
 
@@ -35,7 +35,7 @@ Pick the platforms with `PLATFORMS=youtube,instagram,tiktok` in `.env` (locally)
 
 Copy `.env.example` to `.env`, then fill in:
 
-- **Claude:** `ant auth login`, or set ANTHROPIC_API_KEY. (ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)
+- **Claude:** nothing to put here in free mode; see "Free mode" below. (Optional paid API mode instead: `ant auth login`, or set ANTHROPIC_API_KEY. ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)
 - **Pixabay:** make a free account at https://pixabay.com, then open https://pixabay.com/api/docs/ while logged in. Your key is shown on that page. Paste it as `PIXABAY_API_KEY`. (`PEXELS_API_KEY` is optional; if you ever get one, the bot searches both sites.)
 
 ### 2. Python packages (Windows PowerShell, inside `shorts-bot`)
@@ -93,7 +93,8 @@ The workflow is in `.github/workflows/shorts.yml`. It renders on GitHub's server
 
    | Secret | Value |
    |---|---|
-   | `ANTHROPIC_API_KEY` | Your Claude API key |
+   | `CLAUDE_CODE_OAUTH_TOKEN` | Free mode: token from `claude setup-token` (see "Free mode") |
+   | `ANTHROPIC_API_KEY` | Only if you'd rather pay per video instead of using free mode |
    | `PIXABAY_API_KEY` | Your Pixabay key |
    | `PEXELS_API_KEY` | Optional, if you have one |
    | `YOUTUBE_TOKEN_JSON` | Whole contents of `secrets/youtube_token.json` |
@@ -113,9 +114,27 @@ The workflow is in `.github/workflows/shorts.yml`. It renders on GitHub's server
 
 After that, editing `prompts.txt` on GitHub (or locally, then pushing) is all you need to do.
 
-### Running without an API key: Claude Code
+## Free mode (Claude on your subscription, no API key)
 
-`--script` accepts a script someone else already wrote. A Claude Code scheduled task can be that writer, using your Claude subscription instead of the API. Tell it to read `prompts.txt`, write a script in the same shape as `example_script.json`, then run `python run.py --script <file>`. This only works while your computer is on.
+The bot asks Claude Code to write each script, and that runs on your Claude subscription (Pro, Max, Ultra, Team or Enterprise; the free claude.ai plan doesn't include Claude Code). Each video uses a small amount of your normal Claude usage allowance.
+
+1. **Install the Claude Code command-line tool** (PowerShell, no admin needed):
+   ```powershell
+   irm https://claude.ai/install.ps1 | iex
+   ```
+   Then open a **new** PowerShell window, so the `claude` command is found.
+2. **On your PC:** run `claude` once and sign in with your Claude account (type `/login` if it doesn't ask you to). Then make a video with:
+   ```powershell
+   .\make-video.ps1 -NoUpload
+   ```
+   Leave off `-NoUpload` to post it too.
+3. **On GitHub:** run `claude setup-token`, approve in the browser, and copy the token it prints. The token lasts one year. Save it straight into the repo secret, without pasting it anywhere else:
+   ```powershell
+   gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo haydensk12/market-dashboards
+   ```
+   Paste the token when asked and press Enter. Once this secret exists, the workflow uses free mode automatically. If you don't add an `ANTHROPIC_API_KEY` secret, nothing is ever billed per video.
+
+Set a calendar reminder to run `claude setup-token` and update the secret once a year.
 
 ## Tweaking
 
