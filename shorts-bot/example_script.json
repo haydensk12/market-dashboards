@@ -1,0 +1,12 @@
+{
+  "title": "Three Ocean Creatures That Look Fake But Are Real",
+  "description": "Nature designed some animals that look like they came from a sci-fi movie.",
+  "hashtags": ["ocean", "animals", "nature", "facts"],
+  "scenes": [
+    {"narration": "This animal can change its color, its pattern, and even its skin texture in under a second.", "footage_queries": ["octopus underwater", "octopus"]},
+    {"narration": "The octopus has three hearts, blue blood, and most of its neurons live in its arms.", "footage_queries": ["octopus swimming", "ocean underwater"]},
+    {"narration": "Next, the sea dragon. It looks like a floating piece of seaweed, and that's exactly the point.", "footage_queries": ["seahorse", "seaweed underwater"]},
+    {"narration": "And jellyfish have no brain, no heart, and no bones. They've been drifting through the oceans for over five hundred million years.", "footage_queries": ["jellyfish", "jellyfish glowing"]},
+    {"narration": "Older than dinosaurs, older than trees. So which one is the real alien?", "footage_queries": ["deep sea", "ocean waves"]}
+  ]
+}

@@ -1,0 +1,12 @@
+# One video idea per line. The bot uses the first line it hasn't made a video for yet.
+# When every line has been used, it starts over from the line used longest ago.
+# Lines starting with # are ignored. Edit this file freely; that's the only thing you need to touch.
+
+Three ocean creatures that look fake but are completely real
+Why cities look so different at night from space
+The strangest thing that happens to your body in zero gravity
+How bees decide where to build a new home
+Five weather events that sound made up
+What happens inside a volcano before it erupts
+Why cats always land on their feet
+The fastest animals on the planet ranked

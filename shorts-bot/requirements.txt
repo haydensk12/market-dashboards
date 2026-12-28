@@ -1,0 +1,8 @@
+anthropic
+pydantic
+requests
+edge-tts
+imageio-ffmpeg
+google-api-python-client
+google-auth-oauthlib
+python-dotenv

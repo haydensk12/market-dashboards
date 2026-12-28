@@ -22,3 +22,8 @@ data/raw/dcf_adjclose.csv
 
 # UP-NS merger: STB R-1 annual reports (re-downloadable, ~45 MB)
 data/raw/stb_r1/
+
+# Shorts bot: keys, OAuth tokens and rendered videos stay local
+shorts-bot/.env
+shorts-bot/secrets/
+shorts-bot/output/

@@ -1,0 +1,60 @@
+name: Post a Short
+
+# Runs the shorts-bot once: next prompt from shorts-bot/prompts.txt -> render -> upload to YouTube.
+# Needs repo secrets ANTHROPIC_API_KEY, PEXELS_API_KEY and YOUTUBE_TOKEN_JSON (see shorts-bot/README.md).
+on:
+  workflow_dispatch:
+  # Remove the # on the two lines below to post automatically every day at 16:00 UTC (11am Eastern).
+  # schedule:
+  #   - cron: "0 16 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shorts-bot
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: shorts-bot/requirements.txt
+
+      - name: Install ffmpeg and fonts
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-liberation
+
+      - name: Install Python packages
+        run: pip install -r shorts-bot/requirements.txt
+
+      - name: Make and upload the video
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+        run: python shorts-bot/run.py
+
+      - name: Keep a copy of the video for 14 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short
+          path: shorts-bot/output/*.mp4
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Save which prompt was used
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898777+github-actions[bot]@users.noreply.github.com"
+          git add shorts-bot/state/ || true
+          git diff --cached --quiet || git commit -m "Shorts bot: posted a video"
+          git pull --rebase
+          git push
