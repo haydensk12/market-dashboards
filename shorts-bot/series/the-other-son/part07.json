@@ -1,6 +1,8 @@
 {
   "part": 7,
   "title": "Timmy's Garage",
+  "rate": "+32%",
+  "piper_length_scale": 0.76,
   "description": "A new sign goes up. Across town, a loan gets signed.",
   "scenes": [
     {

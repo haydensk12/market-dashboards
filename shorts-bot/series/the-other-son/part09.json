@@ -1,6 +1,8 @@
 {
   "part": 9,
   "title": "Default",
+  "rate": "+32%",
+  "piper_length_scale": 0.76,
   "description": "The letter was red this time.",
   "scenes": [
     {

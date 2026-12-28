@@ -1,6 +1,8 @@
 {
   "part": 10,
   "title": "The Deed",
+  "rate": "+32%",
+  "piper_length_scale": 0.76,
   "description": "The finale. The house goes to auction, and Timmy is in the back row.",
   "scenes": [
     {

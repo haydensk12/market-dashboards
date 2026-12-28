@@ -1,6 +1,8 @@
 {
   "part": 3,
   "title": "Grease Monkey",
+  "rate": "+32%",
+  "piper_length_scale": 0.76,
   "description": "His dad calls him a grease monkey. His boss calls him something else.",
   "scenes": [
     {

@@ -39,6 +39,8 @@ class StoryScene(BaseModel):
 
 class Part(BaseModel):
     part: int
+    rate: str | None = None              # overrides the series voice speed for this part
+    piper_length_scale: float | None = None
     title: str
     description: str
     scenes: list[StoryScene]
@@ -73,7 +75,8 @@ def load_part(path: Path) -> Part:
 
 # --- audio --------------------------------------------------------------------------------
 
-def _voice_lines(series: Series, lines: list[Line], work: Path) -> list[tuple[Path, list[dict], float]]:
+def _voice_lines(series: Series, lines: list[Line], work: Path, rate: str | None = None,
+                 length_scale: float | None = None) -> list[tuple[Path, list[dict], float]]:
     """One clip per line in the speaker's voice. If Microsoft's service fails for any line,
     every line is redone with the offline Piper voices so the cast stays consistent."""
     for name in {l.speaker for l in lines}:
@@ -81,14 +84,14 @@ def _voice_lines(series: Series, lines: list[Line], work: Path) -> list[tuple[Pa
             raise SystemExit(f"Speaker {name!r} is not in series.json characters")
     if TTS_ENGINE in ("auto", "edge"):
         try:
-            return [voice._scene_edge(l.text, i, work, series.characters[l.speaker].voice, rate=series.rate)
+            return [voice._scene_edge(l.text, i, work, series.characters[l.speaker].voice, rate=rate or series.rate)
                     for i, l in enumerate(lines)]
         except edge_tts.exceptions.EdgeTTSException as exc:
             if TTS_ENGINE == "edge":
                 raise
             print(f"  Microsoft voices unavailable ({type(exc).__name__}); using offline Piper voices")
     return [voice._scene_piper(voice._piper_voice(series.characters[l.speaker].piper), l.text, i, work,
-                               series.piper_length_scale)
+                               length_scale or series.piper_length_scale)
             for i, l in enumerate(lines)]
 
 
@@ -218,7 +221,7 @@ def make_part(slug: str, part_path: Path, work: Path, out_path: Path) -> dict:
 
     flat = [(si, l) for si, sc in enumerate(part.scenes) for l in sc.lines]
     print(f"Voices ({len(flat)} lines)...")
-    clips = _voice_lines(series, [l for _, l in flat], work)
+    clips = _voice_lines(series, [l for _, l in flat], work, part.rate, part.piper_length_scale)
 
     # Lay the lines out on one timeline: title card, line, gap, line, ..., end card.
     timed, wav_frames, scene_len = [], [], [0.0] * len(part.scenes)
