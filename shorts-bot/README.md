@@ -22,7 +22,7 @@ Pick the platforms with `PLATFORMS=youtube,instagram,tiktok` in `.env` (locally)
 | Piece | Cost |
 |---|---|
 | Pixabay footage | Free (free account; you can edit and reuse clips commercially, no credit required) |
-| Voice (edge-tts) | Free, no key |
+| Voice | Free: Microsoft's neural voices (edge-tts), with an offline backup voice (Piper) when that service is unavailable, which often happens on GitHub's servers |
 | Captions + rendering (FFmpeg) | Free |
 | YouTube Data API | Free (default quota allows about 6 uploads a day) |
 | Instagram Graph API, TikTok Content Posting API | Free |
@@ -140,7 +140,7 @@ Set a calendar reminder to run `claude setup-token` and update the secret once a
 
 | Want to change | Where |
 |---|---|
-| Voice or speed | `TTS_VOICE` and `TTS_RATE` in `.env`. List voices with `.venv\Scripts\edge-tts --list-voices` |
+| Voice or speed | `TTS_VOICE` and `TTS_RATE` in `.env`. List voices with `.venv\Scripts\edge-tts --list-voices`. Backup voice: `PIPER_VOICE` (default `en_US-ryan-high`); `TTS_ENGINE=piper` always uses it |
 | Video length, tone, style rules | `SYSTEM` in `bot/script.py` |
 | Caption font, size, position | `Style:` line in `bot/captions.py` (size 92, `MarginV` 620 = height from the bottom) |
 | Background music | Put royalty-free `.mp3` files in `music/` (e.g. from the YouTube Audio Library). One is picked at random and mixed in quietly. |

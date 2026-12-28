@@ -6,7 +6,8 @@ from pathlib import Path
 
 import edge_tts
 
-from .config import TTS_RATE, TTS_VOICE, ffmpeg_exe
+from .config import (MODELS_DIR, PIPER_LENGTH_SCALE, PIPER_VOICE, TTS_ENGINE, TTS_RATE,
+                     TTS_VOICE, ffmpeg_exe)
 
 TICKS = 10_000_000  # edge-tts reports offsets in 100-nanosecond units
 GAP = 0.25          # short pause between scenes, in seconds
@@ -67,14 +68,73 @@ def _to_wav(mp3_path: Path, wav_path: Path) -> float:
         return w.getnframes() / w.getframerate()
 
 
+def _scene_edge(text: str, i: int, work: Path) -> tuple[Path, list[dict], float]:
+    mp3, wav = work / f"voice_{i}.mp3", work / f"voice_{i}.wav"
+    words = _restore_punctuation(_synthesize(text, mp3), text)
+    return wav, words, _to_wav(mp3, wav)
+
+
+# --- Offline backup voice (Piper) -------------------------------------------------------
+# Microsoft's free voice service often refuses connections from cloud servers such as
+# GitHub Actions. Piper runs on the machine itself, so it always works.
+
+def _piper_voice():
+    from piper_tts import PiperVoice
+    from piper_tts.download_voices import download_voice
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    model = MODELS_DIR / f"{PIPER_VOICE}.onnx"
+    if not model.exists():
+        print(f"  downloading Piper voice {PIPER_VOICE} (one time)...")
+        download_voice(PIPER_VOICE, MODELS_DIR)
+    return PiperVoice.load(model)
+
+
+def _estimate_timings(text: str, duration: float) -> list[dict]:
+    """Piper gives no word timings, so spread words over the clip by length, with extra
+    weight after punctuation for the natural pause there. Close enough for 3-word captions."""
+    tokens = text.split()
+    lead, tail = 0.08, 0.15
+    weights = [len(t) + 1 + (4 if t[-1:] in ".!?" else 2 if t[-1:] in ",;:" else 0) for t in tokens]
+    span = max(duration - lead - tail, 0.1)
+    words, t = [], lead
+    for tok, w in zip(tokens, weights):
+        d = span * w / sum(weights)
+        words.append({"text": tok, "start": t, "end": t + d * 0.85})
+        t += d
+    if words:
+        words[-1]["scene_end"] = True
+    return words
+
+
+def _scene_piper(voice, text: str, i: int, work: Path) -> tuple[Path, list[dict], float]:
+    from piper_tts import SynthesisConfig
+    raw, wav = work / f"voice_{i}_piper.wav", work / f"voice_{i}.wav"
+    with wave.open(str(raw), "wb") as f:
+        voice.synthesize_wav(text, f, syn_config=SynthesisConfig(length_scale=PIPER_LENGTH_SCALE))
+    length = _to_wav(raw, wav)  # resample to the 44.1 kHz mono the mixer expects
+    return wav, _estimate_timings(text, length), length
+
+
 def make_voiceover(scene_texts: list[str], work: Path) -> tuple[Path, list[float], list[dict]]:
-    """Returns (narration.wav, duration of each scene, all words with absolute timings)."""
+    """Returns (narration.wav, duration of each scene, all words with absolute timings).
+    TTS_ENGINE=auto (default) uses Microsoft's voice and switches the whole video to Piper if
+    that service fails; =edge or =piper forces one."""
+    scenes = None
+    if TTS_ENGINE in ("auto", "edge"):
+        try:
+            scenes = [_scene_edge(text, i, work) for i, text in enumerate(scene_texts)]
+        except edge_tts.exceptions.EdgeTTSException as exc:
+            if TTS_ENGINE == "edge":
+                raise
+            print(f"  Microsoft voice unavailable ({type(exc).__name__}); using offline Piper voice")
+    if scenes is None:
+        voice = _piper_voice()
+        scenes = [_scene_piper(voice, text, i, work) for i, text in enumerate(scene_texts)]
+
     durations, all_words, wavs = [], [], []
     t = 0.0
-    for i, text in enumerate(scene_texts):
-        mp3, wav = work / f"voice_{i}.mp3", work / f"voice_{i}.wav"
-        words = _restore_punctuation(_synthesize(text, mp3), text)
-        length = _to_wav(mp3, wav) + GAP
+    for wav, words, length in scenes:
+        length += GAP
         for w in words:
             all_words.append({**w, "start": w["start"] + t, "end": w["end"] + t})
         durations.append(length)

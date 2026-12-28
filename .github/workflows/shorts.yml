@@ -38,6 +38,14 @@ jobs:
       - name: Install Python packages
         run: pip install -r shorts-bot/requirements.txt
 
+      # The offline Piper voice (~120 MB) is the backup when Microsoft's voice service refuses
+      # GitHub's servers; keep it between runs instead of downloading it every day.
+      - name: Reuse the downloaded backup voice
+        uses: actions/cache@v4
+        with:
+          path: shorts-bot/models
+          key: piper-en_US-ryan-high
+
       - name: Install Claude Code
         if: env.USE_SUBSCRIPTION == 'true'
         run: |

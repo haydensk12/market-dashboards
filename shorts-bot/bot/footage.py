@@ -13,7 +13,7 @@ import requests
 from .config import HEIGHT, OUTPUT_DIR, PEXELS_API_KEY, PIXABAY_API_KEY
 
 CACHE_DIR = OUTPUT_DIR / ".search-cache"  # Pixabay asks for search results to be cached 24 h
-MAX_DOWNLOAD = 150 * 1024 * 1024
+MAX_DOWNLOAD = 100 * 1024 * 1024
 
 
 def _cached_get(url: str, params: dict, headers: dict | None = None) -> dict:
@@ -111,14 +111,33 @@ def _relevance(query: str, about: str) -> float:
     return hits / len(wanted)
 
 
-def _download(c: dict, dest: Path) -> dict:
+def _download(c: dict, dest: Path, attempts: int = 3) -> dict:
     f = _pick_file(c["files"])
-    with requests.get(f["url"], stream=True, timeout=180) as r:
-        r.raise_for_status()
-        with open(dest, "wb") as out:
-            for chunk in r.iter_content(1 << 20):
-                out.write(chunk)
-    return {"path": dest, "credit": c["credit"], "url": c["url"]}
+    for attempt in range(1, attempts + 1):
+        try:
+            with requests.get(f["url"], stream=True, timeout=60) as r:
+                r.raise_for_status()
+                with open(dest, "wb") as out:
+                    for chunk in r.iter_content(1 << 20):
+                        out.write(chunk)
+            return {"path": dest, "credit": c["credit"], "url": c["url"]}
+        except requests.RequestException:
+            if attempt == attempts:
+                raise
+            time.sleep(3 * attempt)
+
+
+def _first_download(cands: list[dict], used_ids: set[str], dest: Path) -> dict | None:
+    """Download the first candidate that works; a broken download moves on to the next."""
+    for c in cands[:4]:
+        try:
+            got = _download(c, dest)
+        except requests.RequestException as exc:
+            print(f"  (download failed, trying another clip: {type(exc).__name__})")
+            continue
+        used_ids.add(c["id"])
+        return got
+    return None
 
 
 def fetch_clip(queries: list[str], min_seconds: float, used_ids: set[str],
@@ -142,12 +161,14 @@ def fetch_clip(queries: list[str], min_seconds: float, used_ids: set[str],
         # sort() is stable, so each service's relevance order breaks ties.
         exact.sort(key=lambda c: (not c["portrait"], c["duration"] < min_seconds,
                                   -min(1.0, max(map(_vertical_sharpness, c["files"])))))
-        if exact:
-            used_ids.add(exact[0]["id"])
-            return _download(exact[0], dest)
+        got = _first_download(exact, used_ids, dest)
+        if got:
+            return got
     if fallback:
-        best = max(fallback, key=lambda c: c["relevance"])  # max() keeps the earliest on ties
-        print(f"  (no exact match for {queries[0]!r}; using closest: {best.get('about', '')[:60]!r})")
-        used_ids.add(best["id"])
-        return _download(best, dest)
+        # Highest relevance first; sorted() is stable, so earlier queries win ties.
+        fallback = sorted(fallback, key=lambda c: -c["relevance"])
+        print(f"  (no exact match for {queries[0]!r}; using closest: {fallback[0].get('about', '')[:60]!r})")
+        got = _first_download(fallback, used_ids, dest)
+        if got:
+            return got
     raise RuntimeError(f"No usable footage for any of: {queries}")
