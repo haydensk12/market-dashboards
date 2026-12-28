@@ -125,7 +125,7 @@ The bot asks Claude Code to write each script, and that runs on your Claude subs
    Then open a **new** PowerShell window, so the `claude` command is found.
 2. **On your PC:** run `claude` once and sign in with your Claude account (type `/login` if it doesn't ask you to). Then make a video with:
    ```powershell
-   .\make-video.ps1 -NoUpload
+   .\make-video.cmd -NoUpload
    ```
    Leave off `-NoUpload` to post it too.
 3. **On GitHub:** run `claude setup-token`, approve in the browser, and copy the token it prints. The token lasts one year. Save it straight into the repo secret, without pasting it anywhere else:
