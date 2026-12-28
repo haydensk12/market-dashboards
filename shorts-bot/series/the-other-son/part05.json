@@ -4,11 +4,13 @@
   "description": "His brother's tuition, or his own name on a sign.",
   "scenes": [
     {
-      "footage_queries": [
-        "auto repair shop",
-        "garage door",
-        "old garage"
+      "location": "garage",
+      "time": "day",
+      "cast": [
+        "Walt",
+        "Timmy"
       ],
+      "sign": "WALT'S AUTO",
       "lines": [
         {
           "speaker": "Walt",
@@ -25,10 +27,10 @@
       ]
     },
     {
-      "footage_queries": [
-        "driving night",
-        "car dashboard night",
-        "city lights night"
+      "location": "street",
+      "time": "night",
+      "cast": [
+        "Timmy"
       ],
       "lines": [
         {
@@ -38,10 +40,11 @@
       ]
     },
     {
-      "footage_queries": [
-        "coffee morning",
-        "kitchen morning",
-        "coffee cup"
+      "location": "kitchen",
+      "time": "morning",
+      "cast": [
+        "Mom",
+        "Timmy"
       ],
       "lines": [
         {
@@ -67,11 +70,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "keys hand",
-        "car keys",
-        "sunrise road"
+      "location": "garage",
+      "time": "morning",
+      "cast": [
+        "Timmy",
+        "Walt"
       ],
+      "sign": "WALT'S AUTO",
       "lines": [
         {
           "speaker": "Narrator",

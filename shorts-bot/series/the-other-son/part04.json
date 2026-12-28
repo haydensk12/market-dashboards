@@ -4,10 +4,11 @@
   "description": "Eric got into business school. Dad already knows who's paying.",
   "scenes": [
     {
-      "footage_queries": [
-        "letter envelope",
-        "mailbox",
-        "opening letter"
+      "location": "house",
+      "time": "day",
+      "cast": [
+        "Eric",
+        "Dad"
       ],
       "lines": [
         {
@@ -25,10 +26,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "documents table",
-        "calculator bills",
-        "paperwork desk"
+      "location": "kitchen",
+      "time": "day",
+      "cast": [
+        "Mom",
+        "Dad",
+        "Timmy",
+        "Eric"
       ],
       "lines": [
         {
@@ -50,10 +54,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "rain window",
-        "window night rain",
-        "dark room"
+      "location": "kitchen",
+      "time": "night",
+      "cast": [
+        "Timmy",
+        "Eric",
+        "Mom",
+        "Dad"
       ],
       "lines": [
         {

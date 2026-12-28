@@ -4,11 +4,13 @@
   "description": "A new sign goes up. Across town, a loan gets signed.",
   "scenes": [
     {
-      "footage_queries": [
-        "garage door opening",
-        "auto repair shop",
-        "open sign"
+      "location": "garage",
+      "time": "day",
+      "cast": [
+        "Walt",
+        "Timmy"
       ],
+      "sign": "TIMMY'S GARAGE",
       "lines": [
         {
           "speaker": "Narrator",
@@ -29,11 +31,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "lunch box food",
-        "sandwich lunch",
-        "food container"
+      "location": "garage",
+      "time": "day",
+      "cast": [
+        "Mom",
+        "Timmy"
       ],
+      "sign": "TIMMY'S GARAGE",
       "lines": [
         {
           "speaker": "Mom",
@@ -50,10 +54,10 @@
       ]
     },
     {
-      "footage_queries": [
-        "football field empty",
-        "stadium night",
-        "football grass"
+      "location": "field",
+      "time": "day",
+      "cast": [
+        "Eric"
       ],
       "lines": [
         {
@@ -67,10 +71,11 @@
       ]
     },
     {
-      "footage_queries": [
-        "bank building",
-        "signing papers pen",
-        "contract signing"
+      "location": "bank",
+      "time": "day",
+      "cast": [
+        "Dad",
+        "Banker"
       ],
       "lines": [
         {

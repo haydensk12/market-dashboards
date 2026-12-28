@@ -90,10 +90,12 @@ Your app can stay in development mode, because it only posts to an account you o
 
 ## Story series
 
-A series is a folder in `series/` with pre-written dialogue, so every part tells the same story. `series/the-other-son/` is a 10-part drama (about 50-60 s each).
+A series is a folder in `series/` with pre-written dialogue, so every part tells the same story. `series/the-other-son/` is a 10-part drama (about 40-50 s each), animated as a cartoon.
 
-- Each character has their own voice and name-tag colour (`series.json`). Each part (`part01.json` …) is a list of scenes; a scene has footage searches and lines of dialogue.
-- The graphics are drawn automatically: title card ("PART 3 OF 10"), series badge, progress bar, coloured speaker tags, captions (narrator in italics), and a "Next: Part 4" card (or "The End").
+- **Characters:** each one is drawn by the bot from a `look` in `series.json` (skin, hair style, outfit, brows, mustache, glasses …) and has their own voice and name-tag colour. On screen they breathe, blink, look at whoever is talking, and the speaker steps forward with their mouth moving to their voice.
+- **Scenes:** each part (`part01.json` …) is a list of scenes. A scene has a `location` (kitchen, living, garage, bedroom, field, bank, house, street, or phone for a split-screen call), a `time` (day, morning, evening, sunset, night), the `cast` on screen left to right, an optional `sign` (shop sign or yard sign text), and its `lines` of dialogue.
+- **Speed:** `rate` in `series.json` (`+25%`) speeds up every voice; the gap between lines is set at the top of `bot/story.py`.
+- **Graphics:** title card ("PART 3 OF 10"), series badge, progress bar, coloured speaker tags, captions (narrator in italics), and a "Next: Part 4" card (or "The End").
 - **Post the next part from GitHub:** Run workflow, type `the-other-son` in the **series** box. The bot posts the first part that hasn't been posted yet and records it in `state/history.json`. To post a part every day automatically, add a repo variable `SERIES` = `the-other-son` and turn on the schedule.
 - **Check a part on your PC first:**
   ```powershell
@@ -177,7 +179,7 @@ Set a calendar reminder to run `claude setup-token` and update the secret once a
 | Voice or speed | `TTS_VOICE` and `TTS_RATE` in `.env`. List voices with `.venv\Scripts\edge-tts --list-voices`. Backup voice: `PIPER_VOICE` (default `en_US-ryan-high`); `TTS_ENGINE=piper` always uses it |
 | Video length, tone, style rules | `SYSTEM` in `bot/script.py` |
 | Caption font, size, position | `Style:` line in `bot/captions.py` (size 92, `MarginV` 620 = height from the bottom) |
-| Series story, voices, colours | `series/<name>/series.json` and `partNN.json`. Timing of the title and end cards: top of `bot/story.py` |
+| Series story, voices, looks, scenes | `series/<name>/series.json` and `partNN.json`. Drawing code: `bot/cartoon.py`. Timing of the title and end cards: top of `bot/story.py` |
 | Clip length and what counts as a good moment | `SYSTEM` in `bot/clips.py` |
 | Background music | Put royalty-free `.mp3` files in `music/` (e.g. from the YouTube Audio Library). One is picked at random and mixed in quietly. |
 | Public or private uploads | `YOUTUBE_PRIVACY` in `.env` (`public`, `unlisted`, `private`) |

@@ -4,11 +4,13 @@
   "description": "The finale. The house goes to auction, and Timmy is in the back row.",
   "scenes": [
     {
-      "footage_queries": [
-        "auction gavel",
-        "house for sale sign",
-        "gavel"
+      "location": "house",
+      "time": "day",
+      "cast": [
+        "Auctioneer",
+        "Dad"
       ],
+      "sign": "AUCTION",
       "lines": [
         {
           "speaker": "Auctioneer",
@@ -21,11 +23,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "house exterior",
-        "front door",
-        "house keys"
+      "location": "house",
+      "time": "day",
+      "cast": [
+        "Timmy",
+        "Dad"
       ],
+      "sign": "SOLD",
       "lines": [
         {
           "speaker": "Timmy",
@@ -42,10 +46,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "kitchen table",
-        "kitchen interior",
-        "dining room"
+      "location": "kitchen",
+      "time": "day",
+      "cast": [
+        "Mom",
+        "Timmy",
+        "Eric",
+        "Dad"
       ],
       "lines": [
         {
@@ -75,11 +82,15 @@
       ]
     },
     {
-      "footage_queries": [
-        "sunset house",
-        "porch light",
-        "sunset sky"
+      "location": "house",
+      "time": "sunset",
+      "cast": [
+        "Timmy",
+        "Mom",
+        "Dad",
+        "Eric"
       ],
+      "sign": "SOLD",
       "lines": [
         {
           "speaker": "Mom",

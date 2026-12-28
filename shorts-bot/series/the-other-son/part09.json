@@ -4,10 +4,11 @@
   "description": "The letter was red this time.",
   "scenes": [
     {
-      "footage_queries": [
-        "letter envelope",
-        "mailbox",
-        "opening letter"
+      "location": "house",
+      "time": "day",
+      "cast": [
+        "Mom",
+        "Dad"
       ],
       "lines": [
         {
@@ -29,11 +30,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "phone call",
-        "smartphone hand",
-        "window night rain"
+      "location": "phone",
+      "time": "night",
+      "cast": [
+        "Mom",
+        "Timmy"
       ],
+      "sign": "TIMMY'S GARAGE",
       "lines": [
         {
           "speaker": "Mom",
@@ -50,11 +53,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "moving boxes",
-        "cardboard boxes",
-        "empty room"
+      "location": "living",
+      "time": "day",
+      "cast": [
+        "Eric",
+        "Dad"
       ],
+      "sign": "boxes",
       "lines": [
         {
           "speaker": "Eric",
@@ -67,11 +72,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "garage night",
-        "car keys",
-        "auto repair shop"
+      "location": "garage",
+      "time": "night",
+      "cast": [
+        "Walt",
+        "Timmy"
       ],
+      "sign": "TIMMY'S GARAGE",
       "lines": [
         {
           "speaker": "Walt",

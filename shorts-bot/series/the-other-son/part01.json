@@ -4,11 +4,12 @@
   "description": "Timmy pays his own father rent. His brother pays nothing.",
   "scenes": [
     {
-      "footage_queries": [
-        "car engine repair",
-        "mechanic tools",
-        "garage workshop"
+      "location": "garage",
+      "time": "day",
+      "cast": [
+        "Timmy"
       ],
+      "sign": "WALT'S AUTO",
       "lines": [
         {
           "speaker": "Narrator",
@@ -17,10 +18,11 @@
       ]
     },
     {
-      "footage_queries": [
-        "kitchen table",
-        "dinner table food",
-        "kitchen interior"
+      "location": "kitchen",
+      "time": "evening",
+      "cast": [
+        "Dad",
+        "Timmy"
       ],
       "lines": [
         {
@@ -38,10 +40,12 @@
       ]
     },
     {
-      "footage_queries": [
-        "football cleats",
-        "american football field",
-        "football grass"
+      "location": "living",
+      "time": "evening",
+      "cast": [
+        "Eric",
+        "Dad",
+        "Mom"
       ],
       "lines": [
         {
@@ -63,10 +67,10 @@
       ]
     },
     {
-      "footage_queries": [
-        "house night",
-        "window night rain",
-        "garage night"
+      "location": "house",
+      "time": "night",
+      "cast": [
+        "Timmy"
       ],
       "lines": [
         {

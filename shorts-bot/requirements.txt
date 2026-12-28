@@ -8,3 +8,5 @@ google-auth-oauthlib
 python-dotenv
 piper-tts
 faster-whisper    # clip mode: transcribes your long videos on this computer
+pillow            # draws the cartoon characters and backgrounds for story series
+numpy

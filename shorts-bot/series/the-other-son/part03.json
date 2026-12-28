@@ -4,11 +4,13 @@
   "description": "His dad calls him a grease monkey. His boss calls him something else.",
   "scenes": [
     {
-      "footage_queries": [
-        "auto repair shop",
-        "car lift garage",
-        "garage workshop"
+      "location": "garage",
+      "time": "day",
+      "cast": [
+        "Timmy",
+        "Walt"
       ],
+      "sign": "WALT'S AUTO",
       "lines": [
         {
           "speaker": "Narrator",
@@ -17,11 +19,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "mechanic tools",
-        "engine close up",
-        "wrench tools"
+      "location": "garage",
+      "time": "day",
+      "cast": [
+        "Walt",
+        "Timmy"
       ],
+      "sign": "WALT'S AUTO",
       "lines": [
         {
           "speaker": "Walt",
@@ -46,10 +50,10 @@
       ]
     },
     {
-      "footage_queries": [
-        "coins jar",
-        "counting money",
-        "cash money"
+      "location": "bedroom",
+      "time": "night",
+      "cast": [
+        "Timmy"
       ],
       "lines": [
         {
@@ -59,10 +63,12 @@
       ]
     },
     {
-      "footage_queries": [
-        "kitchen night",
-        "dinner table",
-        "kitchen interior"
+      "location": "kitchen",
+      "time": "night",
+      "cast": [
+        "Dad",
+        "Mom",
+        "Timmy"
       ],
       "lines": [
         {

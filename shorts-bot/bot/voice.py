@@ -13,19 +13,20 @@ TICKS = 10_000_000  # edge-tts reports offsets in 100-nanosecond units
 GAP = 0.25          # short pause between scenes, in seconds
 
 
-def _synthesize(text: str, mp3_path: Path, voice: str | None = None, attempts: int = 5) -> list[dict]:
+def _synthesize(text: str, mp3_path: Path, voice: str | None = None, attempts: int = 5,
+                rate: str | None = None) -> list[dict]:
     # The free service drops connections now and then; wait and retry before giving up.
     for attempt in range(1, attempts + 1):
         try:
-            return _synthesize_once(text, mp3_path, voice or TTS_VOICE)
+            return _synthesize_once(text, mp3_path, voice or TTS_VOICE, rate or TTS_RATE)
         except edge_tts.exceptions.EdgeTTSException:
             if attempt == attempts:
                 raise
             time.sleep(3 * attempt)
 
 
-def _synthesize_once(text: str, mp3_path: Path, voice: str) -> list[dict]:
-    comm = edge_tts.Communicate(text, voice, rate=TTS_RATE, boundary="WordBoundary")
+def _synthesize_once(text: str, mp3_path: Path, voice: str, rate: str = TTS_RATE) -> list[dict]:
+    comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
     words = []
     with open(mp3_path, "wb") as f:
         for chunk in comm.stream_sync():
@@ -68,9 +69,10 @@ def _to_wav(mp3_path: Path, wav_path: Path) -> float:
         return w.getnframes() / w.getframerate()
 
 
-def _scene_edge(text: str, i: int, work: Path, voice: str | None = None) -> tuple[Path, list[dict], float]:
+def _scene_edge(text: str, i: int, work: Path, voice: str | None = None,
+                rate: str | None = None) -> tuple[Path, list[dict], float]:
     mp3, wav = work / f"voice_{i}.mp3", work / f"voice_{i}.wav"
-    words = _restore_punctuation(_synthesize(text, mp3, voice), text)
+    words = _restore_punctuation(_synthesize(text, mp3, voice, rate=rate), text)
     return wav, words, _to_wav(mp3, wav)
 
 
@@ -112,11 +114,12 @@ def _estimate_timings(text: str, duration: float) -> list[dict]:
     return words
 
 
-def _scene_piper(voice, text: str, i: int, work: Path) -> tuple[Path, list[dict], float]:
+def _scene_piper(voice, text: str, i: int, work: Path,
+                 length_scale: float | None = None) -> tuple[Path, list[dict], float]:
     from piper_tts import SynthesisConfig
     raw, wav = work / f"voice_{i}_piper.wav", work / f"voice_{i}.wav"
     with wave.open(str(raw), "wb") as f:
-        voice.synthesize_wav(text, f, syn_config=SynthesisConfig(length_scale=PIPER_LENGTH_SCALE))
+        voice.synthesize_wav(text, f, syn_config=SynthesisConfig(length_scale=length_scale or PIPER_LENGTH_SCALE))
     length = _to_wav(raw, wav)  # resample to the 44.1 kHz mono the mixer expects
     return wav, _estimate_timings(text, length), length
 

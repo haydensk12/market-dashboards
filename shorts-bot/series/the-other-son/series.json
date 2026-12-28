@@ -1,14 +1,125 @@
 {
   "title": "The Other Son",
-  "hashtags": ["TheOtherSon", "story", "familydrama", "series"],
+  "hashtags": [
+    "TheOtherSon",
+    "story",
+    "familydrama",
+    "series"
+  ],
   "characters": {
-    "Narrator": {"voice": "en-US-AndrewNeural", "piper": "en_US-ryan-high", "color": "#FFFFFF"},
-    "Timmy": {"voice": "en-US-BrianNeural", "piper": "en_US-joe-medium", "color": "#4FC3F7"},
-    "Eric": {"voice": "en-US-RogerNeural", "piper": "en_US-bryce-medium", "color": "#FFB74D"},
-    "Dad": {"voice": "en-US-ChristopherNeural", "piper": "en_US-norman-medium", "color": "#EF5350"},
-    "Mom": {"voice": "en-US-JennyNeural", "piper": "en_US-amy-medium", "color": "#CE93D8"},
-    "Walt": {"voice": "en-US-GuyNeural", "piper": "en_US-john-medium", "color": "#81C784"},
-    "Banker": {"voice": "en-US-SteffanNeural", "piper": "en_US-kusal-medium", "color": "#B0BEC5"},
-    "Auctioneer": {"voice": "en-US-SteffanNeural", "piper": "en_US-kusal-medium", "color": "#B0BEC5"}
-  }
+    "Narrator": {
+      "voice": "en-US-AndrewNeural",
+      "piper": "en_US-ryan-high",
+      "color": "#FFFFFF"
+    },
+    "Timmy": {
+      "voice": "en-US-BrianNeural",
+      "piper": "en_US-joe-medium",
+      "color": "#4FC3F7",
+      "look": {
+        "skin": "#E8B48F",
+        "hair": "#5A3A22",
+        "hair_style": "short",
+        "outfit": "coveralls",
+        "outfit_color": "#2F6FB0",
+        "brows": "tired",
+        "mouth": "flat",
+        "smudge": true
+      }
+    },
+    "Eric": {
+      "voice": "en-US-RogerNeural",
+      "piper": "en_US-bryce-medium",
+      "color": "#FFB74D",
+      "look": {
+        "skin": "#F2C9A8",
+        "hair": "#E0B040",
+        "hair_style": "quiff",
+        "outfit": "letterman",
+        "outfit_color": "#E8772E",
+        "letter": "E",
+        "brows": "smug",
+        "mouth": "smirk"
+      }
+    },
+    "Dad": {
+      "voice": "en-US-ChristopherNeural",
+      "piper": "en_US-norman-medium",
+      "color": "#EF5350",
+      "look": {
+        "skin": "#DFA684",
+        "hair": "#8C8C8C",
+        "hair_style": "balding",
+        "outfit": "flannel",
+        "outfit_color": "#B23A3A",
+        "brows": "stern",
+        "mouth": "frown",
+        "mustache": "#6E6E6E"
+      }
+    },
+    "Mom": {
+      "voice": "en-US-JennyNeural",
+      "piper": "en_US-amy-medium",
+      "color": "#CE93D8",
+      "look": {
+        "skin": "#EDBE9C",
+        "hair": "#4A2C2A",
+        "hair_style": "long",
+        "outfit": "cardigan",
+        "outfit_color": "#8E5BA8",
+        "brows": "worried",
+        "mouth": "soft",
+        "lips": true
+      }
+    },
+    "Walt": {
+      "voice": "en-US-GuyNeural",
+      "piper": "en_US-john-medium",
+      "color": "#81C784",
+      "look": {
+        "skin": "#D49A78",
+        "hair": "#EEEEEE",
+        "hair_style": "tufts",
+        "outfit": "workshirt",
+        "outfit_color": "#4F8A4F",
+        "brows": "kind",
+        "mouth": "smile",
+        "beard": "#E8E8E8",
+        "glasses": true
+      }
+    },
+    "Banker": {
+      "voice": "en-US-SteffanNeural",
+      "piper": "en_US-kusal-medium",
+      "color": "#B0BEC5",
+      "look": {
+        "skin": "#B97A57",
+        "hair": "#222222",
+        "hair_style": "slick",
+        "outfit": "suit",
+        "outfit_color": "#4A535C",
+        "tie": "#8B1E2B",
+        "brows": "neutral",
+        "mouth": "flat"
+      }
+    },
+    "Auctioneer": {
+      "voice": "en-US-SteffanNeural",
+      "piper": "en_US-kusal-medium",
+      "color": "#B0BEC5",
+      "look": {
+        "skin": "#F0C39E",
+        "hair": "#7A4E2D",
+        "hair_style": "short",
+        "outfit": "suit",
+        "outfit_color": "#2E3A59",
+        "tie": "#C9A227",
+        "brows": "neutral",
+        "mouth": "smile",
+        "mustache": "#7A4E2D"
+      }
+    }
+  },
+  "rate": "+25%",
+  "piper_length_scale": 0.8
 }

@@ -26,8 +26,14 @@ def render(clips: list[Path], durations: list[float], narration: Path,
 
     (work / "parts.txt").write_text("".join(f"file '{p.name}'\n" for p in parts), encoding="utf-8")
 
+    _run(final_args(["-f", "concat", "-safe", "0", "-i", "parts.txt"], narration, captions, out_path), cwd=work)
+    return out_path
+
+
+def final_args(video_input: list[str], narration: Path, captions: Path, out_path: Path) -> list[str]:
+    """ffmpeg arguments: video input + narration (+ a random track from music/) + burned-in captions."""
     music = sorted(MUSIC_DIR.glob("*.mp3")) if MUSIC_DIR.exists() else []
-    inputs = ["-f", "concat", "-safe", "0", "-i", "parts.txt", "-i", narration.name]
+    inputs = [*video_input, "-i", narration.name]
     if music:
         inputs += ["-stream_loop", "-1", "-i", str(random.choice(music))]
         audio = ["-filter_complex",
@@ -35,10 +41,8 @@ def render(clips: list[Path], durations: list[float], narration: Path,
                  "-map", "0:v", "-map", "[a]"]
     else:
         audio = ["-map", "0:v", "-map", "1:a"]
-
     # Captions path is relative to cwd, which avoids ffmpeg filter escaping issues on Windows.
-    _run([*inputs, *audio, "-vf", f"ass={captions.name}",
-          "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-          "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
-          str(out_path.resolve())], cwd=work)
-    return out_path
+    return [*inputs, *audio, "-vf", f"ass={captions.name}",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
+            str(out_path.resolve())]

@@ -4,10 +4,10 @@
   "description": "Eric's big plan comes with a price tag. Guess who pays it.",
   "scenes": [
     {
-      "footage_queries": [
-        "football stadium lights",
-        "american football practice",
-        "football field"
+      "location": "field",
+      "time": "night",
+      "cast": [
+        "Eric"
       ],
       "lines": [
         {
@@ -17,10 +17,12 @@
       ]
     },
     {
-      "footage_queries": [
-        "living room couch",
-        "living room television",
-        "living room interior"
+      "location": "living",
+      "time": "evening",
+      "cast": [
+        "Eric",
+        "Dad",
+        "Timmy"
       ],
       "lines": [
         {
@@ -38,10 +40,12 @@
       ]
     },
     {
-      "footage_queries": [
-        "grocery store cart",
-        "grocery bags",
-        "supermarket shelves"
+      "location": "kitchen",
+      "time": "day",
+      "cast": [
+        "Dad",
+        "Mom",
+        "Timmy"
       ],
       "lines": [
         {
@@ -59,11 +63,12 @@
       ]
     },
     {
-      "footage_queries": [
-        "grease rag hands",
-        "car engine",
-        "mechanic working"
+      "location": "garage",
+      "time": "day",
+      "cast": [
+        "Timmy"
       ],
+      "sign": "WALT'S AUTO",
       "lines": [
         {
           "speaker": "Timmy",

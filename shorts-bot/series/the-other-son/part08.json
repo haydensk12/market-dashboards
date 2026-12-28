@@ -4,10 +4,10 @@
   "description": "Three years later: one brother built an empire. The other built debt.",
   "scenes": [
     {
-      "footage_queries": [
-        "city timelapse",
-        "highway traffic",
-        "city skyline"
+      "location": "street",
+      "time": "day",
+      "cast": [
+        "Timmy"
       ],
       "lines": [
         {
@@ -17,11 +17,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "auto repair shop",
-        "mechanic working",
-        "car lift garage"
+      "location": "garage",
+      "time": "day",
+      "cast": [
+        "Walt",
+        "Timmy"
       ],
+      "sign": "TIMMY'S GARAGE #11",
       "lines": [
         {
           "speaker": "Walt",
@@ -38,10 +40,11 @@
       ]
     },
     {
-      "footage_queries": [
-        "college campus",
-        "university building",
-        "messy room"
+      "location": "living",
+      "time": "evening",
+      "cast": [
+        "Eric",
+        "Dad"
       ],
       "lines": [
         {
@@ -59,10 +62,11 @@
       ]
     },
     {
-      "footage_queries": [
-        "bills table",
-        "calculator bills",
-        "paperwork desk"
+      "location": "kitchen",
+      "time": "night",
+      "cast": [
+        "Mom",
+        "Dad"
       ],
       "lines": [
         {

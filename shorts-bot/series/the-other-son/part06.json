@@ -4,10 +4,12 @@
   "description": "Dad wanted the tuition money. Timmy brought receipts instead.",
   "scenes": [
     {
-      "footage_queries": [
-        "living room evening",
-        "dinner table",
-        "living room interior"
+      "location": "living",
+      "time": "evening",
+      "cast": [
+        "Dad",
+        "Timmy",
+        "Eric"
       ],
       "lines": [
         {
@@ -25,10 +27,12 @@
       ]
     },
     {
-      "footage_queries": [
-        "counting money",
-        "cash money",
-        "calculator bills"
+      "location": "living",
+      "time": "evening",
+      "cast": [
+        "Dad",
+        "Timmy",
+        "Eric"
       ],
       "lines": [
         {
@@ -46,10 +50,13 @@
       ]
     },
     {
-      "footage_queries": [
-        "door closing",
-        "street night",
-        "house night"
+      "location": "living",
+      "time": "night",
+      "cast": [
+        "Eric",
+        "Timmy",
+        "Mom",
+        "Dad"
       ],
       "lines": [
         {

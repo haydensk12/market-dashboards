@@ -152,7 +152,7 @@ def make_series_part(args, platforms: list[str]) -> None:
 
     tags = meta["tags"]
     description = (f"{meta['description']}\n\n" + " ".join(f"#{t}" for t in tags) + " #Shorts"
-                   f"\n\nFootage: {', '.join(meta['credits'])}. Voices: AI. Fictional story.")
+                   "\n\nAnimated story. Voices: AI. Fiction.")
     results = upload_all(platforms, out, meta["title"], meta["description"], description, tags)
     if results:
         prompts.record(key, meta["title"], out.name, results)
