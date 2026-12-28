@@ -15,6 +15,7 @@ MUSIC_DIR = ROOT / "music"          # optional: drop royalty-free .mp3 files her
 SECRETS_DIR = ROOT / "secrets"      # git-ignored: YouTube OAuth files
 
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-6")
+PIXABAY_API_KEY = os.getenv("PIXABAY_API_KEY", "")
 PEXELS_API_KEY = os.getenv("PEXELS_API_KEY", "")
 TTS_VOICE = os.getenv("TTS_VOICE", "en-US-AndrewMultilingualNeural")
 TTS_RATE = os.getenv("TTS_RATE", "+8%")

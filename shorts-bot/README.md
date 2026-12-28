@@ -3,7 +3,7 @@
 Turns a one-line idea into a narrated, captioned vertical video and posts it to YouTube Shorts, Instagram Reels and TikTok.
 
 ```
-prompts.txt ─► Claude writes the script ─► Pexels stock clips ─► edge-tts voiceover
+prompts.txt ─► Claude writes the script ─► Pixabay stock clips ─► edge-tts voiceover
            ─► word-timed captions ─► FFmpeg render (1080×1920) ─► YouTube / Instagram / TikTok
 ```
 
@@ -21,7 +21,7 @@ Pick the platforms with `PLATFORMS=youtube,instagram,tiktok` in `.env` (locally)
 
 | Piece | Cost |
 |---|---|
-| Pexels footage | Free (free API key; clips are licensed for commercial use) |
+| Pixabay footage | Free (free account; you can edit and reuse clips commercially, no credit required) |
 | Voice (edge-tts) | Free, no key |
 | Captions + rendering (FFmpeg) | Free |
 | YouTube Data API | Free (default quota allows about 6 uploads a day) |
@@ -36,7 +36,7 @@ Pick the platforms with `PLATFORMS=youtube,instagram,tiktok` in `.env` (locally)
 Copy `.env.example` to `.env`, then fill in:
 
 - **Claude:** `ant auth login`, or set ANTHROPIC_API_KEY. (ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)
-- **Pexels:** create a free key at https://www.pexels.com/api/ and paste it as `PEXELS_API_KEY`.
+- **Pixabay:** make a free account at https://pixabay.com, then open https://pixabay.com/api/docs/ while logged in. Your key is shown on that page. Paste it as `PIXABAY_API_KEY`. (`PEXELS_API_KEY` is optional; if you ever get one, the bot searches both sites.)
 
 ### 2. Python packages (Windows PowerShell, inside `shorts-bot`)
 
@@ -94,7 +94,8 @@ The workflow is in `.github/workflows/shorts.yml`. It renders on GitHub's server
    | Secret | Value |
    |---|---|
    | `ANTHROPIC_API_KEY` | Your Claude API key |
-   | `PEXELS_API_KEY` | Your Pexels key |
+   | `PIXABAY_API_KEY` | Your Pixabay key |
+   | `PEXELS_API_KEY` | Optional, if you have one |
    | `YOUTUBE_TOKEN_JSON` | Whole contents of `secrets/youtube_token.json` |
    | `INSTAGRAM_USER_ID` | `ig_user_id` from `secrets/instagram.json` |
    | `INSTAGRAM_ACCESS_TOKEN` | `access_token` from `secrets/instagram.json` |
@@ -128,6 +129,7 @@ After that, editing `prompts.txt` on GitHub (or locally, then pushing) is all yo
 
 ## Rules worth knowing
 
-- Only use footage you have rights to. Pexels and Pixabay are fine; clips taken from other creators get strikes and demonetization.
+- Only use footage you have rights to. Pixabay and Pexels are fine; clips taken from other creators get strikes and demonetization.
+- Pixabay's license doesn't cover commercial use of recognisable people, brands or logos, so the script prompt steers footage searches toward nature, places and objects.
 - Uploads are marked `containsSyntheticMedia` (AI voice). On TikTok, turn on the "AI-generated content" label.
 - Don't post the same video to the same platform twice; platforms suppress duplicates.

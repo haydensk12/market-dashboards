@@ -83,7 +83,7 @@ def main() -> None:
     tags = [t.lstrip("#").replace(" ", "") for t in vs.hashtags]
     unique_credits = ", ".join(dict.fromkeys(credits))
     description = (f"{vs.description}\n\n" + " ".join(f"#{t}" for t in tags) + " #Shorts"
-                   f"\n\nFootage: Pexels ({unique_credits}). Voice: AI narration.")
+                   f"\n\nFootage: {unique_credits}. Voice: AI narration.")
 
     if not args.keep_work:
         shutil.rmtree(work, ignore_errors=True)

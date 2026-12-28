@@ -32,7 +32,9 @@ Rules:
 Write numbers the way they should be spoken.
 - Only state things that are true. Do not invent statistics or quotes.
 - End with a punchy final line (a twist, payoff or question), not "like and subscribe".
-- Footage queries must describe common, literal visuals a stock site like Pexels would have."""
+- Footage queries must describe common, literal visuals a free stock video site would have. \
+Favour nature, animals, places, objects and processes; avoid queries centred on recognisable \
+people, brands or logos."""
 
 
 def write_script(prompt: str) -> VideoScript:
