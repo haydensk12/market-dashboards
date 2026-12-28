@@ -5,13 +5,14 @@ This route is used because it is the one Meta documents for uploading a local fi
 token does not expire, so scheduled runs keep working without re-logging in.
 """
 import json
+import subprocess
 import os
 import time
 from pathlib import Path
 
 import requests
 
-from .config import SECRETS_DIR
+from .config import SECRETS_DIR, ffmpeg_exe
 
 GRAPH_VERSION = os.getenv("GRAPH_VERSION", "v27.0")
 GRAPH = f"https://graph.facebook.com/{GRAPH_VERSION}"
@@ -69,17 +70,23 @@ def authorize() -> None:
     print(f"Saved to {TOKEN_FILE}. Token expires: {'never' if not expires else time.ctime(expires)}")
 
 
-def upload(video: Path, caption: str, attempts: int = 3) -> str:
-    # Instagram's upload server sometimes rejects a good file ("ProcessingFailedError");
-    # a fresh container a little later usually goes through.
+def upload(video: Path, caption: str, attempts: int = 4) -> str:
+    # Instagram's upload server sometimes rejects a good file ("ProcessingFailedError") and then
+    # keeps rejecting those exact bytes. A repackaged copy (same video and sound, no re-encode)
+    # goes through, so each retry sends a fresh copy.
+    current = video
     for attempt in range(1, attempts + 1):
         try:
-            return _upload_once(video, caption)
+            return _upload_once(current, caption)
         except RuntimeError as exc:
             if attempt == attempts:
                 raise
-            print(f"  Instagram refused it ({exc}); trying again in {30 * attempt}s...")
-            time.sleep(30 * attempt)
+            print(f"  Instagram refused it ({exc}); retrying with a repackaged copy in {30 * 2 ** (attempt - 1)}s...")
+            time.sleep(30 * 2 ** (attempt - 1))
+            current = video.with_name(f"{video.stem}-ig{attempt}.mp4")
+            subprocess.run([ffmpeg_exe(), "-y", "-loglevel", "error", "-i", str(video), "-c", "copy",
+                            "-metadata", f"comment=upload {attempt} {time.time():.0f}",
+                            "-movflags", "+faststart", str(current)], check=True)
 
 
 def _upload_once(video: Path, caption: str) -> str:
