@@ -1,7 +1,7 @@
 name: Post a Short
 
-# Runs the shorts-bot once: next prompt from shorts-bot/prompts.txt -> render -> upload to YouTube.
-# Needs repo secrets ANTHROPIC_API_KEY, PEXELS_API_KEY and YOUTUBE_TOKEN_JSON (see shorts-bot/README.md).
+# Runs the shorts-bot once: next prompt from shorts-bot/prompts.txt -> render -> post.
+# Secrets and variables it needs are listed in shorts-bot/README.md.
 on:
   workflow_dispatch:
   # Remove the # on the two lines below to post automatically every day at 16:00 UTC (11am Eastern).
@@ -36,10 +36,26 @@ jobs:
 
       - name: Make and upload the video
         env:
+          # Where to post: set the repo variable PLATFORMS, e.g. "youtube,instagram,tiktok".
+          PLATFORMS: ${{ vars.PLATFORMS || 'youtube' }}
+          TIKTOK_MODE: ${{ vars.TIKTOK_MODE || 'draft' }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_TOKEN_JSON: ${{ secrets.TIKTOK_TOKEN_JSON }}
+          SECRETS_PAT_SET: ${{ secrets.SECRETS_PAT != '' }}
         run: python shorts-bot/run.py
+
+      # TikTok hands out a new refresh token on every run; store it or the next run is locked out.
+      - name: Save the rotated TikTok login
+        if: always() && hashFiles('shorts-bot/secrets/tiktok_token.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
+        run: gh secret set TIKTOK_TOKEN_JSON < shorts-bot/secrets/tiktok_token.json
 
       - name: Keep a copy of the video for 14 days
         if: always()
@@ -51,6 +67,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Save which prompt was used
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898777+github-actions[bot]@users.noreply.github.com"

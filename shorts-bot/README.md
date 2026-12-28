@@ -1,11 +1,19 @@
 # Shorts bot
 
-Turns a one-line idea into a narrated, captioned vertical video and uploads it to YouTube Shorts.
+Turns a one-line idea into a narrated, captioned vertical video and posts it to YouTube Shorts, Instagram Reels and TikTok.
 
 ```
 prompts.txt ─► Claude writes the script ─► Pexels stock clips ─► edge-tts voiceover
-           ─► word-timed captions ─► FFmpeg render (1080×1920) ─► YouTube upload
+           ─► word-timed captions ─► FFmpeg render (1080×1920) ─► YouTube / Instagram / TikTok
 ```
+
+Pick the platforms with `PLATFORMS=youtube,instagram,tiktok` in `.env` (locally) or as a repo variable (GitHub Actions). If one platform fails, the bot still posts to the others.
+
+| Platform | What happens | Limits |
+|---|---|---|
+| YouTube Shorts | Posted automatically | Private until Google audits your API project (free) |
+| Instagram Reels | Posted automatically | Needs a Business or Creator account linked to a Facebook Page; 100 posts a day |
+| TikTok | **draft** (default): lands in your TikTok inbox, then you tap Post. **direct**: posted automatically, but private only | TikTok won't approve personal posting tools for public auto-posting (details below) |
 
 **The only file you need to edit is `prompts.txt`.** Each run uses the next idea you haven't posted yet.
 
@@ -17,6 +25,7 @@ prompts.txt ─► Claude writes the script ─► Pexels stock clips ─► edg
 | Voice (edge-tts) | Free, no key |
 | Captions + rendering (FFmpeg) | Free |
 | YouTube Data API | Free (default quota allows about 6 uploads a day) |
+| Instagram Graph API, TikTok Content Posting API | Free |
 | GitHub Actions scheduling | Free on a public repo |
 | Claude script writing | About 1–3 cents per video on the Claude API (Opus 5.6). Set `CLAUDE_MODEL=claude-haiku-5-5` in `.env` to make it a fraction of a cent. |
 
@@ -47,6 +56,24 @@ FFmpeg is included through `imageio-ffmpeg`, so you don't need to install it sep
 
 > **Important:** until Google audits your API project, videos uploaded through the API are locked to **private**. Request the free audit with the *YouTube API Services – Audit and Quota Extension* form (search that name). Until it's approved, uploads land in YouTube Studio as private, where you can make them public by hand.
 
+### 4. Instagram Reels access
+
+1. Make your Instagram account a **Business or Creator** account (Instagram app → Settings → Account type) and link it to a Facebook Page you manage.
+2. At https://developers.facebook.com/apps create an app (type **Business**). Add the **Instagram** product and **Facebook Login for Business**. Put the App ID and App secret in `.env` as `META_APP_ID` and `META_APP_SECRET`.
+3. Open **Graph API Explorer** (https://developers.facebook.com/tools/explorer), select your app, and add the permissions `instagram_basic`, `instagram_content_publish`, `pages_show_list` and `pages_read_engagement`. Click **Generate Access Token** and approve.
+4. Run `.venv\Scripts\python run.py --auth-instagram` and paste that token. It swaps it for a Page token that **never expires** and saves it in `secrets/instagram.json`, along with your Instagram account ID.
+
+Your app can stay in development mode, because it only posts to an account you own.
+
+### 5. TikTok access
+
+1. At https://developers.tiktok.com create an app. Choose **Desktop** as the platform and add **Login Kit** and **Content Posting API**. Turn on the scopes `video.upload`, plus `video.publish` if you want direct mode.
+2. In Login Kit, add the redirect URI `http://localhost:3455/callback/`.
+3. Put the client key and secret in `.env` as `TIKTOK_CLIENT_KEY` and `TIKTOK_CLIENT_SECRET`.
+4. Run `.venv\Scripts\python run.py --auth-tiktok` and sign in with your TikTok account. Use the app's sandbox and add yourself as a target user if TikTok asks.
+
+**Why TikTok can't fully auto-post publicly:** until an app passes TikTok's Content Posting audit, direct posts are forced to private (SELF_ONLY). TikTok's guidelines also say a *"utility tool to help upload contents to the account(s) you or your team manages"* will not pass that audit. So the default is **draft** mode: each video arrives in your TikTok inbox, and posting it is one tap. TikTok doesn't let the API add a caption to a draft, so the run log prints the caption for you to paste.
+
 ## Running it
 
 ```powershell
@@ -60,10 +87,26 @@ FFmpeg is included through `imageio-ffmpeg`, so you don't need to install it sep
 
 The workflow is in `.github/workflows/shorts.yml`. It renders on GitHub's servers, uploads the video, keeps a copy as a downloadable artifact for 14 days, and commits `state/history.json` so the next run picks the next prompt.
 
-1. In the repo on GitHub, go to **Settings → Secrets and variables → Actions** and add:
-   - `ANTHROPIC_API_KEY`
-   - `PEXELS_API_KEY`
-   - `YOUTUBE_TOKEN_JSON`: paste the whole contents of `secrets/youtube_token.json`
+1. In the repo on GitHub, go to **Settings → Secrets and variables → Actions**.
+
+   **Secrets** (only for the platforms you use):
+
+   | Secret | Value |
+   |---|---|
+   | `ANTHROPIC_API_KEY` | Your Claude API key |
+   | `PEXELS_API_KEY` | Your Pexels key |
+   | `YOUTUBE_TOKEN_JSON` | Whole contents of `secrets/youtube_token.json` |
+   | `INSTAGRAM_USER_ID` | `ig_user_id` from `secrets/instagram.json` |
+   | `INSTAGRAM_ACCESS_TOKEN` | `access_token` from `secrets/instagram.json` |
+   | `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET` | From the TikTok developer portal |
+   | `TIKTOK_TOKEN_JSON` | Whole contents of `secrets/tiktok_token.json` |
+   | `SECRETS_PAT` | Needed for TikTok only (see below) |
+
+   **Variables** tab: `PLATFORMS` = `youtube,instagram,tiktok` (default `youtube`). Optionally add `TIKTOK_MODE` = `direct`.
+
+   **Why TikTok needs `SECRETS_PAT`:** TikTok issues a new refresh token every time the bot logs in, and the old one stops working. After each run the workflow saves the new one back into `TIKTOK_TOKEN_JSON`, which requires a token that can edit secrets. Create a fine-grained personal access token at https://github.com/settings/personal-access-tokens, limited to this repository, with **Secrets: Read and write** permission. Add it as `SECRETS_PAT`. The bot refuses to touch TikTok from Actions without it, so the login can't get stranded.
+
+   Once you've copied the TikTok token into GitHub, stop using it locally: whichever side refreshes first makes the other side's copy stop working.
 2. Go to **Actions → Post a Short → Run workflow** to test it.
 3. To post daily, uncomment the `schedule:` lines in the workflow file.
 
@@ -82,13 +125,6 @@ After that, editing `prompts.txt` on GitHub (or locally, then pushing) is all yo
 | Caption font, size, position | `Style:` line in `bot/captions.py` (size 92, `MarginV` 620 = height from the bottom) |
 | Background music | Put royalty-free `.mp3` files in `music/` (e.g. from the YouTube Audio Library). One is picked at random and mixed in quietly. |
 | Public or private uploads | `YOUTUBE_PRIVACY` in `.env` (`public`, `unlisted`, `private`) |
-
-## TikTok and Instagram (not built yet)
-
-- **Instagram Reels:** possible through the Instagram Graph API with a Business or Creator account linked to a Facebook Page. The video has to be at a public URL, so it needs a hosting step.
-- **TikTok:** the Content Posting API needs an approved app. Until TikTok approves it, API posts can only be private.
-
-Until those are built, you can upload the videos from `output/` (or the GitHub artifact) by hand, or schedule them with Buffer's free plan.
 
 ## Rules worth knowing
 

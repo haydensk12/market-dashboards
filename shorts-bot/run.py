@@ -4,9 +4,12 @@
     python run.py --no-upload         render only (saved in output/)
     python run.py --prompt "..."      one-off idea instead of prompts.txt
     python run.py --script file.json  skip the API call and use a script that's already written
-    python run.py --auth-youtube      one-time YouTube sign-in
+    python run.py --platforms youtube,instagram,tiktok   choose where to post
+    python run.py --auth-youtube | --auth-instagram | --auth-tiktok   one-time sign-ins
 """
 import argparse
+import importlib
+import os
 import re
 import shutil
 import sys
@@ -28,14 +31,24 @@ def main() -> None:
     ap.add_argument("--prompt")
     ap.add_argument("--script", type=Path)
     ap.add_argument("--no-upload", action="store_true")
+    ap.add_argument("--platforms", default=os.getenv("PLATFORMS", "youtube"),
+                    help="comma-separated: youtube,instagram,tiktok (default: PLATFORMS in .env)")
     ap.add_argument("--auth-youtube", action="store_true")
+    ap.add_argument("--auth-instagram", action="store_true")
+    ap.add_argument("--auth-tiktok", action="store_true")
     ap.add_argument("--keep-work", action="store_true", help="keep intermediate files")
     args = ap.parse_args()
 
-    if args.auth_youtube:
-        from bot import youtube
-        youtube.authorize()
-        return
+    for flag, module in (("auth_youtube", "youtube"), ("auth_instagram", "instagram"),
+                         ("auth_tiktok", "tiktok")):
+        if getattr(args, flag):
+            importlib.import_module(f"bot.{module}").authorize()
+            return
+
+    platforms = [p.strip().lower() for p in args.platforms.split(",") if p.strip()]
+    unknown = set(platforms) - {"youtube", "instagram", "tiktok"}
+    if unknown:
+        raise SystemExit(f"Unknown platform(s): {', '.join(unknown)}")
 
     prompt = args.prompt or prompts.next_prompt()
     print(f"Prompt: {prompt}")
@@ -72,19 +85,43 @@ def main() -> None:
     description = (f"{vs.description}\n\n" + " ".join(f"#{t}" for t in tags) + " #Shorts"
                    f"\n\nFootage: Pexels ({unique_credits}). Voice: AI narration.")
 
-    youtube_id = None
-    if not args.no_upload:
-        from bot import youtube
-        print("Uploading to YouTube...")
-        youtube_id = youtube.upload(out, vs.title, description, tags)
-        print(f"  https://youtube.com/shorts/{youtube_id}")
-
     if not args.keep_work:
         shutil.rmtree(work, ignore_errors=True)
+    if args.no_upload:
+        return
 
-    # A render-only run isn't recorded, so the prompt stays queued for the real post.
-    if not args.no_upload and not args.prompt:
-        prompts.record(prompt, vs.title, out.name, youtube_id)
+    # Instagram and TikTok show no separate title, so it leads the caption.
+    caption = f"{vs.title}\n\n{vs.description}\n\n" + " ".join(f"#{t}" for t in tags)
+    results, failed = {}, []
+    for platform in platforms:
+        print(f"Uploading to {platform}...")
+        try:
+            if platform == "youtube":
+                from bot import youtube
+                vid = youtube.upload(out, vs.title, description, tags)
+                print(f"  https://youtube.com/shorts/{vid}")
+            elif platform == "instagram":
+                from bot import instagram
+                vid = instagram.upload(out, caption)
+                print(f"  posted, media id {vid}")
+            elif platform == "tiktok":
+                from bot import tiktok
+                vid = tiktok.upload(out, caption)
+                if tiktok.MODE == "direct":
+                    print(f"  posted, publish id {vid}")
+                else:
+                    print("  sent to your TikTok inbox; open TikTok to post it. Caption to paste:")
+                    print("  " + caption.replace("\n", " "))
+            results[platform] = vid
+        except Exception as exc:  # one platform failing shouldn't stop the others
+            print(f"  FAILED: {exc}")
+            failed.append(platform)
+
+    # Record once anything went out, so the prompt isn't reused (render-only and --prompt runs aren't recorded).
+    if results and not args.prompt:
+        prompts.record(prompt, vs.title, out.name, results)
+    if failed:
+        sys.exit(f"Upload failed for: {', '.join(failed)}")
 
 
 if __name__ == "__main__":
