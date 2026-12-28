@@ -81,8 +81,10 @@ def upload(video: Path, caption: str) -> str:
     # 2. Send the file.
     size = video.stat().st_size
     with open(video, "rb") as f:
-        _check(requests.post(f"{RUPLOAD}/{cid}", data=f, timeout=600, headers={
-            "Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)}))
+        # Without the octet-stream type the upload server answers "ProcessingFailedError".
+        _check(requests.post(container.get("uri", f"{RUPLOAD}/{cid}"), data=f, timeout=600, headers={
+            "Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size),
+            "Content-Type": "application/octet-stream"}))
 
     # 3. Wait for Instagram to process it.
     deadline = time.time() + 15 * 60
