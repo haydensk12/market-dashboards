@@ -69,7 +69,20 @@ def authorize() -> None:
     print(f"Saved to {TOKEN_FILE}. Token expires: {'never' if not expires else time.ctime(expires)}")
 
 
-def upload(video: Path, caption: str) -> str:
+def upload(video: Path, caption: str, attempts: int = 3) -> str:
+    # Instagram's upload server sometimes rejects a good file ("ProcessingFailedError");
+    # a fresh container a little later usually goes through.
+    for attempt in range(1, attempts + 1):
+        try:
+            return _upload_once(video, caption)
+        except RuntimeError as exc:
+            if attempt == attempts:
+                raise
+            print(f"  Instagram refused it ({exc}); trying again in {30 * attempt}s...")
+            time.sleep(30 * attempt)
+
+
+def _upload_once(video: Path, caption: str) -> str:
     user_id, token = _credentials()
 
     # 1. Create a Reels container that accepts a direct file upload.
