@@ -79,7 +79,8 @@ def upload(video: Path, caption: str, attempts: int = 4) -> str:
         try:
             return _upload_once(current, caption)
         except RuntimeError as exc:
-            if attempt == attempts:
+            # Only the upload server's hiccups are worth retrying; a blocked app or a bad login isn't.
+            if attempt == attempts or "OAuthException" in str(exc):
                 raise
             print(f"  Instagram refused it ({exc}); retrying with a repackaged copy in {30 * 2 ** (attempt - 1)}s...")
             time.sleep(30 * 2 ** (attempt - 1))

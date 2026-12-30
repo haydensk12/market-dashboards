@@ -40,6 +40,7 @@ class StoryScene(BaseModel):
 class Part(BaseModel):
     part: int
     rate: str | None = None              # overrides the series voice speed for this part
+    hashtags: list[str] = []             # added to the series hashtags
     piper_length_scale: float | None = None
     title: str
     description: str
@@ -56,6 +57,7 @@ class Character(BaseModel):
 class Series(BaseModel):
     title: str
     hashtags: list[str] = []
+    episodic: bool = False               # stand-alone episodes ("EPISODE 2") instead of a story in parts
     rate: str | None = None              # voice speed, e.g. "+25%"
     piper_length_scale: float | None = None
     characters: dict[str, Character]
@@ -164,16 +166,18 @@ def write_graphics(series: Series, part: Part, total_parts: int, next_title: str
                   rf"{{\pos(0,0)\1c{_ass_color(accent)}\fscx0\t(0,{ms},\fscx100)\p1}}" + _rect(0, 0, WIDTH, 14)))
 
     # Series badge, top left, after the title card.
-    badge = f"{series.title.upper()}  ·  PART {part.part}/{total_parts}"
+    unit = f"EPISODE {part.part}" if series.episodic else f"PART {part.part}/{total_parts}"
+    badge = f"{series.title.upper()}  ·  {unit}"
     ev.append(_ev(4, TITLE_HOLD, total - END_HOLD, "Head",
                   rf"{{\pos(56,70)\fad(300,0)\3c{_ass_color('#000000')}\4a&HFF&}}{_esc(badge)}"))
 
     # Title card.
     t_end = TITLE_HOLD
+    card = f"EPISODE {part.part}" if series.episodic else f"PART {part.part} OF {total_parts}"
     ev.append(_ev(5, 0, t_end, "Big",
                   rf"{{\pos(540,640)\fad(200,300)\fscx70\fscy70\t(0,350,\fscx100\fscy100)}}{_esc(series.title.upper())}"))
     ev.append(_ev(5, 0.25, t_end, "Mid",
-                  rf"{{\pos(540,795)\fad(200,300)\1c{_ass_color(accent)}}}PART {part.part} OF {total_parts}"))
+                  rf"{{\pos(540,795)\fad(200,300)\1c{_ass_color(accent)}}}{card}"))
     ev.append(_ev(5, 0.45, t_end, "Mid",
                   rf"{{\pos(540,885)\fad(250,300)}}“{_esc(part.title)}”"))
 
@@ -200,9 +204,14 @@ def write_graphics(series: Series, part: Part, total_parts: int, next_title: str
     # End card.
     e0 = total - END_HOLD
     if next_title:
-        ev.append(_ev(8, e0, total, "Mid", rf"{{\pos(540,640)\fad(250,0)\1c{_ass_color(accent)}}}NEXT: PART {part.part + 1}"))
-        ev.append(_ev(8, e0 + 0.1, total, "Big", rf"{{\pos(540,770)\fad(250,0)\fs96}}“{_esc(next_title.upper())}”"))
+        nxt = "NEXT EPISODE" if series.episodic else f"NEXT: PART {part.part + 1}"
+        fs = 96 if len(next_title) <= 16 else 64
+        ev.append(_ev(8, e0, total, "Mid", rf"{{\pos(540,640)\fad(250,0)\1c{_ass_color(accent)}}}{nxt}"))
+        ev.append(_ev(8, e0 + 0.1, total, "Big", rf"{{\pos(540,770)\fad(250,0)\fs{fs}}}“{_esc(next_title.upper())}”"))
         ev.append(_ev(8, e0 + 0.3, total, "Mid", r"{\pos(540,910)\fad(250,0)\fs50}FOLLOW SO YOU DON'T MISS IT"))
+    elif series.episodic:
+        ev.append(_ev(8, e0, total, "Big", rf"{{\pos(540,700)\fad(250,0)}}{_esc(series.title.upper())}"))
+        ev.append(_ev(8, e0 + 0.2, total, "Mid", rf"{{\pos(540,840)\fad(250,0)\1c{_ass_color(accent)}}}FOLLOW FOR MORE"))
     else:
         ev.append(_ev(8, e0, total, "Big", r"{\pos(540,700)\fad(250,0)}THE END"))
         ev.append(_ev(8, e0 + 0.2, total, "Mid", rf"{{\pos(540,840)\fad(250,0)\1c{_ass_color(accent)}}}{_esc(series.title.upper())}"))
@@ -260,7 +269,8 @@ def make_part(slug: str, part_path: Path, work: Path, out_path: Path) -> dict:
     ass = write_graphics(series, part, len(all_parts), next_title, timed, total, work / "captions.ass")
     animate.render_video(bounds, timed, looks, narration, ass, total, out_path, work)
 
-    title = f"{series.title} · Part {part.part}: {part.title}"
-    tags = [t.lstrip("#") for t in series.hashtags]
+    title = (f"{part.title} | {series.title}" if series.episodic
+             else f"{series.title} · Part {part.part}: {part.title}")
+    tags = list(dict.fromkeys(t.lstrip("#") for t in part.hashtags + series.hashtags))
     return {"title": title, "description": part.description, "tags": tags,
             "part": part.part, "path": out_path}

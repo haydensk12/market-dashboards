@@ -1,0 +1,114 @@
+{
+  "part": 2,
+  "title": "The Amazon Before Humans",
+  "description": "Mia and Professor Ada travel back millions of years to see the Amazon before people: a giant swamp, ten-meter caimans and elephant-sized sloths.",
+  "hashtags": [
+    "amazon",
+    "rainforest",
+    "prehistoric"
+  ],
+  "scenes": [
+    {
+      "location": "jungle",
+      "time": "day",
+      "cast": [
+        "Mia",
+        "Ada"
+      ],
+      "lines": [
+        {
+          "speaker": "Mia",
+          "text": "What did the Amazon look like before any people?"
+        },
+        {
+          "speaker": "Ada",
+          "text": "Hold on tight. We're going back ten million years."
+        }
+      ]
+    },
+    {
+      "location": "wetland",
+      "time": "day",
+      "cast": [
+        "Mia",
+        "Ada"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "The river didn't reach the Atlantic yet. Instead, a giant swamp bigger than Texas."
+        },
+        {
+          "speaker": "Mia",
+          "text": "Is that a log?"
+        },
+        {
+          "speaker": "Ada",
+          "text": "That's Purussaurus. A caiman about ten meters long."
+        }
+      ]
+    },
+    {
+      "location": "river",
+      "time": "morning",
+      "cast": [
+        "Ada",
+        "Mia"
+      ],
+      "lines": [
+        {
+          "speaker": "Ada",
+          "text": "Nearby lived turtles with shells three meters wide."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Then the Andes rose, and the river turned east, toward the Atlantic."
+        }
+      ]
+    },
+    {
+      "location": "clearing",
+      "time": "day",
+      "cast": [
+        "Mia",
+        "Ada"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "Fast forward to the last Ice Age."
+        },
+        {
+          "speaker": "Mia",
+          "text": "That sloth is as big as an elephant!"
+        },
+        {
+          "speaker": "Ada",
+          "text": "A giant ground sloth. And those armored giants are glyptodonts, relatives of armadillos."
+        }
+      ]
+    },
+    {
+      "location": "jungle",
+      "time": "evening",
+      "cast": [
+        "Ada",
+        "Mia"
+      ],
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "At least twelve thousand years ago, people arrived. Within a few thousand years, most of the giants were gone."
+        },
+        {
+          "speaker": "Mia",
+          "text": "So the forest we see today is untouched?"
+        },
+        {
+          "speaker": "Ada",
+          "text": "Not quite. People planted trees and even made their own rich soil. The Amazon is part garden."
+        }
+      ]
+    }
+  ]
+}

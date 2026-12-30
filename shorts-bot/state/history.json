@@ -147,5 +147,23 @@
     "posted": {
       "youtube": "7rNNmUmzT7I"
     }
+  },
+  {
+    "prompt": "series:time-trip:part01",
+    "title": "How Were the Pyramids Built? | Time Trip",
+    "made_at": "2026-12-30T14:23:36+00:00",
+    "video": "20261230-091905-time-trip-part01.mp4",
+    "posted": {
+      "youtube": "osngwPgKJY0"
+    }
+  },
+  {
+    "prompt": "series:time-trip:part02",
+    "title": "The Amazon Before Humans | Time Trip",
+    "made_at": "2026-12-30T14:28:18+00:00",
+    "video": "20261230-092340-time-trip-part02.mp4",
+    "posted": {
+      "youtube": "nIMKMsvEAbg"
+    }
   }
 ]

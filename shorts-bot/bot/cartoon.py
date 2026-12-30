@@ -117,6 +117,8 @@ def draw_body(look: dict) -> Image.Image:
     lp = Pen(layer)
     outfit = look.get("outfit", "tee")
     base = (246, 242, 236, 255) if outfit in ("cardigan", "suit") else c
+    if outfit in ("kilt", "collar"):
+        base = skin
     lp.rrect(torso, 130, fill=base, line=False)
     white = (246, 242, 236, 255)
 
@@ -183,6 +185,29 @@ def draw_body(look: dict) -> Image.Image:
         lp.poly([(358, 780), (322, 1000), (394, 905), (414, 800)], fill=shade(c, 0.82))
         lp.ellipse((311, 1130, 329, 1148), fill=shade(c, 0.6), width=3)
         lp.rect((420, 900, 500, 912), fill=white)
+    elif outfit == "hoodie":
+        lp.chord((190, 700, 450, 900), 0, 180, fill=shade(c, 0.8))
+        lp.line([(285, 850), (280, 990)], width=6, color=white)
+        lp.line([(355, 850), (360, 990)], width=6, color=white)
+        lp.rrect((200, 1080, 440, 1230), 40, fill=shade(c, 0.9))
+        lp.line([(160, 880), (175, 1320)], width=4, color=shade(c, 0.7), caps=False)
+        lp.line([(480, 880), (465, 1320)], width=4, color=shade(c, 0.7), caps=False)
+    elif outfit == "kilt":
+        sk = shade(skin, 0.86)
+        lp.arc((210, 900, 300, 980), 200, 340, width=4, color=sk)
+        lp.arc((340, 900, 430, 980), 200, 340, width=4, color=sk)
+        lp.line([(320, 1000), (320, 1150)], width=3, color=sk, caps=False)
+        lp.arc((262, 760, 378, 900), 20, 160, width=5, color=(150, 110, 70, 255))
+        lp.ellipse((308, 888, 332, 914), fill=(60, 140, 200, 255), width=3)
+        lp.rect((40, 1230, 600, 1320), fill=(244, 238, 222, 255), line=True)
+        lp.line([(40, 1250), (600, 1250)], width=4, color=(200, 190, 160, 255), caps=False)
+    elif outfit == "collar":
+        sk = shade(skin, 0.86)
+        lp.line([(320, 1040), (320, 1150)], width=3, color=sk, caps=False)
+        for r, col in ((250, (40, 90, 170)), (210, (214, 175, 70)), (170, (190, 60, 50)), (130, (40, 150, 140)), (95, (214, 175, 70))):
+            lp.ellipse((320 - r, 800 - r * 0.62, 320 + r, 800 + r * 0.62), fill=col + (255,), width=4)
+        lp.ellipse((262, 762, 378, 838), fill=skin, width=4)
+        lp.rect((40, 1240, 600, 1320), fill=(244, 238, 222, 255), line=True)
     else:
         lp.poly([(262, 780), (378, 780), (320, 850)], fill=shade(c, 0.8))
 
@@ -246,6 +271,13 @@ def draw_head(look: dict, eyes: str = "open", gaze: str = "C", mouth: int = 0) -
         p.poly([(140, 320), (500, 320), (500, 345), (140, 335)], fill=hair, line=False)
         p.arc((200, 180, 440, 330), 200, 290, width=5, color=shade(hair, 1.8))
         p.line([(230, 200), (220, 320)], width=4, color=shade(hair, 1.6))
+    elif style == "bun":
+        p.ellipse((250, 95, 390, 215), fill=hair)
+        p.chord((135, 160, 505, 470), 180, 360, fill=hair)
+        p.poly([(140, 315), (320, 315), (230, 350), (140, 370)], fill=hair, line=False)
+        p.poly([(500, 315), (320, 315), (410, 345), (500, 362)], fill=hair, line=False)
+    elif style == "shaved":
+        p.arc((200, 210, 440, 330), 200, 340, width=3, color=shade(skin, 0.85))
     elif style == "long":
         p.chord((128, 162, 512, 520), 180, 360, fill=hair)
         p.poly([(150, 340), (332, 340), (240, 392), (150, 418)], fill=hair, line=False)
@@ -581,9 +613,186 @@ def bg_street(p, time, sign):
             p.ellipse((x - 40, 800, x + 40, 840), fill=(255, 240, 170, 255), line=False)
 
 
-LOCATIONS = {"kitchen": bg_kitchen, "living": bg_living, "garage": bg_garage, "bedroom": bg_bedroom,
+SAND = (226, 196, 140, 255)
+
+
+def _dunes(p, y, col=SAND):
+    p.rect((0, y, FW, FH), fill=col)
+    for i, (x, w) in enumerate(((-200, 900), (400, 1000), (-100, 700))):
+        yy = y + 60 + i * 140
+        p.chord((x, yy, x + w, yy + 260), 180, 360, fill=shade(col, 0.94 - i * 0.03), line=False)
+
+
+def _pyramid(p, cx, base_y, half, h, done=1.0, stepped=False):
+    top = base_y - h
+    core = (196, 170, 120, 255)
+    p.poly([(cx - half, base_y), (cx, top), (cx + half, base_y)], fill=core)
+    if stepped:
+        for i in range(1, 9):
+            y = base_y - h * i / 9
+            w = half * (1 - i / 9)
+            p.line([(cx - w, y), (cx + w, y)], width=3, color=shade(core, 0.8), caps=False)
+    if done > 0:
+        cut = base_y - h * done
+        w = half * (1 - done)
+        p.poly([(cx - half, base_y), (cx - w, cut), (cx + w, cut), (cx + half, base_y)],
+               fill=(244, 236, 214, 255))
+    p.poly([(cx - half, base_y), (cx, top), (cx + half, base_y)])
+
+
+def bg_giza(p, time, sign):
+    _sky(p, (0, 0, FW, 1200), time)
+    p.ellipse((820, 120, 960, 260), fill=(255, 236, 150, 255), line=False)
+    _pyramid(p, 180, 1060, 170, 200, done=1.0)
+    _pyramid(p, 930, 1080, 120, 140, done=1.0)
+    _pyramid(p, 540, 1150, 420, 620, done=0.35, stepped=True)
+    p.poly([(160, 1150), (300, 1150), (470, 760), (430, 760)], fill=(170, 130, 90, 255))
+    for i in range(6):
+        y = 1150 - i * 66
+        x = 300 - i * 30 + 120
+        p.rect((x, y - 30, x + 50, y), fill=(230, 214, 170, 255), line=True, width=3)
+    _dunes(p, 1140)
+
+
+def bg_quarry(p, time, sign):
+    _sky(p, (0, 0, FW, 600), time)
+    rock = (222, 204, 160, 255)
+    p.poly([(0, 300), (240, 260), (520, 330), (780, 250), (1080, 310), (1080, 1300), (0, 1300)], fill=rock)
+    for y in range(380, 1300, 110):
+        off = 0 if (y // 110) % 2 else 90
+        p.line([(0, y), (FW, y)], width=4, color=shade(rock, 0.82), caps=False)
+        for x in range(off, FW, 180):
+            p.line([(x, y), (x, y + 110)], width=4, color=shade(rock, 0.82), caps=False)
+    for x, y in ((80, 1120), (300, 1160), (760, 1110), (900, 1180)):
+        p.rect((x, y, x + 180, y + 110), fill=shade(rock, 1.06), line=True)
+        for k in range(4):
+            p.line([(x + 20 + k * 40, y + 15), (x + 30 + k * 40, y + 40)], width=3, color=shade(rock, 0.75), caps=False)
+    _dunes(p, 1290, (210, 184, 130, 255))
+
+
+def bg_nile(p, time, sign):
+    _sky(p, (0, 0, FW, 1000), time)
+    p.rect((0, 900, FW, 1000), fill=(214, 190, 140, 255))
+    for x in (60, 980):
+        p.rect((x - 10, 520, x + 10, 960), fill=(140, 100, 60, 255), line=True, width=3)
+        for a in range(0, 360, 45):
+            dx, dy = 110 * math.cos(math.radians(a)), 50 * math.sin(math.radians(a)) - 10
+            p.line([(x, 520), (x + dx, 520 + dy + 30)], width=14, color=(70, 140, 70, 255))
+    p.rect((0, 1000, FW, FH), fill=(64, 130, 170, 255))
+    for y in range(1040, FH, 70):
+        p.line([(40 + (y % 140), y), (300 + (y % 140), y)], width=4, color=(120, 180, 210, 255), caps=False)
+        p.line([(560 - (y % 140), y + 30), (860 - (y % 140), y + 30)], width=4, color=(120, 180, 210, 255), caps=False)
+    hull = (150, 100, 60, 255)
+    p.chord((220, 900, 860, 1120), 0, 180, fill=hull)
+    p.rect((480, 620, 496, 1010), fill=hull, line=True, width=3)
+    p.poly([(496, 640), (700, 760), (496, 880)], fill=(244, 238, 222, 255))
+    p.rect((300, 940, 460, 1010), fill=(244, 236, 214, 255), line=True)
+    for x in range(0, FW, 26):
+        p.line([(x, 1000), (x + 8, 930 - (x * 37) % 50)], width=5, color=(90, 150, 70, 255), caps=False)
+
+
+def bg_desert(p, time, sign):
+    _sky(p, (0, 0, FW, 1150), time)
+    p.ellipse((140, 140, 300, 300), fill=(255, 236, 150, 255), line=False)
+    _pyramid(p, 820, 1080, 200, 260, done=0.2, stepped=True)
+    _dunes(p, 960)
+    p.rect((260, 990, 520, 1110), fill=(240, 228, 196, 255), line=True)
+    p.poly([(230, 1110), (560, 1110), (590, 1150), (200, 1150)], fill=(150, 100, 60, 255))
+    for x in range(560, 1000, 70):
+        p.ellipse((x, 1100, x + 40, 1120), fill=(160, 140, 110, 255), line=False)
+    for k in range(5):
+        p.line([(600 + k * 30, 1060), (585 + k * 30, 1095)], width=5, color=(80, 140, 200, 255))
+
+
+def _tree(p, x, y, r, col):
+    p.rect((x - r * 0.12, y, x + r * 0.12, y + r * 2.6), fill=(96, 70, 50, 255), line=True, width=4)
+    for dx, dy, k in ((0, -r * 0.3, 1.0), (-r * 0.6, 0, 0.75), (r * 0.6, 0, 0.75)):
+        p.ellipse((x + dx - r * k, y + dy - r * k * 0.8, x + dx + r * k, y + dy + r * k * 0.8), fill=col)
+
+
+def bg_jungle(p, time, sign):
+    p.rect((0, 0, FW, FH), fill=(150, 200, 150, 255))
+    rnd = random.Random(11)
+    for layer, col in enumerate(((120, 170, 110), (80, 140, 80), (50, 110, 60))):
+        for _ in range(7):
+            _tree(p, rnd.uniform(-50, FW + 50), rnd.uniform(150 + layer * 120, 600 + layer * 150),
+                  rnd.uniform(140, 220), col + (255,))
+    for _ in range(9):
+        x = rnd.uniform(0, FW)
+        p.arc((x - 60, -200, x + 60, rnd.uniform(500, 1000)), 270, 90, width=6, color=(60, 110, 50, 255))
+    p.rect((0, 1300, FW, FH), fill=(70, 100, 50, 255))
+    for x in range(-40, FW, 90):
+        p.chord((x, 1220, x + 220, 1420), 180, 360, fill=(60, 130, 60, 255))
+    for x, y in ((120, 600), (900, 520)):
+        p.ellipse((x, y, x + 40, y + 40), fill=(230, 60, 60, 255), width=3)
+
+
+def bg_river(p, time, sign):
+    _sky(p, (0, 0, FW, 700), time)
+    for side, x0 in ((0, -100), (1, 640)):
+        for i in range(6):
+            _tree(p, x0 + i * 100 + (40 if side else 0), 560 + (i % 2) * 60, 120, (50 + i * 8, 120, 60, 255))
+    p.rect((0, 950, FW, FH), fill=(150, 112, 70, 255))
+    for y in range(990, FH, 80):
+        p.line([(100 + (y % 160), y), (420 + (y % 160), y)], width=4, color=(180, 145, 100, 255), caps=False)
+    p.chord((640, 950, 900, 1130), 180, 360, fill=(110, 100, 60, 255))
+    for k in range(5):
+        p.line([(680 + k * 45, 985), (690 + k * 45, 1035)], width=4, color=(80, 70, 40, 255), caps=False)
+    p.ellipse((880, 1005, 950, 1055), fill=(110, 100, 60, 255))
+
+
+def bg_wetland(p, time, sign):
+    _sky(p, (0, 0, FW, 900), time)
+    for x in range(-60, FW, 160):
+        _tree(p, x, 760, 90, (70, 130, 70, 255))
+    p.rect((0, 880, FW, FH), fill=(90, 130, 110, 255))
+    for y in range(920, FH, 90):
+        p.line([(60 + (y % 180), y), (360 + (y % 180), y)], width=4, color=(130, 170, 150, 255), caps=False)
+    g = (70, 96, 60, 255)
+    p.rrect((280, 930, 940, 1000), 35, fill=g)
+    p.ellipse((300, 900, 380, 960), fill=g)
+    p.ellipse((395, 900, 475, 960), fill=g)
+    for cx in (340, 435):
+        p.ellipse((cx - 18, 910, cx + 18, 946), fill=(240, 200, 60, 255), width=3)
+        p.ellipse((cx - 5, 916, cx + 5, 940), fill=INK, line=False)
+    for x in range(560, 920, 60):
+        p.poly([(x, 935), (x + 30, 900), (x + 60, 935)], fill=shade(g, 0.85), width=3)
+    for x in range(0, FW, 30):
+        p.line([(x, 900), (x + 6, 840 - (x * 23) % 40)], width=4, color=(80, 140, 70, 255), caps=False)
+
+
+def bg_clearing(p, time, sign):
+    _sky(p, (0, 0, FW, 900), time)
+    for x in range(-80, FW, 150):
+        _tree(p, x, 520, 130, (60, 120, 60, 255))
+    p.rect((0, 880, FW, FH), fill=(130, 170, 80, 255))
+    fur = (130, 96, 64, 255)
+    p.ellipse((560, 520, 900, 1000), fill=fur)
+    p.ellipse((640, 380, 800, 560), fill=fur)
+    p.ellipse((690, 440, 712, 462), fill=INK, line=False)
+    p.ellipse((745, 440, 767, 462), fill=INK, line=False)
+    p.ellipse((700, 500, 760, 540), fill=shade(fur, 0.8), width=4)
+    for x in (560, 880):
+        p.rrect((x - 40, 640, x + 40, 900), 30, fill=fur)
+        for k in range(3):
+            p.line([(x - 25 + k * 25, 900), (x - 30 + k * 25, 950)], width=8, color=(230, 220, 200, 255))
+    p.rrect((610, 960, 680, 1080), 25, fill=fur)
+    p.rrect((780, 960, 850, 1080), 25, fill=fur)
+    shell = (150, 120, 80, 255)
+    p.chord((60, 670, 420, 970), 180, 360, fill=shell)
+    for x in range(90, 400, 50):
+        for y in range(950, 1050, 45):
+            p.ellipse((x, y + -230, x + 40, y + 36 + -230), fill=shade(shell, 0.85), width=3)
+    p.ellipse((380, 770, 470, 830), fill=shade(shell, 0.9))
+    for x in (110, 330):
+        p.rrect((x, 810, x + 50, 870), 15, fill=shade(shell, 0.8))
+
+
+LOCATIONS = {"giza": bg_giza, "quarry": bg_quarry, "nile": bg_nile, "desert": bg_desert, "jungle": bg_jungle,
+             "river": bg_river, "wetland": bg_wetland, "clearing": bg_clearing,
+             "kitchen": bg_kitchen, "living": bg_living, "garage": bg_garage, "bedroom": bg_bedroom,
              "field": bg_field, "bank": bg_bank, "house": bg_house, "street": bg_street}
-OUTDOOR = {"field", "house", "street"}
+OUTDOOR = {"field", "house", "street", "giza", "quarry", "nile", "desert", "jungle", "river", "wetland", "clearing"}
 
 
 def _tint(img, mul):
@@ -617,6 +826,6 @@ def draw_location(location: str, time: str = "day", sign: str | None = None, zoo
     shadow = Image.new("L", (1, h), 0)
     for y in range(h):
         a = max(0.0, 1 - abs(y / zoom - 560) / 420)
-        shadow.putpixel((0, y), int(110 * a))
+        shadow.putpixel((0, y), int(75 * a))
     out.paste((0, 0, 0), (0, 0), shadow.resize((w, h)))
     return out

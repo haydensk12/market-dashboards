@@ -1,0 +1,75 @@
+{
+  "title": "Time Trip",
+  "episodic": true,
+  "rate": "+28%",
+  "piper_length_scale": 0.78,
+  "hashtags": [
+    "TimeTrip",
+    "history",
+    "learnontiktok",
+    "animation"
+  ],
+  "characters": {
+    "Narrator": {
+      "voice": "en-US-AndrewNeural",
+      "piper": "en_US-ryan-high",
+      "color": "#FFFFFF"
+    },
+    "Mia": {
+      "voice": "en-US-AnaNeural",
+      "piper": "en_US-amy-medium",
+      "color": "#4DD0E1",
+      "look": {
+        "skin": "#F1C6A6",
+        "hair": "#B5652B",
+        "hair_style": "long",
+        "outfit": "hoodie",
+        "outfit_color": "#26A69A",
+        "brows": "neutral",
+        "mouth": "smile"
+      }
+    },
+    "Ada": {
+      "voice": "en-US-AvaNeural",
+      "piper": "en_US-lessac-medium",
+      "color": "#FFB74D",
+      "look": {
+        "skin": "#A86F4C",
+        "hair": "#2A1C16",
+        "hair_style": "bun",
+        "outfit": "workshirt",
+        "outfit_color": "#B89A64",
+        "brows": "kind",
+        "mouth": "smile",
+        "glasses": true,
+        "lips": true
+      }
+    },
+    "Ahmose": {
+      "voice": "en-US-EricNeural",
+      "piper": "en_US-joe-medium",
+      "color": "#81C784",
+      "look": {
+        "skin": "#B07A50",
+        "hair": "#1A1410",
+        "hair_style": "short",
+        "outfit": "kilt",
+        "brows": "neutral",
+        "mouth": "smile"
+      }
+    },
+    "Merer": {
+      "voice": "en-US-GuyNeural",
+      "piper": "en_US-john-medium",
+      "color": "#E57373",
+      "look": {
+        "skin": "#A8704A",
+        "hair": "#1A1410",
+        "hair_style": "shaved",
+        "outfit": "collar",
+        "brows": "stern",
+        "mouth": "flat"
+      }
+    }
+  }
+}

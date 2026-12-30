@@ -1,0 +1,116 @@
+{
+  "part": 1,
+  "title": "How Were the Pyramids Built?",
+  "description": "Mia and Professor Ada travel back 4,500 years to Giza to see how the Great Pyramid was really built.",
+  "hashtags": [
+    "pyramids",
+    "ancientegypt",
+    "giza"
+  ],
+  "scenes": [
+    {
+      "location": "giza",
+      "time": "day",
+      "cast": [
+        "Mia",
+        "Ada"
+      ],
+      "lines": [
+        {
+          "speaker": "Mia",
+          "text": "Over two million stone blocks. No cranes. No trucks. How?"
+        },
+        {
+          "speaker": "Ada",
+          "text": "Let's find out. Egypt, four and a half thousand years ago."
+        }
+      ]
+    },
+    {
+      "location": "quarry",
+      "time": "day",
+      "cast": [
+        "Ahmose",
+        "Mia",
+        "Ada"
+      ],
+      "lines": [
+        {
+          "speaker": "Ahmose",
+          "text": "We cut most blocks right here, with copper chisels and wooden wedges."
+        },
+        {
+          "speaker": "Mia",
+          "text": "How heavy is one?"
+        },
+        {
+          "speaker": "Ahmose",
+          "text": "About two and a half tons. Like a car."
+        }
+      ]
+    },
+    {
+      "location": "nile",
+      "time": "morning",
+      "cast": [
+        "Merer",
+        "Ada"
+      ],
+      "lines": [
+        {
+          "speaker": "Merer",
+          "text": "I am Merer. My crew shipped white limestone down the Nile, and I logged every trip."
+        },
+        {
+          "speaker": "Ada",
+          "text": "Archaeologists found his diary in 2013."
+        }
+      ]
+    },
+    {
+      "location": "desert",
+      "time": "day",
+      "cast": [
+        "Mia",
+        "Ahmose"
+      ],
+      "lines": [
+        {
+          "speaker": "Mia",
+          "text": "But how do you drag that across sand?"
+        },
+        {
+          "speaker": "Ahmose",
+          "text": "Wet the sand first. The sledge slides twice as easily."
+        }
+      ]
+    },
+    {
+      "location": "giza",
+      "time": "evening",
+      "cast": [
+        "Ada",
+        "Mia",
+        "Ahmose"
+      ],
+      "lines": [
+        {
+          "speaker": "Ada",
+          "text": "Most experts think ramps carried the blocks up as it grew."
+        },
+        {
+          "speaker": "Mia",
+          "text": "Were the workers slaves?"
+        },
+        {
+          "speaker": "Ahmose",
+          "text": "No. Paid workers. Bread, beer, and our own tombs nearby."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "About twenty years later, it stood a hundred and forty-six meters tall. The tallest building on Earth for nearly four thousand years."
+        }
+      ]
+    }
+  ]
+}
