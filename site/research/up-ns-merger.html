@@ -25,6 +25,9 @@
     .kpi .k-num { font-size: 32px; font-weight: 650; line-height: 1.05; font-variant-numeric: tabular-nums; }
     .kpi .k-sub { font-size: 13px; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.4; }
     .verdict { border-left: 3px solid var(--accent); }
+    .bottom-line { border-left: 4px solid var(--accent); margin: 8px 0 16px; max-width: 900px; }
+    .bottom-line .eyebrow { color: var(--accent); font-weight: 700; }
+    .bottom-line p:last-child { margin: 0; font-size: 17px; line-height: 1.6; }
     .verdict ol { margin: 6px 0 0; padding-left: 20px; }
     .verdict li { margin: 0 0 10px; line-height: 1.55; }
     .tests > .card + .card { margin-top: 20px; }
@@ -86,6 +89,14 @@
         <a class="btn" href="up-ns-synergy-model.xlsx" download>Download the Excel model</a>
         <span class="muted" style="font-size:13px" id="asof"></span>
       </div>
+    </section>
+
+    <section class="card bottom-line" aria-labelledby="bl-h">
+      <p class="eyebrow" id="bl-h">The bottom line</p>
+      <p>Union Pacific's $1B of promised cost savings looks achievable: Norfolk Southern spends about $1.1B a year more than it would at
+        Union Pacific's cost levels, mostly in overhead. The deal really depends on the $1.75B of revenue gains, which require 11% growth from
+        two railroads whose freight volume has fallen 19% since 2014. The companies' own filing shows those gains would drop by about a third
+        if competitors respond. Overall, the deal pays for its $13.5B premium only if roughly 70% of the promised synergies arrive.</p>
     </section>
 
     <div class="disclaimer" role="note"><span class="tag">Note</span>
