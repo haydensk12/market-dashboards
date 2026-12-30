@@ -34,3 +34,5 @@ shorts-bot/models/
 # Google OAuth client files, wherever they land
 client_secret*.json
 shorts-bot/highlights.json
+shorts-bot/tiktok-app-icon.png
+shorts-bot/youtube-audit-answers.md
