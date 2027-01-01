@@ -1,7 +1,7 @@
 {
  "dashboard": "Nasdaq-100 DCF",
  "as_of": "2026-12-31",
- "generated_at": "2026-12-31T23:10:11+00:00",
+ "generated_at": "2027-01-01T23:05:55+00:00",
  "params": {
   "g_cap": 0.03,
   "erp_override": null,
@@ -504,10 +504,10 @@
    "industry": "Cable TV",
    "icb": "Cable & Other Pay Television Services",
    "confidence": "low",
-   "price": 27.27,
+   "price": 27.28,
    "value": 101.43,
-   "upside": 2.7188,
-   "market_cap_bn": 97.154,
+   "upside": 2.7181,
+   "market_cap_bn": 97.171,
    "implied_growth": null,
    "alias_of": null,
    "flags": [
@@ -1838,8 +1838,8 @@
    "confidence": "high",
    "price": 168.82,
    "value": 247.25,
-   "upside": 0.4646,
-   "market_cap_bn": 180.907,
+   "upside": 0.4645,
+   "market_cap_bn": 180.913,
    "implied_growth": -0.0367,
    "alias_of": null,
    "flags": [],
